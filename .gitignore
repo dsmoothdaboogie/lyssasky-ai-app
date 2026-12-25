@@ -46,3 +46,9 @@ ui-debug.log
 
 # Playwright MCP scratch
 .playwright-mcp/
+
+# Per-project function env (deployed with `firebase deploy`); holds the real Gemini key.
+functions/.env.lyssasky-design
+
+# Brainstorm mockups (local only)
+.superpowers/

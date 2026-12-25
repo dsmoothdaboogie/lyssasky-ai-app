@@ -17,8 +17,8 @@ body {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -27,23 +27,70 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.01em;
   margin: 0 0 var(--space-3);
-  color: var(--color-ink);
+  color: var(--color-navy);
 }
 
 h1 {
-  font-size: 2rem;
+  font-size: 2.5rem;
+  line-height: 1.04;
+  margin-bottom: var(--space-4);
 }
 
 h2 {
-  font-size: 1.5rem;
+  font-size: 1.6rem;
 }
 
 h3 {
-  font-size: 1.15rem;
+  font-size: 1.2rem;
+}
+
+/* One warm italic word inside a heading. */
+h1 em,
+h2 em,
+.display em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--color-terracotta);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 2.65rem;
+  line-height: 1.02;
+  color: var(--color-navy);
+}
+
+/* Letter-spaced brass label with a short leading rule. */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-brass);
+}
+
+.eyebrow::before {
+  content: '';
+  flex: 0 0 22px;
+  height: 1px;
+  background: currentColor;
+}
+
+.rule {
+  border: 0;
+  height: 1px;
+  background: var(--color-line);
+  margin: var(--space-5) 0;
 }
 
 p {
@@ -88,28 +135,27 @@ select {
 
 .funnel-wordmark {
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.25rem;
-  letter-spacing: 0.01em;
-  color: var(--color-ink);
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--color-navy);
 }
 
+/* A thin brass line that fills as the customer moves through the steps. */
 .funnel-progress {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  position: relative;
+  width: 64px;
+  height: 1px;
+  background: var(--color-line);
+  overflow: hidden;
 }
 
-.funnel-progress-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background: var(--color-border);
-  transition: background-color 0.2s ease;
-}
-
-.funnel-progress-dot.is-complete {
-  background: var(--color-accent);
+.funnel-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--color-brass);
+  transition: width var(--dur-enter) var(--ease-lux);
 }
 
 .funnel-main {
@@ -120,61 +166,97 @@ select {
 
 .card {
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-soft);
   padding: var(--space-5);
 }
 
-/* Buttons */
+/* Buttons — squarer, letter-spaced, quiet. */
 .btn {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  min-height: 48px;
-  padding: 0 var(--space-5);
-  border-radius: var(--radius-pill);
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-sm);
   border: 1px solid transparent;
+  font-family: var(--font-body);
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  text-align: center;
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  transition:
+    background-color var(--dur-slow) var(--ease-lux),
+    border-color var(--dur-slow) var(--ease-lux),
+    color var(--dur-slow) var(--ease-lux),
+    transform var(--dur-quick) var(--ease-lux);
+}
+
+.btn:has(.btn-arrow) {
+  justify-content: space-between;
+  padding-inline: 20px;
+}
+
+.btn-arrow {
+  font-size: 1rem;
+  letter-spacing: 0;
+  transition: transform var(--dur-slow) var(--ease-lux);
+}
+
+.btn:hover:not(:disabled) .btn-arrow {
+  transform: translateX(6px);
 }
 
 .btn:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.985);
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .btn:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  outline: 1px solid var(--color-navy);
+  outline-offset: 3px;
 }
 
 .btn-primary {
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
-  box-shadow: var(--shadow-soft);
+  background: var(--color-navy);
+  color: var(--color-cream);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--color-accent-hover);
+  background: var(--color-navy-deep);
+}
+
+/* A single brass sheen across the main call to action (arrow buttons) shortly
+   after it appears. Choice chips that turn primary when selected don't get it. */
+.btn-primary:has(.btn-arrow)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(201, 169, 97, 0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
 }
 
 .btn-secondary {
   background: transparent;
-  color: var(--color-secondary);
-  border-color: var(--color-secondary);
+  color: var(--color-navy);
+  border-color: var(--color-navy);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: rgba(124, 138, 114, 0.08);
+  background: var(--color-navy);
+  color: var(--color-cream);
 }
 
 /* Form controls */
@@ -187,16 +269,18 @@ select {
   width: 100%;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  background: var(--color-ivory);
   color: var(--color-ink);
+  transition: border-color var(--dur-quick) var(--ease-lux);
 }
 
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
+  outline: 1px solid var(--color-navy);
+  outline-offset: 0;
+  border-color: var(--color-navy);
 }
 
 /* Wait screen: a calm, CSS-only breathing animation, no external assets. */
@@ -211,14 +295,11 @@ select:focus-visible {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: var(--color-accent);
-  opacity: 0.35;
-  animation: lyssasky-breathe 2.4s ease-in-out infinite;
+  border: 1px solid var(--color-brass);
+  background: rgba(201, 169, 97, 0.14);
+  opacity: 0.6;
 }
 
-.wait-pulse-delay {
-  animation-delay: 1.2s;
-}
 
 @keyframes lyssasky-breathe {
   0% {
@@ -235,11 +316,353 @@ select:focus-visible {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* All motion is opt-in: only when the visitor hasn't asked for less. */
+@media (prefers-reduced-motion: no-preference) {
   .wait-pulse {
-    animation: none;
-    opacity: 0.35;
+    animation: lyssasky-breathe 2.8s var(--ease-lux) infinite;
   }
+
+  .wait-pulse-delay {
+    animation-delay: 1.4s;
+  }
+
+  /* Each screen's top-level blocks rise in, gently staggered. No exit
+     animation, so navigation never waits. */
+  .funnel-main > * {
+    animation: lux-rise var(--dur-enter) var(--ease-lux) both;
+  }
+  .funnel-main > :nth-child(2) { animation-delay: 90ms; }
+  .funnel-main > :nth-child(3) { animation-delay: 180ms; }
+  .funnel-main > :nth-child(4) { animation-delay: 270ms; }
+  .funnel-main > :nth-child(5) { animation-delay: 360ms; }
+  .funnel-main > :nth-child(6) { animation-delay: 450ms; }
+  .funnel-main > :nth-child(7) { animation-delay: 540ms; }
+  .funnel-main > :nth-child(n + 8) { animation-delay: 630ms; }
+
+  .ba-intro {
+    animation: ba-sweep 2.2s 1.2s var(--ease-lux) both;
+  }
+
+  .ba-img {
+    animation: ba-settle 3s var(--ease-lux) both;
+  }
+
+  .btn-primary:has(.btn-arrow)::after {
+    animation: lux-sheen 1.6s 3s var(--ease-lux) both;
+  }
+}
+
+@keyframes lux-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes ba-sweep {
+  from {
+    --pos: 100%;
+  }
+  to {
+    --pos: var(--pos-to);
+  }
+}
+
+@keyframes ba-settle {
+  from {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes lux-sheen {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+/* Selectable image cards (style gallery, questionnaire gallery). */
+.card-choice {
+  display: block;
+  width: 100%;
+  padding: var(--space-3);
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  outline: 1px solid transparent;
+  outline-offset: 3px;
+  transition:
+    outline-color var(--dur-slow) var(--ease-lux),
+    border-color var(--dur-slow) var(--ease-lux);
+}
+
+.card-choice:hover:not(:disabled) {
+  border-color: var(--color-brass-soft);
+}
+
+.card-choice[aria-pressed='true'] {
+  border-color: var(--color-brass);
+  outline-color: var(--color-brass);
+}
+
+.card-choice:focus-visible {
+  outline-color: var(--color-navy);
+}
+
+/* Landing page */
+.landing-lede {
+  color: #54463e;
+}
+
+.landing-hero {
+  /* Full-bleed: cancel the shell's side padding. */
+  margin: var(--space-2) calc(-1 * var(--space-4)) var(--space-6);
+}
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.steps li {
+  counter-increment: step;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: 13px 0;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 0.88rem;
+}
+
+.steps li::before {
+  content: counter(step, lower-roman) '.';
+  min-width: 24px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.1rem;
+  color: var(--color-brass);
+}
+
+/* Italic serif reassurance line under a call to action. */
+.reassure {
+  margin: var(--space-4) 0 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.08rem;
+  line-height: 1.45;
+  color: var(--color-brown);
+}
+
+/* Result page */
+.result-compare {
+  margin: var(--space-2) 0 var(--space-5);
+}
+
+.compare-hint,
+.meta {
+  margin: var(--space-3) 0 var(--space-4);
+  text-align: center;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.result-image {
+  display: block;
+  width: 100%;
+  margin-bottom: var(--space-5);
+}
+
+.look-strip {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding: 4px;
+}
+
+.look-thumb {
+  flex: 0 0 72px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 0.55;
+  outline: 1px solid transparent;
+  outline-offset: 3px;
+  transition:
+    opacity var(--dur-slow) var(--ease-lux),
+    outline-color var(--dur-slow) var(--ease-lux);
+}
+
+.look-thumb:hover,
+.look-thumb[aria-pressed='true'] {
+  opacity: 1;
+}
+
+.look-thumb[aria-pressed='true'] {
+  outline-color: var(--color-brass);
+}
+
+.look-thumb:focus-visible {
+  outline-color: var(--color-navy);
+}
+
+.look-thumb img {
+  display: block;
+  width: 72px;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+/* Navy "gift from Marjorie" card with an inset brass frame. */
+.card-gift {
+  position: relative;
+  margin: var(--space-5) 0 var(--space-6);
+  padding: 28px 24px;
+  background: var(--color-navy);
+  border-color: var(--color-navy);
+  color: var(--color-cream);
+}
+
+.card-gift::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(201, 169, 97, 0.45);
+  pointer-events: none;
+}
+
+.card-gift h2 {
+  color: var(--color-cream);
+}
+
+.card-gift p {
+  color: rgba(247, 243, 234, 0.82);
+}
+
+.card-gift strong {
+  color: var(--color-brass-soft);
+  letter-spacing: 0.08em;
+}
+
+.gift-note {
+  font-weight: 600;
+  text-align: center;
+}
+
+.gift-perk {
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid rgba(201, 169, 97, 0.35);
+  font-size: 0.85rem;
+}
+
+.btn-on-dark {
+  background: var(--color-cream);
+  color: var(--color-navy);
+}
+
+.btn-on-dark:hover {
+  background: #fff;
+}
+
+.btn-on-dark:focus-visible {
+  outline-color: var(--color-cream);
+}
+
+/* Before/after compare slider. */
+@property --pos {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+
+.ba {
+  position: relative;
+  /* Placeholder until the photo's own ratio is known (set inline). */
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-ivory);
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Horizontal drags move the slider; vertical swipes still scroll the page. */
+  touch-action: pan-y;
+}
+
+.ba-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.ba-after {
+  clip-path: inset(0 0 0 var(--pos));
+}
+
+.ba-tag {
+  position: absolute;
+  top: 12px;
+  padding: 5px 9px;
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(22, 48, 63, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.ba-tag-before {
+  left: 12px;
+}
+
+.ba-tag-after {
+  right: 12px;
+}
+
+.ba-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 1px;
+  background: var(--color-cream);
+  outline: none;
+}
+
+.ba-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 42px;
+  height: 42px;
+  margin: -21px 0 0 -21px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(247, 243, 234, 0.92);
+  color: var(--color-navy);
+  font-size: 0.8rem;
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.4);
+  transition: transform var(--dur-quick) var(--ease-lux);
+}
+
+.ba:hover .ba-knob {
+  transform: scale(1.06);
+}
+
+.ba-handle:focus-visible .ba-knob {
+  outline: 1px solid var(--color-navy);
+  outline-offset: 3px;
 }
 
 /* Admin area: utilitarian but tidy, wider column than the funnel. */
@@ -365,13 +788,13 @@ select:focus-visible {
   font-size: 0.8rem;
   font-weight: 600;
   text-transform: capitalize;
-  background: rgba(198, 123, 92, 0.15);
-  color: var(--color-accent-hover);
+  background: rgba(30, 58, 76, 0.1);
+  color: var(--color-navy);
 }
 
 .status-chip-booked {
-  background: rgba(124, 138, 114, 0.18);
-  color: var(--color-secondary-hover);
+  background: rgba(201, 169, 97, 0.22);
+  color: var(--color-brown);
 }
 
 .status-chip-failed {

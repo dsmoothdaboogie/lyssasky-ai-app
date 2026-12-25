@@ -61,7 +61,7 @@ export function EmailStep() {
   return (
     <FunnelLayout step={3} totalSteps={5}>
       <section>
-        <h1>Where should we send your design?</h1>
+        <h1>Where should we send your <em>design</em>?</h1>
         <p>
           We'll email you the moment your room is ready — no spam, ever, and
           no pressure to buy anything else.

@@ -9,7 +9,7 @@ export interface FunnelLayoutProps {
 
 /**
  * Branded shell for every funnel screen: wordmark header, an optional
- * step progress indicator, and a centered, mobile-first column for content.
+ * brass progress line, and a centered, mobile-first column for content.
  */
 export function FunnelLayout({ children, step, totalSteps }: FunnelLayoutProps) {
   const showProgress = typeof step === 'number' && typeof totalSteps === 'number' && totalSteps > 0;
@@ -27,12 +27,10 @@ export function FunnelLayout({ children, step, totalSteps }: FunnelLayoutProps) 
             aria-valuemax={totalSteps}
             aria-label={`Step ${step} of ${totalSteps}`}
           >
-            {Array.from({ length: totalSteps! }).map((_, i) => (
-              <span
-                key={i}
-                className={`funnel-progress-dot${i < step! ? ' is-complete' : ''}`}
-              />
-            ))}
+            <span
+              className="funnel-progress-fill"
+              style={{ width: `${(step! / totalSteps!) * 100}%` }}
+            />
           </div>
         )}
       </header>

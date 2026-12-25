@@ -91,7 +91,7 @@ export function QuestionnaireStep() {
   return (
     <FunnelLayout step={2} totalSteps={5}>
       <section>
-        <h1>Tell us about your space</h1>
+        <h1>Tell us about your <em>space</em></h1>
         <p>A few quick questions so we can style your room just right.</p>
 
         {questions.map((q) => (
@@ -177,17 +177,9 @@ function QuestionBlock({
               <button
                 key={opt.value}
                 type="button"
-                className="card"
+                className="card card-choice"
                 aria-pressed={selected}
                 onClick={() => onSelect(opt.value)}
-                style={{
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  padding: 'var(--space-3)',
-                  border: selected
-                    ? '2px solid var(--color-accent)'
-                    : '1px solid var(--color-border)',
-                }}
               >
                 {opt.imageUrl && (
                   <img

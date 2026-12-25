@@ -40,4 +40,14 @@ describe('FunnelLayout', () => {
     expect(progress).toHaveAttribute('aria-valuenow', '2');
     expect(progress).toHaveAttribute('aria-valuemax', '4');
   });
+
+  it('renders the progress as a filling line sized to step/total', () => {
+    render(
+      <FunnelLayout step={2} totalSteps={4}>
+        <p>c</p>
+      </FunnelLayout>
+    );
+    const fill = screen.getByRole('progressbar').querySelector('.funnel-progress-fill') as HTMLElement;
+    expect(fill.style.width).toBe('50%');
+  });
 });

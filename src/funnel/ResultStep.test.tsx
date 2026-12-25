@@ -387,4 +387,22 @@ describe('ResultStep', () => {
     expect(screen.queryByText(/ROOM-/)).not.toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'How close is this to your vision?' })).toBeInTheDocument();
   });
+
+  it('compares before and after with the slider when the original photo is available', async () => {
+    renderResultStep();
+    expect(await screen.findByRole('slider', { name: 'Compare before and after' })).toBeInTheDocument();
+    expect(screen.getByAltText('Your room before')).toHaveAttribute('src', 'https://example.test/leads/u1/original.jpg');
+    expect(screen.getByAltText('Your new room, after')).toHaveAttribute('src', 'https://example.test/leads/u1/generated/1.png');
+  });
+
+  it('shows the plain restyled image without a slider when there is no before photo', async () => {
+    vi.mocked(fetchLead).mockRejectedValue(new Error('permission-denied'));
+    vi.mocked(apiGetResultByToken).mockResolvedValue({
+      status: 'generated', imageUrls: [], pass: null, perk: null,
+      looks: [{ url: 'https://img/t1', styleSlug: 'japandi', colorMood: 'light_airy' }],
+    });
+    renderResultStep('/result?lead=l1&token=tok');
+    expect(await screen.findByAltText('Your new room')).toHaveAttribute('src', 'https://img/t1');
+    expect(screen.queryByRole('slider')).toBeNull();
+  });
 });

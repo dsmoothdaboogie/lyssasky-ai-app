@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { FunnelLayout } from './FunnelLayout';
 import { Button } from '../components/Button';
+import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
 import { StylePicker } from './StylePicker';
 import { useFunnelState } from './useFunnelState';
 import {
@@ -333,7 +334,10 @@ export function ResultStep() {
   return (
     <FunnelLayout>
       <section>
-        <h1>Your new room, reimagined</h1>
+        {currentLabel && <p className="eyebrow">{currentLabel}</p>}
+        <h1>
+          Your new room, <em>reimagined</em>
+        </h1>
         <p>
           Here's a first look at your space. Think of this as a preview — Marjorie can take
           the details even further once you connect.
@@ -341,57 +345,27 @@ export function ResultStep() {
 
         <div ref={lookRef}>
         {beforeUrl && afterUrl && (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: 'var(--space-3)',
-              marginBottom: 'var(--space-5)',
-            }}
-          >
-            <figure style={{ margin: 0 }}>
-              <img
-                src={beforeUrl}
-                alt="Your room before"
-                style={{ width: '100%', borderRadius: 'var(--radius-md)' }}
-              />
-              <figcaption className="text-muted" style={{ textAlign: 'center', fontSize: '0.85rem' }}>
-                Before
-              </figcaption>
-            </figure>
-            <figure style={{ margin: 0 }}>
-              <img
-                src={afterUrl}
-                alt="Your new room, after"
-                style={{ width: '100%', borderRadius: 'var(--radius-md)' }}
-              />
-              <figcaption className="text-muted" style={{ textAlign: 'center', fontSize: '0.85rem' }}>
-                After
-              </figcaption>
-            </figure>
+          <div className="result-compare">
+            <BeforeAfterSlider
+              beforeSrc={beforeUrl}
+              afterSrc={afterUrl}
+              beforeAlt="Your room before"
+              afterAlt="Your new room, after"
+            />
+            <p className="compare-hint" aria-hidden="true">Drag to compare</p>
           </div>
         )}
 
         {!(beforeUrl && afterUrl) && afterUrl && (
-          <img
-            src={afterUrl}
-            alt="Your new room"
-            style={{
-              width: '100%',
-              borderRadius: 'var(--radius-md)',
-              marginBottom: 'var(--space-5)',
-            }}
-          />
+          <img src={afterUrl} alt="Your new room" className="result-image" />
         )}
 
         </div>
 
-        {currentLabel && <p style={{ textAlign: 'center', fontWeight: 600 }}>{currentLabel}</p>}
-
         {lookCount > 1 && (
           <div aria-label="Your looks" role="group" style={{ marginBottom: 'var(--space-4)' }}>
             <h2>Your looks</h2>
-            <div style={{ display: 'flex', gap: 'var(--space-2)', overflowX: 'auto' }}>
+            <div className="look-strip">
               {view.looks.map((l, i) => (
                 <button
                   key={l.url}
@@ -399,12 +373,9 @@ export function ResultStep() {
                   aria-pressed={i === currentIndex}
                   aria-label={`Look ${i + 1}${labelOf(l) ? `: ${labelOf(l)}` : ''}`}
                   onClick={() => setCurrentIndex(i)}
-                  style={{
-                    padding: 0, flex: '0 0 72px', borderRadius: 'var(--radius-sm)',
-                    border: i === currentIndex ? '2px solid var(--color-accent)' : '1px solid var(--color-border)',
-                  }}
+                  className="look-thumb"
                 >
-                  <img src={l.url} alt="" style={{ width: '72px', aspectRatio: '1', objectFit: 'cover', display: 'block' }} />
+                  <img src={l.url} alt="" />
                 </button>
               ))}
             </div>
@@ -412,7 +383,7 @@ export function ResultStep() {
         )}
 
         {hasPass && (
-          <p className="text-muted" style={{ textAlign: 'center' }}>{passStatus}</p>
+          <p className="meta">{passStatus}</p>
         )}
 
         {canAct && passOpen && !pickerOpen && (
@@ -454,20 +425,20 @@ export function ResultStep() {
         )}
 
         {(hasPass || showPerk) && (
-          <div className="card" style={{ padding: 'var(--space-4)', marginTop: 'var(--space-5)' }}>
+          <div className="card card-gift">
             <h2>Make it real with Marjorie</h2>
             {canAct && view.status === 'booked' && (
-              <p style={{ textAlign: 'center', fontWeight: 600 }}>
+              <p className="gift-note">
                 You're booked — Marjorie will have your looks ready
               </p>
             )}
             {canAct && view.status !== 'booked' && (
-              <Link to={bookPath} className="btn btn-primary" style={{ display: 'block', textAlign: 'center' }}>
+              <Link to={bookPath} className="btn btn-on-dark" style={{ width: '100%' }}>
                 Book your free 15-min chat — Marjorie will have your looks ready
               </Link>
             )}
             {showPerk && (
-              <p style={{ marginTop: 'var(--space-3)' }}>
+              <p className="gift-perk">
                 {view.perk!.discountPct}% off Virtual Styling (from $250) or Room Refresh (from $650) — code{' '}
                 <strong>{view.perk!.code}</strong>, valid until {fmt(view.perk!.validUntil)}
               </p>
