@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { FunnelProvider } from './useFunnelState';
@@ -95,5 +95,20 @@ describe('LandingPage', () => {
     (fetchAppConfig as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('offline'));
     renderLanding();
     expect(await screen.findByRole('button', { name: 'Get your Room Pass — $5' })).toBeInTheDocument();
+  });
+
+  it('shows the example restyle as a before/after slider', () => {
+    renderLanding();
+    expect(screen.getByRole('slider', { name: 'Compare before and after' })).toBeInTheDocument();
+    expect(screen.getByAltText('Example room before')).toHaveAttribute('src', '/examples/room-before.jpg');
+    expect(screen.getByAltText('Example room after')).toHaveAttribute('src', '/examples/room-after.jpg');
+  });
+
+  it('lists the three steps', () => {
+    renderLanding();
+    const steps = within(screen.getByRole('list', { name: 'How it works' })).getAllByRole('listitem');
+    expect(steps.map((s) => s.textContent)).toEqual([
+      'Share a photo of your room', 'Tell us how you want it to feel', 'See it restyled',
+    ]);
   });
 });
