@@ -1,7 +1,7 @@
 {
   "name": "functions",
   "engines": {
-    "node": "20"
+    "node": "24"
   },
   "main": "lib/functions/src/index.js",
   "scripts": {
