@@ -135,28 +135,27 @@ select {
 
 .funnel-wordmark {
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.25rem;
-  letter-spacing: 0.01em;
-  color: var(--color-ink);
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--color-navy);
 }
 
+/* A thin brass line that fills as the customer moves through the steps. */
 .funnel-progress {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  position: relative;
+  width: 64px;
+  height: 1px;
+  background: var(--color-line);
+  overflow: hidden;
 }
 
-.funnel-progress-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-pill);
-  background: var(--color-border);
-  transition: background-color 0.2s ease;
-}
-
-.funnel-progress-dot.is-complete {
-  background: var(--color-accent);
+.funnel-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--color-brass);
+  transition: width var(--dur-enter) var(--ease-lux);
 }
 
 .funnel-main {
@@ -326,8 +325,28 @@ select:focus-visible {
     animation-delay: 1.4s;
   }
 
+  /* Each screen's top-level blocks rise in, gently staggered. No exit
+     animation, so navigation never waits. */
+  .funnel-main > * {
+    animation: lux-rise var(--dur-enter) var(--ease-lux) both;
+  }
+  .funnel-main > :nth-child(2) { animation-delay: 90ms; }
+  .funnel-main > :nth-child(3) { animation-delay: 180ms; }
+  .funnel-main > :nth-child(4) { animation-delay: 270ms; }
+  .funnel-main > :nth-child(5) { animation-delay: 360ms; }
+  .funnel-main > :nth-child(6) { animation-delay: 450ms; }
+  .funnel-main > :nth-child(7) { animation-delay: 540ms; }
+  .funnel-main > :nth-child(n + 8) { animation-delay: 630ms; }
+
   .btn-primary::after {
     animation: lux-sheen 1.6s 3s var(--ease-lux) both;
+  }
+}
+
+@keyframes lux-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
 }
 
