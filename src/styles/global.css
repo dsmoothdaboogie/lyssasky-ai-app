@@ -338,6 +338,14 @@ select:focus-visible {
   .funnel-main > :nth-child(7) { animation-delay: 540ms; }
   .funnel-main > :nth-child(n + 8) { animation-delay: 630ms; }
 
+  .ba-intro {
+    animation: ba-sweep 2.2s 1.2s var(--ease-lux) both;
+  }
+
+  .ba-img {
+    animation: ba-settle 3s var(--ease-lux) both;
+  }
+
   .btn-primary::after {
     animation: lux-sheen 1.6s 3s var(--ease-lux) both;
   }
@@ -350,10 +358,114 @@ select:focus-visible {
   }
 }
 
+@keyframes ba-sweep {
+  from {
+    --pos: 100%;
+  }
+  to {
+    --pos: var(--pos-to);
+  }
+}
+
+@keyframes ba-settle {
+  from {
+    transform: scale(1.06);
+  }
+}
+
 @keyframes lux-sheen {
   to {
     transform: translateX(120%);
   }
+}
+
+/* Before/after compare slider. */
+@property --pos {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 50%;
+}
+
+.ba {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-ivory);
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Horizontal drags move the slider; vertical swipes still scroll the page. */
+  touch-action: pan-y;
+}
+
+.ba-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.ba-after {
+  clip-path: inset(0 0 0 var(--pos));
+}
+
+.ba-tag {
+  position: absolute;
+  top: 12px;
+  padding: 5px 9px;
+  font-size: 0.58rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(22, 48, 63, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.ba-tag-before {
+  left: 12px;
+}
+
+.ba-tag-after {
+  right: 12px;
+}
+
+.ba-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 1px;
+  background: var(--color-cream);
+  outline: none;
+}
+
+.ba-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 42px;
+  height: 42px;
+  margin: -21px 0 0 -21px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(247, 243, 234, 0.92);
+  color: var(--color-navy);
+  font-size: 0.8rem;
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.4);
+  transition: transform var(--dur-quick) var(--ease-lux);
+}
+
+.ba:hover .ba-knob {
+  transform: scale(1.06);
+}
+
+.ba-handle:focus-visible .ba-knob {
+  outline: 1px solid var(--color-navy);
+  outline-offset: 3px;
 }
 
 /* Admin area: utilitarian but tidy, wider column than the funnel. */
