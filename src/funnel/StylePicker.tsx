@@ -37,14 +37,10 @@ export function StylePicker({
             <button
               key={s.slug}
               type="button"
-              className="card"
+              className="card card-choice"
               aria-pressed={selected}
               disabled={busy}
               onClick={() => setStyleSlug(s.slug)}
-              style={{
-                textAlign: 'left', cursor: 'pointer', padding: 'var(--space-3)',
-                border: selected ? '2px solid var(--color-accent)' : '1px solid var(--color-border)',
-              }}
             >
               {s.imageUrl && (
                 <img

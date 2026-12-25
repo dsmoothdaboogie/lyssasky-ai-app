@@ -111,7 +111,7 @@ export function BookingStep() {
   return (
     <FunnelLayout step={5} totalSteps={5}>
       <section>
-        <h1>Let's take this from preview to real life</h1>
+        <h1>Let's take this from preview to real <em>life</em></h1>
         <p>
           That $5 preview is just a glimpse — a real consultation with our stylist Marjorie
           is where your space actually comes together. No pressure at all — just a friendly

@@ -237,8 +237,9 @@ select {
   background: var(--color-navy-deep);
 }
 
-/* A single brass sheen across primary buttons shortly after they appear. */
-.btn-primary::after {
+/* A single brass sheen across the main call to action (arrow buttons) shortly
+   after it appears. Choice chips that turn primary when selected don't get it. */
+.btn-primary:has(.btn-arrow)::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -346,7 +347,7 @@ select:focus-visible {
     animation: ba-settle 3s var(--ease-lux) both;
   }
 
-  .btn-primary::after {
+  .btn-primary:has(.btn-arrow)::after {
     animation: lux-sheen 1.6s 3s var(--ease-lux) both;
   }
 }
@@ -377,6 +378,34 @@ select:focus-visible {
   to {
     transform: translateX(120%);
   }
+}
+
+/* Selectable image cards (style gallery, questionnaire gallery). */
+.card-choice {
+  display: block;
+  width: 100%;
+  padding: var(--space-3);
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  outline: 1px solid transparent;
+  outline-offset: 3px;
+  transition:
+    outline-color var(--dur-slow) var(--ease-lux),
+    border-color var(--dur-slow) var(--ease-lux);
+}
+
+.card-choice:hover:not(:disabled) {
+  border-color: var(--color-brass-soft);
+}
+
+.card-choice[aria-pressed='true'] {
+  border-color: var(--color-brass);
+  outline-color: var(--color-brass);
+}
+
+.card-choice:focus-visible {
+  outline-color: var(--color-navy);
 }
 
 /* Landing page */
@@ -493,7 +522,7 @@ select:focus-visible {
 /* Navy "gift from Marjorie" card with an inset brass frame. */
 .card-gift {
   position: relative;
-  margin-top: var(--space-5);
+  margin: var(--space-5) 0 var(--space-6);
   padding: 28px 24px;
   background: var(--color-navy);
   border-color: var(--color-navy);
