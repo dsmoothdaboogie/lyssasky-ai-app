@@ -180,7 +180,7 @@ select {
   justify-content: center;
   gap: var(--space-3);
   min-height: 52px;
-  padding: 0 var(--space-5);
+  padding: var(--space-3) var(--space-5);
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   font-family: var(--font-body);
@@ -426,6 +426,124 @@ select:focus-visible {
   font-size: 1.08rem;
   line-height: 1.45;
   color: var(--color-brown);
+}
+
+/* Result page */
+.result-compare {
+  margin: var(--space-2) 0 var(--space-5);
+}
+
+.compare-hint,
+.meta {
+  margin: var(--space-3) 0 var(--space-4);
+  text-align: center;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.result-image {
+  display: block;
+  width: 100%;
+  margin-bottom: var(--space-5);
+}
+
+.look-strip {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding: 4px;
+}
+
+.look-thumb {
+  flex: 0 0 72px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 0.55;
+  outline: 1px solid transparent;
+  outline-offset: 3px;
+  transition:
+    opacity var(--dur-slow) var(--ease-lux),
+    outline-color var(--dur-slow) var(--ease-lux);
+}
+
+.look-thumb:hover,
+.look-thumb[aria-pressed='true'] {
+  opacity: 1;
+}
+
+.look-thumb[aria-pressed='true'] {
+  outline-color: var(--color-brass);
+}
+
+.look-thumb:focus-visible {
+  outline-color: var(--color-navy);
+}
+
+.look-thumb img {
+  display: block;
+  width: 72px;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+/* Navy "gift from Marjorie" card with an inset brass frame. */
+.card-gift {
+  position: relative;
+  margin-top: var(--space-5);
+  padding: 28px 24px;
+  background: var(--color-navy);
+  border-color: var(--color-navy);
+  color: var(--color-cream);
+}
+
+.card-gift::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(201, 169, 97, 0.45);
+  pointer-events: none;
+}
+
+.card-gift h2 {
+  color: var(--color-cream);
+}
+
+.card-gift p {
+  color: rgba(247, 243, 234, 0.82);
+}
+
+.card-gift strong {
+  color: var(--color-brass-soft);
+  letter-spacing: 0.08em;
+}
+
+.gift-note {
+  font-weight: 600;
+  text-align: center;
+}
+
+.gift-perk {
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid rgba(201, 169, 97, 0.35);
+  font-size: 0.85rem;
+}
+
+.btn-on-dark {
+  background: var(--color-cream);
+  color: var(--color-navy);
+}
+
+.btn-on-dark:hover {
+  background: #fff;
+}
+
+.btn-on-dark:focus-visible {
+  outline-color: var(--color-cream);
 }
 
 /* Before/after compare slider. */
