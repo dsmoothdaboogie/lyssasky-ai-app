@@ -584,7 +584,8 @@ select:focus-visible {
 
 .ba {
   position: relative;
-  aspect-ratio: 4 / 5;
+  /* Placeholder until the photo's own ratio is known (set inline). */
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--color-ivory);
   cursor: ew-resize;

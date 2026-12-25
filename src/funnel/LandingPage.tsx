@@ -57,6 +57,7 @@ export function LandingPage() {
           afterSrc={EXAMPLE.after}
           beforeAlt="Example room before"
           afterAlt="Example room after"
+          aspectRatio="4 / 5"
           intro
         />
       </section>
