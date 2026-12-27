@@ -51,4 +51,8 @@ describe('buildGenerationPrompt', () => {
     const p = buildGenerationPrompt({ name: 'Scandinavian', recipe }, { ...answers, colorMood: 'bold_dramatic' });
     expect(p).toMatch(/bold, dramatic/i);
   });
+  it('adds the walls repaint line to the recipe prompt', () =>
+    expect(buildGenerationPrompt({ name: 'Scandinavian', recipe }, answers, { edit: 'Repaint the walls in X.', paint: null })).toContain('Repaint the walls in X.'));
+  it('tells the recipe prompt to keep the wall colour', () =>
+    expect(buildGenerationPrompt({ name: 'Scandinavian', recipe }, answers, { fixed: 'the existing wall colour', paint: null })).toContain('Keep the existing wall colour unchanged.'));
 });

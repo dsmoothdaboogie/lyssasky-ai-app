@@ -119,3 +119,32 @@ describe('renderEdit cleans up a repeated verb from the planner', () => {
       .toBe('Move the poufs side by side.');
   });
 });
+
+describe('planner context', () => {
+  it('feeds intake, room-read notes and the walls edit to the planner', () => {
+    const p = planPrompt(japandi, { rules: true, context: {
+      intake: { challenges: ['dark'], change: 'brighter' },
+      roomRead: { notes: [{ title: 'Rug is floating', detail: 'Go 8x10.' }], fixed: [] },
+      walls: { edit: 'Repaint the walls in Shoji White (Sherwin-Williams SW 7042), a soft warm white.', paint: null },
+    } });
+    expect(p).toContain('Too dark');
+    expect(p).toContain('"brighter"');
+    expect(p).toContain('Rug is floating');
+    expect(p).toMatch(/must include this change.*Shoji White/is);
+  });
+  it('tells the planner to keep the walls when the customer keeps them', () => {
+    const p = planPrompt(japandi, { rules: true, context: { walls: { fixed: 'the existing wall colour', paint: null } } });
+    expect(p).toMatch(/do not repaint the walls/i);
+  });
+  it('adds the walls repaint as a numbered edit and keep-walls to the fixed list', () => {
+    const withEdit = buildEditPrompt(japandi, plan, { colorMood: 'neutral_calm' }, { rules: true, context: { walls: { edit: 'Repaint the walls in X.', paint: null } } });
+    expect(withEdit).toMatch(/\d\. Repaint the walls in X\./);
+    const keep = buildEditPrompt(japandi, plan, { colorMood: 'neutral_calm' }, { rules: true, context: { walls: { fixed: 'the existing wall colour', paint: null } } });
+    expect(keep).toMatch(/including: .*the existing wall colour/);
+  });
+  it('does not add a second walls repaint when the plan already has one', () => {
+    const p2: EditPlan = { ...plan, edits: [...plan.edits, { action: 'repaint', target: 'the walls', change: 'soft white' }] };
+    const out = buildEditPrompt(japandi, p2, { colorMood: 'neutral_calm' }, { rules: true, context: { walls: { edit: 'Repaint the walls in X.', paint: null } } });
+    expect(out.match(/Repaint the walls/g)).toHaveLength(1);
+  });
+});

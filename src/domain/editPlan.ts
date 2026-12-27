@@ -1,4 +1,6 @@
-import type { StyleRecipe } from './types';
+import type { StyleRecipe, RoomIntake, RoomRead } from './types';
+import type { WallsInstruction } from './paint';
+import { intakeLines } from './roomRead';
 import { FIXED_FEATURE_RULES, ALLOWED_CHANGES, moodText } from './prompt';
 import { designRulesText, PROPORTION_REMINDER } from './designRules';
 
@@ -32,8 +34,30 @@ export interface EditPlan {
   tips: string[];
 }
 
+/** What the planner knows about this customer and room beyond the photo. */
+export interface PlanContext {
+  intake?: RoomIntake;
+  roomRead?: Pick<RoomRead, 'notes' | 'fixed'>;
+  walls?: WallsInstruction;
+}
+
 /** Plan-rules variant: apply basic interior design standards, not just the style. */
-export interface RuleOptions { rules?: boolean }
+export interface RuleOptions { rules?: boolean; context?: PlanContext }
+
+function contextLines(ctx?: PlanContext): string[] {
+  if (!ctx) return [];
+  const lines = [...intakeLines(ctx.intake)];
+  if (ctx.intake && lines.length) lines.push('Address their challenge and wishes where the style allows.');
+  if (ctx.roomRead?.notes.length) {
+    lines.push('A stylist already noted these issues in the original room; fix them in the target style:');
+    lines.push(...ctx.roomRead.notes.map((n) => `- ${n.title}: ${n.detail}`));
+  }
+  if (ctx.walls?.edit) lines.push(`Your plan must include this change, as one of the edits: ${ctx.walls.edit}`);
+  if (ctx.walls?.fixed) lines.push(`Do not repaint the walls: keep ${ctx.walls.fixed}.`);
+  return lines;
+}
+
+const REPAINTS_WALLS = /^repaint the (?:\w+ )?walls?\b/i;
 
 
 const stripThe = (s: string) => s.trim().replace(/^the\s+/i, '');
@@ -93,6 +117,7 @@ export function planPrompt(style: StyleLike, opts: RuleOptions = {}): string {
     '- repaint: walls or cabinet fronts, and the colour.',
     ...(opts.rules ? ['- move: an existing piece of furniture, and exactly where it goes.'] : []),
     ...rules,
+    ...contextLines(opts.context),
     ...FIXED_FEATURE_RULES,
     ALLOWED_CHANGES,
     'Also list the fixed features you can see in this photo (e.g. "white glass-front upper cabinets", "dark diagonal tile floor", "arched window"), and the room type.',
@@ -103,11 +128,15 @@ export function buildEditPrompt(
   style: StyleLike, plan: EditPlan, answers: { colorMood: string; keep?: string }, opts: RuleOptions = {},
 ): string {
   const keep = answers.keep?.trim();
+  const walls = opts.context?.walls;
+  const edits = plan.edits.map(renderEdit);
+  if (walls?.edit && !edits.some((e) => REPAINTS_WALLS.test(e))) edits.push(walls.edit);
+  const fixed = walls?.fixed ? [...plan.fixed, walls.fixed] : plan.fixed;
   const lines = [
     `Edit this real photograph of a ${plan.roomType} to restyle it as ${style.name}. This is the customer's own room.`,
     'Make only these changes:',
-    ...plan.edits.map((e, i) => `${i + 1}. ${renderEdit(e)}`),
-    `Keep everything else exactly as it is${plan.fixed.length ? `, including: ${plan.fixed.join('; ')}` : ''}.`,
+    ...edits.map((e, i) => `${i + 1}. ${e}`),
+    `Keep everything else exactly as it is${fixed.length ? `, including: ${fixed.join('; ')}` : ''}.`,
     ...(opts.rules ? [PROPORTION_REMINDER] : []),
     ...FIXED_FEATURE_RULES,
     `Overall colour mood: ${moodText(answers.colorMood)}.`,

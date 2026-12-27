@@ -1,4 +1,5 @@
 import type { StyleRecipe, QuestionnaireAnswers } from './types';
+import type { WallsInstruction } from './paint';
 
 const COLOR_MOOD_TEXT: Record<string, string> = {
   warm_cozy: 'warm, cozy tones and soft lighting',
@@ -29,6 +30,7 @@ export const moodText = (colorMood: string) => COLOR_MOOD_TEXT[colorMood] ?? 'ba
 export function buildGenerationPrompt(
   style: { name: string; recipe: StyleRecipe },
   answers: QuestionnaireAnswers,
+  walls?: WallsInstruction,
 ): string {
   const { recipe } = style;
   const mood = moodText(answers.colorMood);
@@ -47,6 +49,8 @@ export function buildGenerationPrompt(
   if (keep) {
     lines.push(`Keep the following elements from the original room unchanged: ${keep}.`);
   }
+  if (walls?.edit) lines.push(walls.edit);
+  else if (walls?.fixed) lines.push(`Keep ${walls.fixed} unchanged.`);
   lines.push('Produce a photorealistic result at the same camera angle and framing as the input.');
   return lines.join('\n');
 }
