@@ -52,3 +52,9 @@ functions/.env.lyssasky-design
 
 # Brainstorm mockups (local only)
 .superpowers/
+
+# AI eval (functions/eval): real room photos and generated results are private
+# and this repo is public. Never commit them.
+functions/eval/rooms/*
+!functions/eval/rooms/.gitkeep
+functions/eval/results/

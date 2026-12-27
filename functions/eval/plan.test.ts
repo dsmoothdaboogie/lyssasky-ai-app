@@ -1,0 +1,113 @@
+import { describe, it, expect } from 'vitest';
+import { parsePlan, renderEdit, buildEditPrompt, planPrompt } from './plan';
+import type { EditPlan } from './plan';
+import { STYLES } from '../src/seed/styles.data';
+
+const japandi = STYLES.find((s) => s.slug === 'japandi')!;
+const plan: EditPlan = {
+  roomType: 'kitchen',
+  fixed: ['glass-front upper cabinets', 'dark diagonal tile floor'],
+  edits: [
+    { action: 'replace', target: 'black spindle bar stools', change: 'low-back oak stools with rush seats' },
+    { action: 'add', target: 'in front of the island', change: 'a flat-woven natural rug' },
+    { action: 'remove', target: 'red ribbon wreaths on the cabinets', change: '' },
+    { action: 'repaint', target: 'the island', change: 'warm greige' },
+  ],
+  tips: [],
+};
+
+describe('renderEdit', () => {
+  it('turns each action into one plain instruction', () => {
+    expect(plan.edits.map(renderEdit)).toEqual([
+      'Replace the black spindle bar stools with low-back oak stools with rush seats.',
+      'Add a flat-woven natural rug in front of the island.',
+      'Remove the red ribbon wreaths on the cabinets.',
+      'Repaint the island in warm greige.',
+    ]);
+  });
+});
+
+describe('parsePlan', () => {
+  it('reads the planner JSON', () => expect(parsePlan(JSON.stringify(plan))).toEqual(plan));
+  it('rejects an unknown action', () => {
+    const bad = { ...plan, edits: [{ action: 'demolish', target: 'wall', change: '' }] };
+    expect(() => parsePlan(JSON.stringify(bad))).toThrow(/demolish/);
+  });
+  it('rejects a plan with no edits or too many', () => {
+    expect(() => parsePlan(JSON.stringify({ ...plan, edits: [] }))).toThrow(/1–8/);
+    expect(() => parsePlan(JSON.stringify({ ...plan, edits: Array(9).fill(plan.edits[0]) }))).toThrow(/1–8/);
+  });
+});
+
+describe('planPrompt', () => {
+  it('asks for concrete swaps in the style and forbids fixed-feature changes', () => {
+    const p = planPrompt(japandi);
+    expect(p).toContain('Japandi');
+    expect(p).toContain(japandi.recipe.materials);
+    expect(p).toMatch(/4 to 6/);
+    expect(p).toMatch(/do not add, remove, move or resize any window/i);
+  });
+});
+
+describe('buildEditPrompt', () => {
+  const p = buildEditPrompt(japandi, plan, { colorMood: 'neutral_calm', keep: 'my espresso machine' });
+  it('lists only the planned changes, numbered', () => {
+    expect(p).toMatch(/make only these changes/i);
+    expect(p).toContain('1. Replace the black spindle bar stools with low-back oak stools with rush seats.');
+    expect(p).toContain('4. Repaint the island in warm greige.');
+  });
+  it('names what the planner saw as fixed, plus the shared rules', () => {
+    expect(p).toMatch(/keep everything else exactly as it is, including: glass-front upper cabinets; dark diagonal tile floor/i);
+    expect(p).toMatch(/do not add, remove, move or resize any window/i);
+  });
+  it('carries mood, avoid list and the customer keep-list', () => {
+    expect(p).toMatch(/neutral, calm tones/);
+    expect(p).toContain(japandi.recipe.avoid);
+    expect(p).toMatch(/my espresso machine/);
+  });
+});
+
+describe('design rules (plan-rules variant)', () => {
+  it('renders a move edit', () => {
+    expect(renderEdit({ action: 'move', target: 'grey sofa', change: 'off the wall, facing the fireplace' }))
+      .toBe('Move the grey sofa off the wall, facing the fireplace.');
+  });
+  it('reads designer tips, defaulting to none', () => {
+    expect(parsePlan(JSON.stringify({ ...plan, tips: ['Hang the art lower.'] })).tips).toEqual(['Hang the art lower.']);
+    expect(parsePlan(JSON.stringify(plan)).tips).toEqual([]);
+  });
+  it('only adds the rules, placement fixes and tips when asked', () => {
+    const p = planPrompt(japandi, { rules: true });
+    expect(p).toMatch(/front legs/);
+    expect(p).toMatch(/placement or scale/i);
+    expect(p).toMatch(/tips/i);
+    expect(planPrompt(japandi)).not.toMatch(/front legs/);
+  });
+  it('keeps the style strong: at least 3 style changes plus 2 placement fixes done in the style', () => {
+    const p = planPrompt(japandi, { rules: true });
+    expect(p).toMatch(/5 to 7/);
+    expect(p).toMatch(/at least 3 .*style/i);
+    expect(p).toMatch(/at least 2 .*placement or scale/i);
+    expect(p).toMatch(/in the target style/i);
+    expect(planPrompt(japandi)).toMatch(/4 to 6/);
+  });
+  it('reminds the image model about proportions only when asked', () => {
+    expect(buildEditPrompt(japandi, plan, { colorMood: 'neutral_calm' }, { rules: true })).toMatch(/interior designer would/i);
+    expect(buildEditPrompt(japandi, plan, { colorMood: 'neutral_calm' })).not.toMatch(/interior designer would/i);
+  });
+});
+
+describe('renderEdit cleans up a repeated verb from the planner', () => {
+  it('drops a leading verb the planner put in the change', () => {
+    expect(renderEdit({ action: 'replace', target: 'grey bed', change: 'replace with a white oak bed' }))
+      .toBe('Replace the grey bed with a white oak bed.');
+    expect(renderEdit({ action: 'replace', target: 'vase', change: 'swap for a low bowl' }))
+      .toBe('Replace the vase with a low bowl.');
+    expect(renderEdit({ action: 'add', target: 'beside the bed', change: 'add an 8x10 rug' }))
+      .toBe('Add an 8x10 rug beside the bed.');
+    expect(renderEdit({ action: 'move', target: 'dresser', change: 'move to the right-hand wall' }))
+      .toBe('Move the dresser to the right-hand wall.');
+    expect(renderEdit({ action: 'move', target: 'poufs', change: 'reposition the two poufs side by side' }))
+      .toBe('Move the poufs side by side.');
+  });
+});

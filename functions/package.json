@@ -9,7 +9,8 @@
     "serve": "npm run build && firebase emulators:start --only functions",
     "test": "vitest run",
     "seed:admin": "tsx src/seed/seedAdmin.ts",
-    "seed": "tsx src/seed/seed.ts"
+    "seed": "tsx src/seed/seed.ts",
+    "eval:ai": "tsx --env-file-if-exists=.env.local eval/runEval.ts"
   },
   "dependencies": {
     "@google/genai": "^2.10.0",

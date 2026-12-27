@@ -18,7 +18,7 @@ import type { GenerationProvider } from './provider';
 //              gemini-3-pro-image-preview / gemini-3.1-flash-lite-image (quality/cost tiers)
 // If the default 404s on the live run, set GEMINI_IMAGE_MODEL to a fallback and re-check
 // https://ai.google.dev/gemini-api/docs/image-generation.
-const DEFAULT_IMAGE_MODEL = 'gemini-3.1-flash-image';
+export const DEFAULT_IMAGE_MODEL = 'gemini-3.1-flash-image';
 
 export function createGeminiGenerationProvider(apiKey: string): GenerationProvider {
   return {

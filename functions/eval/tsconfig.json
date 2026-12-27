@@ -1,0 +1,6 @@
+{
+  // Type-checks the eval scripts without adding them to the deployed build.
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "noEmit": true },
+  "include": ["./**/*", "../src/**/*", "../../src/domain/**/*", "../../src/config/**/*"]
+}
