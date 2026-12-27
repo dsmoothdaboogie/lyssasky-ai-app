@@ -20,6 +20,19 @@ describe('buildGenerationPrompt', () => {
     expect(p).toMatch(/Scandinavian/);
     expect(p).toMatch(/preserve the room'?s architecture, windows, walls, and layout/i);
   });
+  // The 2026-12-27 eval showed Gemini rebuilding kitchens: glass cabinets
+  // turned into windows, tile floors into wood, new doorways. Name each one.
+  it('names the fixed features that must not change', () => {
+    const p = buildGenerationPrompt({ name: 'Scandinavian', recipe }, answers);
+    expect(p).toMatch(/do not add, remove, move or resize any window, door, doorway, opening or wall/i);
+    expect(p).toMatch(/cabinetry.*same position, size and door layout/i);
+    expect(p).toMatch(/keep the existing floor.*material, colour and pattern/i);
+    expect(p).toMatch(/same camera position, lens and crop/i);
+  });
+  it('says what the restyle may change, so it still restyles', () => {
+    const p = buildGenerationPrompt({ name: 'Scandinavian', recipe }, answers);
+    expect(p).toMatch(/you may change: furniture, rugs, textiles, decor, art, plants, light fixtures, wall paint colour, and cabinet paint colour and hardware/i);
+  });
   it('includes recipe materials, palette, furniture and avoid clauses', () => {
     const p = buildGenerationPrompt({ name: 'Scandinavian', recipe }, answers);
     expect(p).toContain('oak, linen, matte black metal');

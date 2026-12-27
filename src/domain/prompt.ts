@@ -7,16 +7,37 @@ const COLOR_MOOD_TEXT: Record<string, string> = {
   neutral_calm: 'neutral, calm tones with a restful feel',
 };
 
+/**
+ * What a restyle must leave alone. Each fixed feature is named because the
+ * image model otherwise "improves" it (seen in the 2026-12-27 eval: cabinets
+ * became windows, tile became wood). Shared by every restyle prompt.
+ */
+export const FIXED_FEATURE_RULES = [
+  'These are fixed and must look the same as in the photo:',
+  '- Do not add, remove, move or resize any window, door, doorway, opening or wall.',
+  '- Built-in cabinetry, counters, islands, shelving, fireplaces and appliances keep the same position, size and door layout (glass-front doors stay glass-front).',
+  '- Keep the existing floor exactly: same material, colour and pattern. Add area rugs instead of changing it.',
+  '- Keep the ceiling shape, beams, trim and recessed lights.',
+  '- Keep the same camera position, lens and crop; do not add new objects at the edges of the frame.',
+];
+
+export const ALLOWED_CHANGES =
+  'You may change: furniture, rugs, textiles, decor, art, plants, light fixtures, wall paint colour, and cabinet paint colour and hardware.';
+
+export const moodText = (colorMood: string) => COLOR_MOOD_TEXT[colorMood] ?? 'balanced, harmonious tones';
+
 export function buildGenerationPrompt(
   style: { name: string; recipe: StyleRecipe },
   answers: QuestionnaireAnswers,
 ): string {
   const { recipe } = style;
-  const mood = COLOR_MOOD_TEXT[answers.colorMood] ?? 'balanced, harmonious tones';
+  const mood = moodText(answers.colorMood);
   const keep = answers.keep?.trim();
   const lines = [
     `Restyle this real photograph of a room in a ${style.name} interior design style.`,
     `This is a preview edit of the customer's own room: preserve the room's architecture, windows, walls, and layout exactly. Do not invent a different room.`,
+    ...FIXED_FEATURE_RULES,
+    ALLOWED_CHANGES,
     `Feature these materials and textures: ${recipe.materials}.`,
     `Use this palette: ${recipe.palette}.`,
     `Furniture should be: ${recipe.furniture}.`,
