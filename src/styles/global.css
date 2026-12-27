@@ -72,18 +72,19 @@ h2 em,
   gap: 10px;
   margin: 0 0 var(--space-3);
   font-family: var(--font-body);
-  font-size: 0.66rem;
-  font-weight: 500;
-  letter-spacing: 0.24em;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--color-brass);
+  color: var(--color-brass-ink);
 }
 
+/* The rule is decoration, so it keeps the brighter brand brass. */
 .eyebrow::before {
   content: '';
   flex: 0 0 22px;
   height: 1px;
-  background: currentColor;
+  background: var(--color-brass);
 }
 
 .rule {
@@ -269,10 +270,65 @@ select {
   width: 100%;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sm);
-  border: 1px solid var(--color-line);
-  background: var(--color-ivory);
+  border: 1px solid var(--color-field-border);
+  background: var(--color-field-bg);
   color: var(--color-ink);
   transition: border-color var(--dur-quick) var(--ease-lux);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-ink-muted);
+}
+
+/* Photo upload: a dashed drop zone that reads as "tap here" at a glance. */
+.upload-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--color-field-border);
+  border-radius: var(--radius-md);
+  background: var(--color-field-bg);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--dur-quick) var(--ease-lux), background-color var(--dur-quick) var(--ease-lux);
+}
+
+.upload-drop:hover,
+.upload-drop:focus-within {
+  border-color: var(--color-navy);
+  background: var(--color-ivory);
+}
+
+.upload-drop[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.upload-drop-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-brass);
+  border-radius: 50%;
+  font-family: var(--font-body);
+  font-size: 1.5rem;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--color-brass-ink);
+}
+
+.upload-drop-label {
+  font-weight: 500;
+  color: var(--color-navy);
+}
+
+.upload-drop-hint {
+  font-size: 0.8rem;
+  color: var(--color-ink-muted);
 }
 
 input:focus-visible,
@@ -443,7 +499,7 @@ select:focus-visible {
   font-style: italic;
   font-weight: 500;
   font-size: 1.1rem;
-  color: var(--color-brass);
+  color: var(--color-brass-ink);
 }
 
 /* Italic serif reassurance line under a call to action. */

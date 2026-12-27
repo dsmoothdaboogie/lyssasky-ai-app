@@ -12,9 +12,14 @@
   --color-ivory: #fbf8f2;
   --color-brass: #b0842f;
   --color-brass-soft: #c9a961;
+  /* Darker brass for small text: 5:1 on cream (the brand brass is ~3:1). */
+  --color-brass-ink: #86621f;
   --color-terracotta: #9c5a2e;
   --color-brown: #6c4d3e;
   --color-line: rgba(108, 77, 62, 0.18);
+  /* Form fields and the upload box: 3:1 on cream so they read as boxes. */
+  --color-field-border: #9a8678;
+  --color-field-bg: #fffdf9;
 
   /* Roles (existing names, remapped onto the brand) */
   --color-bg: var(--color-cream);

@@ -100,16 +100,12 @@ export function UploadStep() {
 
         <label
           htmlFor="photo-upload"
-          className="card"
-          style={{
-            display: 'block',
-            cursor: isUploading ? 'default' : 'pointer',
-            textAlign: 'center',
-            padding: 'var(--space-6)',
-            opacity: isUploading ? 0.7 : 1,
-          }}
+          className="upload-drop"
+          aria-disabled={isUploading || undefined}
         >
-          <span>{isUploading ? 'Uploading…' : 'Tap to choose a photo'}</span>
+          <span className="upload-drop-mark" aria-hidden="true">+</span>
+          <span className="upload-drop-label">{isUploading ? 'Uploading…' : 'Tap to choose a photo'}</span>
+          {!isUploading && <span className="upload-drop-hint">JPG, PNG or HEIC from your phone or computer</span>}
           <input
             id="photo-upload"
             type="file"
