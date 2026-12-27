@@ -1,9 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { parsePlan, renderEdit, buildEditPrompt, planPrompt } from './plan';
-import type { EditPlan } from './plan';
-import { STYLES } from '../src/seed/styles.data';
+import { parsePlan, renderEdit, buildEditPrompt, planPrompt } from './editPlan';
+import type { EditPlan } from './editPlan';
 
-const japandi = STYLES.find((s) => s.slug === 'japandi')!;
+const japandi = {
+  name: 'Japandi',
+  recipe: {
+    description: 'A calm fusion of Japanese minimalism and Scandinavian warmth.',
+    materials: 'dark and light oiled woods, linen and hemp textiles, matte black metal, unglazed stoneware',
+    palette: 'warm neutrals, charcoal, and clay tones grounded by soft off-whites',
+    furniture: 'low-slung platform seating, tapered wood legs, minimal hardware',
+    avoid: 'no ornamentation, no glossy finishes, no bright or neon colors, no visual clutter',
+  },
+};
 const plan: EditPlan = {
   roomType: 'kitchen',
   fixed: ['glass-front upper cabinets', 'dark diagonal tile floor'],

@@ -2,7 +2,7 @@ import type { GoogleGenAI } from '@google/genai';
 import type { Style } from '../../src/domain/types';
 import { parseJudge, parseBlindGuess } from './verdict';
 import type { JudgeScores } from './verdict';
-import { designRulesText } from './designRules';
+import { designRulesText } from '../../src/domain/designRules';
 
 /** Override with EVAL_JUDGE_MODEL. A stronger model than the image model, so it can catch its mistakes. */
 export const DEFAULT_JUDGE_MODEL = 'gemini-pro-latest';
