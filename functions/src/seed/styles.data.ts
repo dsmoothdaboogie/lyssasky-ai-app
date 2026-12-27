@@ -172,4 +172,42 @@ export const STYLES: Style[] = [
     sortOrder: 7,
     active: true,
   },
+  {
+    slug: 'modern_traditional',
+    name: 'Modern Traditional',
+    description: 'Classic architecture and silhouettes made crisp and current with confident contrast and modern art.',
+    galleryImages: [
+      placeholderImage('#f2efe9', '#1f2a36', 'Modern Traditional 1'),
+      placeholderImage('#ece7df', '#2b2b2b', 'Modern Traditional 2'),
+      placeholderImage('#f5f2ec', '#6b5a3e', 'Modern Traditional 3'),
+    ],
+    recipe: {
+      description: 'Traditional bones with a crisp, contemporary edge: classic shapes and millwork paired with clean-lined pieces, modern art and confident black-and-white contrast.',
+      materials: 'painted millwork and panelling, marble, warm walnut, velvet and performance linen upholstery, polished nickel and matte black metal mixed with aged brass',
+      palette: 'crisp white or pale grey walls with high-contrast black and charcoal accents (black-painted mantel, door or window trim, black frames), deep navy, and a single rich jewel tone such as emerald or oxblood',
+      furniture: 'tailored track-arm sofas, a pair of classic armchairs re-covered in solid or graphic fabric, a sculptural modern coffee table in stone or lacquer, a contemporary sculptural or linear light fixture, large-scale abstract or black-and-white art in a thin black frame, symmetrical modern lamps, a flat-weave or solid rug with a contrast border',
+      avoid: 'no shaded brass candle chandeliers, no Persian or Oushak-style rugs, no turned-leg wood furniture, no rustic farmhouse wood, no ornate gilding or fringe, no chintz florals, no all-beige low-contrast scheme',
+    },
+    sortOrder: 8,
+    active: true,
+  },
+  {
+    slug: 'transitional',
+    name: 'Transitional',
+    description: 'The calm middle ground between classic and contemporary: tonal neutrals, soft curves and rich texture.',
+    galleryImages: [
+      placeholderImage('#efebe4', '#7d7468', 'Transitional 1'),
+      placeholderImage('#e8e4dc', '#4f4a44', 'Transitional 2'),
+      placeholderImage('#f3f0ea', '#9a8f80', 'Transitional 3'),
+    ],
+    recipe: {
+      description: 'A relaxed blend of traditional comfort and contemporary simplicity: tonal neutrals, clean lines softened by gentle curves, and texture doing the work instead of ornament.',
+      materials: 'boucle, linen and chenille upholstery, light-to-mid oak, natural stone, nubby wool, brushed nickel and soft bronze',
+      palette: 'tonal warm greige, taupe, mushroom and soft white, layered light to dark with no bright accent colours',
+      furniture: 'clean-lined sofas with slightly curved or tight-back profiles, upholstered or curved-back chairs, simple tapered or block legs, a round or oval coffee table, understated drum or linear fixtures',
+      avoid: 'no ornate carving or tufted traditional pieces, no stark ultra-modern chrome or glossy lacquer, no saturated colour, no busy patterns',
+    },
+    sortOrder: 9,
+    active: true,
+  },
 ];
