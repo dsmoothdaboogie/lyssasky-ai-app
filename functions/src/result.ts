@@ -72,7 +72,7 @@ export async function getResultByTokenDoc(leadId: string, leadToken: string): Pr
   const pass = lead.pass
     ? { restylesTotal: lead.pass.restylesTotal, restylesUsed: lead.pass.restylesUsed, expiresAt: lead.pass.expiresAt }
     : null;
-  return { status: lead.status, imageUrls, looks, pass, perk: lead.perk ?? null };
+  return { status: lead.status, imageUrls, looks, pass, perk: lead.perk ?? null, roomRead: null, challenges: [] };
 }
 
 export const getResultByToken = onCall(async (req) => {

@@ -1,0 +1,36 @@
+import { describe, it, expect } from 'vitest';
+import { wallsInstruction, paintLabel, mainPaint } from './paint';
+
+const style = {
+  name: 'Transitional',
+  paint: [
+    { brand: 'Benjamin Moore', name: 'Balboa Mist', code: 'OC-27', hex: '#DAD6CC', description: 'pale warm grey-greige', role: 'main' as const },
+    { brand: 'Portola Paints', name: 'Piano Room', code: '', hex: '#8A7F72', description: 'warm taupe clay', role: 'accent' as const },
+  ],
+};
+
+describe('wallsInstruction', () => {
+  it('uses the style main paint by default', () => {
+    const w = wallsInstruction({}, style);
+    expect(w.paint?.name).toBe('Balboa Mist');
+    expect(w.edit).toBe('Repaint the walls in Balboa Mist (Benjamin Moore OC-27), a pale warm grey-greige.');
+  });
+  it('keeps the walls when asked', () =>
+    expect(wallsInstruction({ walls: 'keep' }, style)).toEqual({ fixed: 'the existing wall colour', paint: null }));
+  it('uses the customer colour, capped at 80 characters', () => {
+    expect(wallsInstruction({ walls: 'custom', wallColour: 'soft sage green' }, style))
+      .toEqual({ edit: 'Repaint the walls in soft sage green.', paint: null });
+    expect(wallsInstruction({ walls: 'custom', wallColour: 'x'.repeat(100) }, style).edit).toBe(`Repaint the walls in ${'x'.repeat(80)}.`);
+  });
+  it('treats a blank custom colour like the style paint', () =>
+    expect(wallsInstruction({ walls: 'custom', wallColour: '  ' }, style).paint?.name).toBe('Balboa Mist'));
+  it('has no edit when the style has no paint', () => expect(wallsInstruction({}, {})).toEqual({ paint: null }));
+});
+
+describe('paintLabel / mainPaint', () => {
+  it('formats a label, without a trailing code when there is none', () => {
+    expect(paintLabel(style.paint[0])).toBe('Benjamin Moore Balboa Mist OC-27');
+    expect(paintLabel(style.paint[1])).toBe('Portola Paints Piano Room');
+  });
+  it('finds the main paint', () => expect(mainPaint(style)?.name).toBe('Balboa Mist'));
+});

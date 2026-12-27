@@ -13,6 +13,38 @@ export interface QuestionnaireAnswers {
   keep?: string;      // free text, e.g. "keep my sofa"
   budget: string;     // slug, e.g. "1k_5k"
   timeline: string;   // slug, e.g. "within_3_months"
+  walls?: WallsChoice;  // default 'style': repaint in the style's main paint
+  wallColour?: string;  // free text when walls === 'custom' (≤ 80 chars)
+}
+
+export type WallsChoice = 'style' | 'keep' | 'custom';
+
+/** Optional "tell Marjorie about your room" answers (before the room read). */
+export interface RoomIntake {
+  challenges: string[]; // slugs from CHALLENGES, at most 2
+  change?: string;      // what they want to change (≤ 500 chars)
+  keep?: string;        // what they love and want to keep (≤ 500 chars)
+}
+
+export interface RoomReadNote { title: string; detail: string }
+
+/** The free, rules-based "What Marjorie notices" read of the customer's photo. */
+export interface RoomRead {
+  roomType: string;
+  fixed: string[];       // fixed features seen in the photo
+  notes: RoomReadNote[]; // exactly 3
+  createdAt: number;
+}
+
+export interface PaintColour {
+  brand: string;        // Farrow & Ball | Benjamin Moore | Sherwin-Williams | Portola Paints
+  name: string;
+  code: string;         // '' when the brand has none (Portola)
+  hex: string;          // approximate swatch colour
+  description: string;  // plain words, e.g. "pale warm grey-greige"
+  role: 'main' | 'alt' | 'accent';
+  use?: string;         // accent use, e.g. "lower cabinets"
+  url?: string;         // brand page it was verified on
 }
 
 export interface LeadPass {
@@ -34,6 +66,9 @@ export interface Look {
   styleSlug: string;
   colorMood: string;
   createdAt: number;
+  edits?: string[];             // plain-language changes the AI was told to make
+  paint?: PaintColour | null;   // wall paint used, when walls === 'style'
+  walls?: WallsChoice;
 }
 
 export type BookingInterest = 'chat' | 'virtual_styling' | 'room_refresh';
@@ -52,6 +87,7 @@ export interface Style {
   description: string;
   galleryImages: string[]; // URLs
   recipe: StyleRecipe;
+  paint?: PaintColour[];   // main, alt, accent
   sortOrder: number;
   active: boolean;
 }
@@ -100,25 +136,29 @@ export interface Lead {
   pass?: LeadPass;                   // Room Pass, issued at payment
   perk?: LeadPerk;                   // booking perk code, issued at payment
   looks?: Look[];                    // labeled gallery, oldest first (parallel to generatedImagePaths for paid leads)
+  intake?: RoomIntake;               // optional "about your room" answers
+  roomRead?: RoomRead;               // free "What Marjorie notices" read
   remindedAt?: number;               // pass-expiring email claimed (idempotency)
   createdAt: number;
   updatedAt: number;
 }
 
-export interface TokenLook { url: string; styleSlug: string; colorMood: string }
+export interface TokenLook { url: string; styleSlug: string; colorMood: string; edits?: string[]; paint?: PaintColour | null }
 export interface TokenResult {
   status: LeadStatus;
   imageUrls: string[];          // kept for backward compat
   looks: TokenLook[];           // empty for legacy leads
   pass: LeadPass | null;        // inFlight stripped
   perk: LeadPerk | null;
+  roomRead: RoomRead | null;
+  challenges: string[];
 }
 
 export type AnalyticsEventType =
   | 'page_view' | 'photo_uploaded' | 'questionnaire_completed'
   | 'email_captured' | 'checkout_started' | 'payment_completed'
   | 'generation_started' | 'generation_completed' | 'result_rated'
-  | 'booking_submitted';
+  | 'booking_submitted' | 'intake_completed' | 'room_read_shown';
 
 export interface AnalyticsEvent {
   type: AnalyticsEventType;
@@ -141,6 +181,8 @@ export interface GenerationRecord {
   status: 'success' | 'failed';
   error?: string;
   watermarkFailed?: boolean;
+  edits?: string[];                       // planned edits (plan-then-edit path)
+  planner?: 'ok' | 'fallback' | 'skipped';
   createdAt: number;
 }
 
@@ -159,6 +201,7 @@ export interface AnalyticsSummary {
   avgRatingByStyle: { slug: string; avg: number; count: number }[];
   budgetDistribution: Record<string, number>;
   timelineDistribution: Record<string, number>;
+  challengeDistribution: Record<string, number>; // intake challenge slug -> count
   revenueCents: number;
   generations: { total: number; failed: number; avgDurationMs: number; estCostCents: number };
   pass: { paidPasses: number; avgRestylesUsed: number; perksRedeemed: number; perkRedemptionRate: number };

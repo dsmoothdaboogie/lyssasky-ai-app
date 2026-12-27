@@ -17,6 +17,7 @@ const FIXTURE: AnalyticsSummary = {
   avgRatingByStyle: [{ slug: 'modern-farmhouse', avg: 2.5, count: 4 }],
   budgetDistribution: { under_5k: 3, '5k_15k': 9 },
   timelineDistribution: { asap: 8, '3_6_months': 11 },
+  challengeDistribution: {},
   revenueCents: 1500,
   generations: { total: 5, failed: 1, avgDurationMs: 4200, estCostCents: 320 },
   pass: { paidPasses: 6, avgRestylesUsed: 2.5, perksRedeemed: 1, perkRedemptionRate: 1 / 6 },

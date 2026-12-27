@@ -88,6 +88,7 @@ export async function computeAnalytics(): Promise<AnalyticsSummary> {
     stylePopularity,
     avgRatingByStyle,
     budgetDistribution,
+    challengeDistribution: {},
     timelineDistribution,
     revenueCents,
     generations: {

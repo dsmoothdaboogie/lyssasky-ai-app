@@ -263,6 +263,7 @@ describe('ResultStep', () => {
     ],
     pass: { restylesTotal: 5, restylesUsed: 1, expiresAt: Date.UTC(2026, 9, 28, 16) },
     perk: { code: 'ROOM-7KX2', discountPct: 10, validUntil: Date.UTC(2026, 10, 20) },
+    roomRead: null, challenges: [] as string[],
     ...overrides,
   });
 
@@ -337,7 +338,7 @@ describe('ResultStep', () => {
   it('token mode with no looks falls back to imageUrls', async () => {
     vi.mocked(fetchLead).mockRejectedValue(new Error('permission-denied'));
     vi.mocked(apiGetResultByToken).mockResolvedValue({
-      status: 'generated', imageUrls: ['http://x/img.png'], looks: [], pass: null, perk: null,
+      status: 'generated', imageUrls: ['http://x/img.png'], looks: [], pass: null, perk: null, roomRead: null, challenges: [],
     });
     renderResultStep('/result?lead=l1&token=t1');
     const img = await screen.findByAltText(/your new room|generated|after/i);
@@ -398,7 +399,7 @@ describe('ResultStep', () => {
   it('shows the plain restyled image without a slider when there is no before photo', async () => {
     vi.mocked(fetchLead).mockRejectedValue(new Error('permission-denied'));
     vi.mocked(apiGetResultByToken).mockResolvedValue({
-      status: 'generated', imageUrls: [], pass: null, perk: null,
+      status: 'generated', imageUrls: [], pass: null, perk: null, roomRead: null, challenges: [],
       looks: [{ url: 'https://img/t1', styleSlug: 'japandi', colorMood: 'light_airy' }],
     });
     renderResultStep('/result?lead=l1&token=tok');
