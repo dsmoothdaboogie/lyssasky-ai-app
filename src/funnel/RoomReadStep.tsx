@@ -9,7 +9,7 @@ import type { RoomReadNote } from '../domain/types';
 type State = { kind: 'loading' } | { kind: 'ready'; notes: RoomReadNote[] } | { kind: 'failed' };
 
 /**
- * Funnel step 3: "What Marjorie notices" — three free, rules-based notes on
+ * Funnel step 3: "What we notice" — three free, rules-based notes on
  * the customer's own photo, before the email ask. Any failure (cap, timeout,
  * model error) falls through to choosing a style; the funnel never stalls here.
  */
@@ -45,12 +45,12 @@ export function RoomReadStep() {
       {state.kind === 'loading' && (
         <section className="room-read-loading">
           <div className="wait-pulse" aria-hidden="true" />
-          <p role="status">Marjorie's eye is on your room…</p>
+          <p role="status">Looking at your room…</p>
         </section>
       )}
       {state.kind === 'ready' && (
         <section>
-          <h1>What Marjorie <em>notices</em></h1>
+          <h1>What we <em>notice</em></h1>
           <p>Before any restyle, here's what a stylist would change first in your room.</p>
           <ol className="room-read-notes">
             {state.notes.map((n) => (
@@ -60,7 +60,7 @@ export function RoomReadStep() {
               </li>
             ))}
           </ol>
-          <p className="text-muted ai-caption">Quick AI notes based on design standards — for inspiration, not professional advice.</p>
+          <p className="text-muted ai-caption">AI notes based on Marjorie's design rules. Marjorie hasn't reviewed them — for inspiration, not professional advice.</p>
           {next}
         </section>
       )}

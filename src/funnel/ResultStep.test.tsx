@@ -408,7 +408,7 @@ describe('ResultStep', () => {
   it('renders a legacy look without notes, edits or paint', async () => {
     renderResultStep();
     await screen.findByAltText(/your new room|generated|after/i);
-    expect(screen.queryByRole('heading', { name: 'What Marjorie noticed' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'What we noticed' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'What we changed in this look' })).not.toBeInTheDocument();
     expect(screen.queryByText(/biggest challenge/)).not.toBeInTheDocument();
   });

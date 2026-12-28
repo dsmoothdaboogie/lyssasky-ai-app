@@ -137,6 +137,13 @@ export function UploadStep() {
         >
           Choose a photo
         </Button>
+
+        <p className="text-muted upload-notice">
+          Your photo is processed by Google's AI and stored on Google Cloud, which may be outside
+          Canada. See our{' '}
+          <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and{' '}
+          <a href="/terms" target="_blank" rel="noopener">Terms of Use</a>.
+        </p>
       </section>
     </FunnelLayout>
   );

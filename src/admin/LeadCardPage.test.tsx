@@ -266,7 +266,7 @@ describe('LeadCardPage', () => {
     expect(about.getByText('Too dark, Needs to be kid- or pet-proof')).toBeInTheDocument();
     expect(about.getByText('Feels gloomy at night')).toBeInTheDocument();
     expect(about.getByText('my piano')).toBeInTheDocument();
-    const noticed = within(screen.getByRole('region', { name: 'What Marjorie noticed' }));
+    const noticed = within(screen.getByRole('region', { name: 'AI room notes' }));
     expect(noticed.getByText('Raise the light')).toBeInTheDocument();
     expect(screen.getByText('Add a paper floor lamp by the sofa.')).toBeInTheDocument();
   });
@@ -276,12 +276,25 @@ describe('LeadCardPage', () => {
     renderPage();
     await screen.findByRole('heading', { name: 'Photos' });
     expect(screen.queryByRole('region', { name: 'About the room' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'What Marjorie noticed' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'AI room notes' })).not.toBeInTheDocument();
   });
 
   test('shows when the customer agreed to the terms, and which version', async () => {
     mockedFetchLead.mockResolvedValue({ ...LEAD, termsVersion: '2026-12-28', termsAcceptedAt: 1700000050000 });
     renderPage();
     expect(await screen.findByText(/Terms of Use 2026-12-28, agreed/)).toBeInTheDocument();
+  });
+
+  test('shows whether the customer asked for styling-tip emails', async () => {
+    mockedFetchLead.mockResolvedValue({ ...LEAD, termsVersion: '2026-12-28', termsAcceptedAt: 1700000050000, marketingOptIn: true, marketingOptInAt: 1700000050000 });
+    renderPage();
+    expect(await screen.findByText(/Yes, opted in/)).toBeInTheDocument();
+  });
+
+  test('shows "No" for styling-tip emails when the customer left the box unticked', async () => {
+    mockedFetchLead.mockResolvedValue({ ...LEAD, termsVersion: '2026-12-28', termsAcceptedAt: 1700000050000, marketingOptIn: false });
+    renderPage();
+    const dt = await screen.findByText('Styling-tip emails');
+    expect(dt.nextElementSibling).toHaveTextContent(/^No$/);
   });
 });

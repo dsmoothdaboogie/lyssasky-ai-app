@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "e2e": "bash scripts/e2e.sh",
     "emulator": "npm --prefix functions run build && firebase emulators:start --project demo-lyssasky --only auth,firestore,storage,functions",
-    "seed": "bash scripts/seed.sh"
+    "seed": "bash scripts/seed.sh",
+    "legal:docs": "vite-node scripts/legal-docs.ts"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^6.0.0",

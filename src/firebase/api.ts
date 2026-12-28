@@ -55,17 +55,23 @@ export async function apiCreateLead(): Promise<{ leadId: string; leadToken: stri
   return res.data;
 }
 
+/** What the customer agreed to at the email step. */
+export interface LeadConsent {
+  termsVersion: string;
+  marketingOptIn: boolean;
+}
+
 export async function apiUpdateLeadAnswers(
   leadId: string,
   answers: QuestionnaireAnswers,
   email: string,
-  termsVersion?: string,
+  consent?: LeadConsent,
 ): Promise<Ok> {
   const fn = httpsCallable<
-    { leadId: string; answers: QuestionnaireAnswers; email: string; termsVersion?: string },
+    { leadId: string; answers: QuestionnaireAnswers; email: string; termsVersion?: string; marketingOptIn?: boolean },
     Ok
   >(functions, 'updateLeadAnswers');
-  const res = await fn({ leadId, answers, email, termsVersion });
+  const res = await fn({ leadId, answers, email, ...consent });
   return res.data;
 }
 

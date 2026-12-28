@@ -43,12 +43,47 @@ function assertFreeTextAnswers(answers: QuestionnaireAnswers) {
   }
 }
 
+/** Untrusted consent fields from the email step, plus the caller's IP. */
+export interface LeadConsentInput {
+  termsVersion?: unknown;
+  marketingOptIn?: unknown;
+  ip?: unknown;
+}
+
+/**
+ * The consent record kept on the lead: which Terms of Use were agreed to,
+ * when and from which IP, and whether the customer asked for styling-tip
+ * emails (CASL needs proof of express consent and its date).
+ */
+function consentFields(c: LeadConsentInput, now: number): Partial<Lead> {
+  const out: Partial<Lead> = {};
+  if (typeof c.termsVersion === 'string' && c.termsVersion.length <= 40) {
+    out.termsVersion = c.termsVersion;
+    out.termsAcceptedAt = now;
+    if (typeof c.ip === 'string' && c.ip.length > 0 && c.ip.length <= 45) out.termsAcceptedIp = c.ip;
+  }
+  if (c.marketingOptIn === true) {
+    out.marketingOptIn = true;
+    out.marketingOptInAt = now;
+  } else if (c.marketingOptIn === false) {
+    out.marketingOptIn = false;
+  }
+  return out;
+}
+
+/** The client's IP as seen by Google's front end (first x-forwarded-for hop). */
+export function callerIp(req: { rawRequest?: { headers?: Record<string, unknown>; ip?: string } }): string | undefined {
+  const fwd = req.rawRequest?.headers?.['x-forwarded-for'];
+  const first = typeof fwd === 'string' ? fwd.split(',')[0].trim() : undefined;
+  return first || req.rawRequest?.ip;
+}
+
 export async function updateLeadAnswersDoc(
   leadId: string,
   uid: string,
   answers: QuestionnaireAnswers,
   email: string,
-  termsVersion?: unknown,
+  consent: LeadConsentInput = {},
 ) {
   const ref = db.collection('leads').doc(leadId);
   const lead = (await ref.get()).data() as Lead | undefined;
@@ -56,16 +91,18 @@ export async function updateLeadAnswersDoc(
   assertOwner(uid, lead);
   assertFreeTextAnswers(answers);
   const now = Date.now();
-  // Evidence of which Terms of Use the customer agreed to, and when.
-  const terms = typeof termsVersion === 'string' && termsVersion.length <= 40 ? { termsVersion, termsAcceptedAt: now } : {};
-  await ref.update({ answers, email, ...terms, updatedAt: now });
+  await ref.update({ answers, email, ...consentFields(consent, now), updatedAt: now });
   await logEventDoc({ type: 'email_captured', leadId });
   await logEventDoc({ type: 'questionnaire_completed', leadId, meta: { style: answers.styleSlug } });
 }
 
 export const updateLeadAnswers = onCall(async (req) => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Sign-in required');
-  await updateLeadAnswersDoc(req.data.leadId, req.auth.uid, req.data.answers, req.data.email, req.data.termsVersion);
+  await updateLeadAnswersDoc(req.data.leadId, req.auth.uid, req.data.answers, req.data.email, {
+    termsVersion: req.data.termsVersion,
+    marketingOptIn: req.data.marketingOptIn,
+    ip: callerIp(req),
+  });
   return { ok: true };
 });
 

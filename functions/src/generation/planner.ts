@@ -62,7 +62,7 @@ export async function planLook(
   return parsePlan(await askJson(models, input.photo, prompt, PLAN_SCHEMA, PLANNER_TIMEOUT_MS, 'planner'));
 }
 
-/** "What Marjorie notices": 3 notes on the original photo. */
+/** "What we notice": 3 notes on the original photo. */
 export async function readRoom(models: TextModel, photo: Photo, intake?: RoomIntake): Promise<Omit<RoomRead, 'createdAt'>> {
   return parseRoomRead(await askJson(models, photo, roomReadPrompt(intake), ROOM_READ_SCHEMA, ROOM_READ_TIMEOUT_MS, 'room read'));
 }

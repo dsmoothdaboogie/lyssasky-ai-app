@@ -1,4 +1,4 @@
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { FunnelProvider } from './useFunnelState';
@@ -61,6 +61,14 @@ describe('UploadStep', () => {
     (heic2any as ReturnType<typeof vi.fn>).mockResolvedValue(
       new Blob(['converted-bytes'], { type: 'image/jpeg' })
     );
+  });
+
+  it('says before upload that Google AI processes the photo, linking the Privacy Policy and Terms', () => {
+    renderUpload();
+    const notice = screen.getByText(/Your photo is processed by Google's AI and stored on Google Cloud/).closest('p')!;
+    expect(notice).toHaveTextContent(/may be outside Canada/);
+    expect(within(notice).getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
+    expect(within(notice).getByRole('link', { name: 'Terms of Use' })).toHaveAttribute('href', '/terms');
   });
 
   it('rejects a non-image file with a friendly message and does not create a lead', async () => {

@@ -130,7 +130,7 @@ describe('getRoomReadDoc', () => {
       expect(a).toEqual(b);
       expect((await db.collection('roomReadUsage').doc('g5').get()).data()!.times).toHaveLength(1);
       expect((await read(id)).roomReadPendingAt).toBeUndefined();
-    });
+    }, 20_000); // the waiting call polls every 500ms: allow for a loaded emulator during the full suite
     it('clears the in-progress marker when the model fails, so a retry can run', async () => {
       const id = await leadWithPhoto('g6');
       await expect(getRoomReadDoc(id, 'g6', { readRoom: async () => { throw new Error('boom'); } })).rejects.toMatchObject({ code: 'unavailable' });

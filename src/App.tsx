@@ -6,6 +6,7 @@ import { UploadStep } from './funnel/UploadStep';
 import { AboutRoomStep } from './funnel/AboutRoomStep';
 import { RoomReadStep } from './funnel/RoomReadStep';
 import { TermsPage } from './legal/TermsPage';
+import { PrivacyPage } from './legal/PrivacyPage';
 import { QuestionnaireStep } from './funnel/QuestionnaireStep';
 import { EmailStep } from './funnel/EmailStep';
 import { MockCheckoutPage } from './funnel/MockCheckoutPage';
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="/result" element={<ResultStep />} />
         <Route path="/book" element={<BookingStep />} />
         <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/admin/*" element={<AdminApp />} />
       </Routes>
     </FunnelProvider>

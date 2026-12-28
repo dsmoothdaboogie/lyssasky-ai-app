@@ -10,9 +10,26 @@ describe('TermsPage', () => {
     expect(screen.getAllByText(/Lyssasky Design Inc\./).length).toBeGreaterThan(0);
     expect(screen.getByRole('heading', { name: /AI concept images are not a design plan/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Limitation of liability/ })).toBeInTheDocument();
-    expect(screen.getByText(/all Room Pass sales are final/)).toBeInTheDocument();
+    expect(screen.getByText(/All sales are final once your first look is created, except where the law gives you a right to a refund/)).toBeInTheDocument();
     expect(screen.getByText(/lyssaskydesign@gmail\.com/)).toBeInTheDocument();
     expect(screen.getByText(new RegExp(`Version ${TERMS_VERSION}`))).toBeInTheDocument();
     expect(screen.queryByText(/DRAFT/)).not.toBeInTheDocument();
+  });
+
+  it('includes the clauses the legal review asked for', () => {
+    render(<MemoryRouter><TermsPage /></MemoryRouter>);
+    expect(screen.getByText(/Effective \d{1,2} \w+ 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/at least 18, or the age of majority where you live/)).toBeInTheDocument();
+    expect(screen.getByText(/greater of the amount you paid or \$50/)).toBeInTheDocument();
+    expect(screen.getByText(/personal injury caused by our negligence/)).toBeInTheDocument();
+    expect(screen.getByText(/This section also protects Marjorie/)).toBeInTheDocument();
+    expect(screen.getByText(/keep the protections of that province's consumer laws/)).toBeInTheDocument();
+    expect(screen.getByText(/If any part of these terms is unenforceable, the rest still applies/)).toBeInTheDocument();
+    expect(screen.getByText(/All trademarks belong to their owners/)).toBeInTheDocument();
+    for (const link of screen.getAllByRole('link', { name: /Privacy Policy/ })) expect(link).toHaveAttribute('href', '/privacy');
+    // Fixes from the review: no absolute "No refunds", no blanket indemnity, no browsewrap intro.
+    expect(screen.queryByText(/^No refunds\./)).not.toBeInTheDocument();
+    expect(screen.queryByText(/By uploading a photo or buying a Room Pass, you agree/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/or because you broke these terms/)).not.toBeInTheDocument();
   });
 });

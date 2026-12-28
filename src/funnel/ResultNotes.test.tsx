@@ -11,7 +11,7 @@ const paint = { brand: 'Sherwin-Williams', name: 'Shoji White', code: 'SW 7042',
 describe('ResultNotes', () => {
   it('shows notes, this look\'s edits and its paint', () => {
     render(<ResultNotes notes={notes} edits={['Add a paper floor lamp by the sofa.', 'Repaint the walls in Shoji White.']} paint={paint} />);
-    expect(screen.getByRole('heading', { name: 'What Marjorie noticed' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'What we noticed' })).toBeInTheDocument();
     expect(screen.getByText('Give the rug more room')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'What we changed in this look' })).toBeInTheDocument();
     expect(screen.getByText('Add a paper floor lamp by the sofa.')).toBeInTheDocument();

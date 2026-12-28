@@ -38,6 +38,8 @@ export function FunnelLayout({ children, step, totalSteps }: FunnelLayoutProps) 
       <footer className="funnel-footer">
         {/* New tab: funnel progress lives in memory and would be lost on navigation. */}
         <a href="/terms" target="_blank" rel="noopener">Terms of Use</a>
+        <span aria-hidden="true"> · </span>
+        <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>
       </footer>
     </div>
   );

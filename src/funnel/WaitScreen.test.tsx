@@ -69,6 +69,8 @@ describe('WaitScreen', () => {
     expect(
       screen.getAllByText(/styling your room|getting your room ready|20.?30 seconds/i).length
     ).toBeGreaterThan(0);
+    // The image is made by AI, not by a person working for Marjorie.
+    expect(screen.queryByText(/Marjorie's assistant/)).not.toBeInTheDocument();
   });
 
   it('calls ensureAnonymousAuth before subscribing with watchLead', async () => {

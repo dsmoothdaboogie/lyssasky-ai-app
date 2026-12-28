@@ -7,14 +7,14 @@ interface Props {
   paint?: PaintColour | null;
 }
 
-/** Marjorie's room-read notes, the current look's changes and its wall colour. */
+/** The AI room-read notes, the current look's changes and its wall colour. */
 export function ResultNotes({ notes, edits, paint }: Props) {
   if (!notes?.length && !edits?.length && !paint) return null;
   return (
     <div className="result-notes">
       {notes && notes.length > 0 && (
         <section className="card">
-          <h2>What Marjorie noticed</h2>
+          <h2>What we noticed</h2>
           <ol className="room-read-notes">
             {notes.map((n) => (
               <li key={n.title}>

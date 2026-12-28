@@ -56,4 +56,10 @@ describe('FunnelLayout', () => {
     expect(link).toHaveAttribute('href', '/terms');
     expect(link).toHaveAttribute('target', '_blank');
   });
+  it('links to the Privacy Policy in a new tab', () => {
+    render(<FunnelLayout><p>x</p></FunnelLayout>);
+    const link = screen.getByRole('link', { name: 'Privacy Policy' });
+    expect(link).toHaveAttribute('href', '/privacy');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
 });

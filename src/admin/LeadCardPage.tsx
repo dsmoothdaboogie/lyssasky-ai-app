@@ -237,8 +237,8 @@ export function LeadCardPage() {
       )}
 
       {lead.roomRead && (
-        <section className="card" aria-label="What Marjorie noticed">
-          <h2>What Marjorie noticed</h2>
+        <section className="card" aria-label="AI room notes">
+          <h2>AI room notes</h2>
           <ol>
             {lead.roomRead.notes.map((n) => (
               <li key={n.title}><strong>{n.title}</strong> — {n.detail}</li>
@@ -269,6 +269,12 @@ export function LeadCardPage() {
             {lead.termsVersion && lead.termsAcceptedAt
               ? `Terms of Use ${lead.termsVersion}, agreed ${formatTimestamp(lead.termsAcceptedAt)}`
               : '—'}
+          </dd>
+          <dt>Styling-tip emails</dt>
+          <dd>
+            {lead.marketingOptIn === true
+              ? `Yes, opted in ${lead.marketingOptInAt ? formatTimestamp(lead.marketingOptInAt) : ''}`.trim()
+              : lead.marketingOptIn === false ? 'No' : '—'}
           </dd>
         </dl>
       </section>

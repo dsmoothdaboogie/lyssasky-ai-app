@@ -94,7 +94,7 @@ describe('EmailStep', () => {
     await user.click(screen.getByRole('button', { name: /continue|send|get my design/i }));
 
     await waitFor(() =>
-      expect(apiUpdateLeadAnswers).toHaveBeenCalledWith('l1', FAKE_ANSWERS, 'customer@example.com', TERMS_VERSION)
+      expect(apiUpdateLeadAnswers).toHaveBeenCalledWith('l1', FAKE_ANSWERS, 'customer@example.com', { termsVersion: TERMS_VERSION, marketingOptIn: false })
     );
     await waitFor(() => expect(apiStartCheckout).toHaveBeenCalledWith('l1'));
     await waitFor(() => expect(redirectTo).toHaveBeenCalledWith(CHECKOUT_URL));
@@ -106,8 +106,33 @@ describe('EmailStep', () => {
     await user.type(await screen.findByLabelText(/email address/i), 'customer@example.com');
     const consent = screen.getByRole('checkbox', { name: /I agree to the Terms of Use/ }).closest('label')!;
     expect(within(consent).getByRole('link', { name: 'Terms of Use' })).toHaveAttribute('href', '/terms');
+    expect(within(consent).getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
     await user.click(screen.getByRole('button', { name: /continue/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/agree to the Terms of Use/i);
     expect(apiUpdateLeadAnswers).not.toHaveBeenCalled();
+  });
+
+  it('offers styling-tip emails as an unticked, optional box', async () => {
+    renderEmailStep();
+    const tips = await screen.findByRole('checkbox', { name: /Send me occasional styling tips and offers/ });
+    expect(tips).not.toBeChecked();
+  });
+
+  it('records the marketing opt-in when the customer ticks it', async () => {
+    const user = userEvent.setup();
+    renderEmailStep();
+    await user.type(await screen.findByLabelText(/email address/i), 'customer@example.com');
+    await user.click(screen.getByRole('checkbox', { name: /I agree to the Terms of Use/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Send me occasional styling tips and offers/ }));
+    await user.click(screen.getByRole('button', { name: /continue/i }));
+    await waitFor(() =>
+      expect(apiUpdateLeadAnswers).toHaveBeenCalledWith('l1', FAKE_ANSWERS, 'customer@example.com', { termsVersion: TERMS_VERSION, marketingOptIn: true })
+    );
+  });
+
+  it('does not promise "no spam, ever"', async () => {
+    renderEmailStep();
+    await screen.findByLabelText(/email address/i);
+    expect(screen.queryByText(/no spam, ever/i)).not.toBeInTheDocument();
   });
 });

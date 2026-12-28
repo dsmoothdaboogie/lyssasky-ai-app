@@ -137,7 +137,7 @@ export function WaitScreen() {
           <span className="wait-pulse" />
           <span className="wait-pulse wait-pulse-delay" />
         </div>
-        <h1>Marjorie's assistant is styling your <em>room</em>…</h1>
+        <h1>Styling your <em>room</em>…</h1>
         <p role="status" className="text-muted">
           This takes about 20–30 seconds. Sit tight — we'll bring you straight to your new
           room the moment it's ready.

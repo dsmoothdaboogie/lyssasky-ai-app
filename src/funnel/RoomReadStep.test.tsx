@@ -41,13 +41,13 @@ describe('RoomReadStep', () => {
     vi.mocked(apiGetRoomRead).mockResolvedValue({ roomType: 'living room', fixed: [], notes, createdAt: 1 });
     const user = userEvent.setup();
     renderStep();
-    expect(screen.getByRole('status')).toHaveTextContent("Marjorie's eye is on your room…");
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('What Marjorie notices');
+    expect(screen.getByRole('status')).toHaveTextContent('Looking at your room…');
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('What we notice');
     const items = screen.getAllByRole('listitem');
     expect(items).toHaveLength(3);
     expect(items[0]).toHaveTextContent('Give the rug more room');
     expect(items[0]).toHaveTextContent('Go up to 8×10.');
-    expect(screen.getByText(/Quick AI notes based on design standards — for inspiration, not professional advice\./)).toBeInTheDocument();
+    expect(screen.getByText(/AI notes based on Marjorie's design rules\. Marjorie hasn't reviewed them — for inspiration, not professional advice\./)).toBeInTheDocument();
     expect(apiGetRoomRead).toHaveBeenCalledWith('l1');
     await user.click(screen.getByRole('button', { name: /choose your style/i }));
     expect(screen.getByText('Questionnaire screen')).toBeInTheDocument();

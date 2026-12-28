@@ -28,7 +28,7 @@ export interface RoomIntake {
 
 export interface RoomReadNote { title: string; detail: string }
 
-/** The free, rules-based "What Marjorie notices" read of the customer's photo. */
+/** The free, rules-based "What we notice" read of the customer's photo. */
 export interface RoomRead {
   roomType: string;
   fixed: string[];       // fixed features seen in the photo
@@ -139,10 +139,13 @@ export interface Lead {
   perk?: LeadPerk;                   // booking perk code, issued at payment
   looks?: Look[];                    // labeled gallery, oldest first (parallel to generatedImagePaths for paid leads)
   intake?: RoomIntake;               // optional "about your room" answers
-  roomRead?: RoomRead;               // free "What Marjorie notices" read
-  roomReadPendingAt?: number;
+  roomRead?: RoomRead;               // free "What we notice" read
+  roomReadPendingAt?: number;        // a Gemini room read is in progress (dedupes concurrent calls)
   termsVersion?: string;             // Terms of Use version agreed to at the email step
-  termsAcceptedAt?: number;        // a Gemini room read is in progress (dedupes concurrent calls)
+  termsAcceptedAt?: number;          // when they ticked the terms box
+  termsAcceptedIp?: string;          // IP address they agreed from (consent record)
+  marketingOptIn?: boolean;          // asked for styling-tip emails (CASL express consent)
+  marketingOptInAt?: number;         // when they opted in (only set when true)
   remindedAt?: number;               // pass-expiring email claimed (idempotency)
   createdAt: number;
   updatedAt: number;

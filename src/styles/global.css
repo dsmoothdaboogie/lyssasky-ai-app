@@ -1174,7 +1174,7 @@ select:focus-visible {
   color: var(--color-danger);
 }
 
-/* Room read: "What Marjorie notices" — numbered note cards. */
+/* Room read: "What we notice" — numbered note cards. */
 .room-read-loading {
   display: grid;
   justify-items: center;
@@ -1336,4 +1336,11 @@ select:focus-visible {
 .terms-consent input {
   margin-top: 0.25em;
   accent-color: var(--color-navy);
+}
+
+/* Upload step: plain-language notice that Google's AI processes the photo. */
+.upload-notice {
+  margin-top: var(--space-4);
+  font-size: 0.9rem;
+  line-height: 1.5;
 }

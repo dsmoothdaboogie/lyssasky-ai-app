@@ -27,6 +27,7 @@ export function EmailStep() {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [tips, setTips] = useState(false);
 
   const onChange = (e: ChangeEvent<HTMLInputElement>) => {
     setValue(e.target.value);
@@ -56,7 +57,10 @@ export function EmailStep() {
     setIsSubmitting(true);
     try {
       setEmail(trimmed);
-      await apiUpdateLeadAnswers(leadId, answers as QuestionnaireAnswers, trimmed, TERMS_VERSION);
+      await apiUpdateLeadAnswers(leadId, answers as QuestionnaireAnswers, trimmed, {
+        termsVersion: TERMS_VERSION,
+        marketingOptIn: tips,
+      });
       const { checkoutUrl } = await apiStartCheckout(leadId);
       redirectTo(checkoutUrl);
     } catch {
@@ -70,8 +74,8 @@ export function EmailStep() {
       <section>
         <h1>Where should we send your <em>design</em>?</h1>
         <p>
-          We'll email you the moment your room is ready — no spam, ever, and
-          no pressure to buy anything else.
+          We'll email you the moment your room is ready, with no pressure to
+          buy anything else. Styling tips only if you ask for them.
         </p>
 
         <form onSubmit={handleSubmit} noValidate>
@@ -98,9 +102,20 @@ export function EmailStep() {
             />
             <span>
               I agree to the{' '}
-              <a href="/terms" target="_blank" rel="noopener">Terms of Use</a>, and I understand the
-              images are AI concepts for inspiration only.
+              <a href="/terms" target="_blank" rel="noopener">Terms of Use</a> and{' '}
+              <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>, and I understand
+              the images are AI concepts for inspiration only.
             </span>
+          </label>
+
+          <label className="terms-consent">
+            <input
+              type="checkbox"
+              checked={tips}
+              disabled={isSubmitting}
+              onChange={(e) => setTips(e.target.checked)}
+            />
+            <span>Send me occasional styling tips and offers from Lyssasky. Unsubscribe anytime.</span>
           </label>
 
           {error && (

@@ -21,7 +21,7 @@ test('intake, room read and wall colour carry through to the result', async ({ p
     },
   });
 
-  await expect(page.getByRole('heading', { name: 'What Marjorie noticed' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What we noticed' })).toBeVisible();
   await expect(page.getByText('Give the rug more room')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'What we changed in this look' })).toBeVisible();
   await expect(page.getByText(/^Repaint the walls in Benjamin Moore Classic Gray OC-23, an /)).toBeVisible();
@@ -33,9 +33,18 @@ test('intake, room read and wall colour carry through to the result', async ({ p
 
 test('the Terms of Use page is public and linked from the funnel', async ({ page }) => {
   await page.goto('/upload');
-  const link = page.getByRole('link', { name: 'Terms of Use' });
+  const link = page.getByRole('contentinfo').getByRole('link', { name: 'Terms of Use' });
   await expect(link).toHaveAttribute('href', '/terms');
   await page.goto('/terms');
   await expect(page.getByRole('heading', { name: 'Terms of Use', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Limitation of liability/ })).toBeVisible();
+});
+
+test('the Privacy Policy is public, linked from the funnel, and the upload step says Google AI processes the photo', async ({ page }) => {
+  await page.goto('/upload');
+  await expect(page.getByText(/Your photo is processed by Google's AI and stored on Google Cloud/)).toBeVisible();
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
+  await page.goto('/privacy');
+  await expect(page.getByRole('heading', { name: 'Privacy Policy', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Where it is stored/ })).toBeVisible();
 });

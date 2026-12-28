@@ -44,9 +44,9 @@ export async function runFunnelToResult(page: Page, opts: FunnelOptions = {}): P
     await page.getByRole('button', { name: 'Skip for now' }).click();
   }
 
-  // --- What Marjorie notices (mock notes in emulator mode) ---
+  // --- What we notice (mock notes in emulator mode) ---
   await expect(page).toHaveURL(/\/room-read$/);
-  await expect(page.getByRole('heading', { name: 'What Marjorie notices' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: 'What we notice' })).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('.room-read-notes li')).toHaveCount(3);
   await page.getByRole('button', { name: 'Choose your style' }).click();
 
@@ -88,6 +88,8 @@ export async function runFunnelToResult(page: Page, opts: FunnelOptions = {}): P
   const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`;
   await page.getByLabel('Email address').fill(email);
   await page.getByRole('checkbox', { name: /I agree to the Terms of Use/ }).check();
+  // Styling-tip emails are opt-in: the box must start unticked (CASL).
+  await expect(page.getByRole('checkbox', { name: /Send me occasional styling tips/ })).not.toBeChecked();
   await page.getByRole('button', { name: 'Continue' }).click();
 
   // Email submission triggers a full-page redirect (window.location.assign)
