@@ -13,7 +13,7 @@ describe('wallsInstruction', () => {
   it('uses the style main paint by default', () => {
     const w = wallsInstruction({}, style);
     expect(w.paint?.name).toBe('Balboa Mist');
-    expect(w.edit).toBe('Repaint the walls in Balboa Mist (Benjamin Moore OC-27), a pale warm grey-greige.');
+    expect(w.edit).toBe('Repaint the walls in Benjamin Moore Balboa Mist OC-27, a pale warm grey-greige.');
   });
   it('keeps the walls when asked', () =>
     expect(wallsInstruction({ walls: 'keep' }, style)).toEqual({ fixed: 'the existing wall colour', paint: null }));
@@ -46,5 +46,12 @@ describe('validatePaint', () => {
     expect(() => validatePaint([{ ...ok, hex: 'E3E0D7' }])).toThrow(/hex/);
     expect(() => validatePaint([{ ...ok, role: 'trim' }])).toThrow(/role/);
     expect(() => validatePaint('nope')).toThrow();
+  });
+});
+
+describe('wallsInstruction wording', () => {
+  it('uses "an" before a vowel and never doubles brackets for a name with a finish', () => {
+    const portola = { paint: [{ brand: 'Portola Paints', name: 'Figueroa (Roman Clay)', code: '', hex: '#D8CDBB', description: 'ivory off-white, soft plaster texture', role: 'main' as const }] };
+    expect(wallsInstruction({}, portola).edit).toBe('Repaint the walls in Portola Paints Figueroa (Roman Clay), an ivory off-white, soft plaster texture.');
   });
 });

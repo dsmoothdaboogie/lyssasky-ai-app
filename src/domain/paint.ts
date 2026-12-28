@@ -23,8 +23,9 @@ export function wallsInstruction(
   if (custom) return { edit: `Repaint the walls in ${custom}.`, paint: null };
   const p = mainPaint(style);
   if (!p) return { paint: null };
-  const ref = [p.brand, p.code].filter(Boolean).join(' ');
-  return { edit: `Repaint the walls in ${p.name} (${ref}), a ${p.description}.`, paint: p };
+  const desc = p.description.trim();
+  const article = /^[aeiou]/i.test(desc) ? 'an' : 'a';
+  return { edit: `Repaint the walls in ${paintLabel(p)}${desc ? `, ${article} ${desc}` : ''}.`, paint: p };
 }
 
 /** The only paint brands Lyssasky recommends. */

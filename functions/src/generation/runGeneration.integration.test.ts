@@ -257,7 +257,7 @@ describe('runGeneration — Room Pass', () => {
   });
 });
 
-const shoji: PaintColour = { brand: 'Sherwin-Williams', name: 'Shoji White', code: 'SW 7042', hex: '#E6DFCF', description: 'a soft warm white', role: 'main' };
+const shoji: PaintColour = { brand: 'Sherwin-Williams', name: 'Shoji White', code: 'SW 7042', hex: '#E6DFCF', description: 'soft warm white', role: 'main' };
 const fivePlan: EditPlan = {
   roomType: 'living room', fixed: ['arched window'], tips: [],
   edits: [
@@ -307,7 +307,7 @@ describe('designer-rules generation', () => {
     expect(lead.status).toBe('generated');
     const look = lead.looks![0];
     expect(look.edits).toHaveLength(6);
-    expect(look.edits![5]).toMatch(/^Repaint the walls in Shoji White \(Sherwin-Williams SW 7042\)/);
+    expect(look.edits![5]).toMatch(/^Repaint the walls in Sherwin-Williams Shoji White SW 7042, a soft warm white\.$/);
     expect(look.paint?.name).toBe('Shoji White');
     expect(look.walls).toBe('style');
     const gen = await genFor(ref.id);
@@ -329,7 +329,7 @@ describe('designer-rules generation', () => {
     const gen = await genFor(ref.id);
     expect(gen.planner).toBe('fallback');
     expect(gen.promptSnapshot).toContain('clay and charcoal');
-    expect(gen.promptSnapshot).toContain('Repaint the walls in Shoji White');
+    expect(gen.promptSnapshot).toContain('Repaint the walls in Sherwin-Williams Shoji White SW 7042');
     expect(lead.looks![0].paint?.name).toBe('Shoji White');
   });
 

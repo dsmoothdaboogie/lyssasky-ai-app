@@ -41,4 +41,11 @@ describe('WallsChoice', () => {
     expect(screen.queryByRole('radio', { name: /Boho paint/ })).not.toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Keep my wall colour' })).toBeChecked();
   });
+
+  it('says which colour goes on the walls and which are the alternative and accent', () => {
+    render(<WallsChoice style={style} walls="style" onChange={() => {}} />);
+    expect(screen.getByText('Walls:')).toBeInTheDocument();
+    expect(screen.getByText('Alternative:')).toBeInTheDocument();
+    expect(screen.getByText('Accent:')).toBeInTheDocument();
+  });
 });

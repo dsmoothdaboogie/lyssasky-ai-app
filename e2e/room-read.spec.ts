@@ -24,7 +24,7 @@ test('intake, room read and wall colour carry through to the result', async ({ p
   await expect(page.getByRole('heading', { name: 'What Marjorie noticed' })).toBeVisible();
   await expect(page.getByText('Give the rug more room')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'What we changed in this look' })).toBeVisible();
-  await expect(page.getByText(/^Repaint the walls in Classic Gray \(Benjamin Moore OC-23\)/)).toBeVisible();
+  await expect(page.getByText(/^Repaint the walls in Benjamin Moore Classic Gray OC-23, an /)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Your wall colour' })).toBeVisible();
   await expect(page.getByText('Close to the colour shown — screens and lighting vary.')).toBeVisible();
   await expect(page.getByText('You said “Too dark” is your biggest challenge.', { exact: false })).toBeVisible();

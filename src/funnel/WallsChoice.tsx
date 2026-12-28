@@ -1,6 +1,8 @@
 import { MAX_WALL_COLOUR, paintLabel } from '../domain/paint';
 import type { PaintColour, WallsChoice as Walls } from '../domain/types';
 
+const ROLE_LABEL: Record<PaintColour['role'], string> = { main: 'Walls:', alt: 'Alternative:', accent: 'Accent:' };
+
 interface Props {
   style: { name: string; paint?: PaintColour[] };
   walls?: Walls;
@@ -29,7 +31,7 @@ export function WallsChoice({ style, walls, wallColour, onChange }: Props) {
                 <span key={p.name} className="walls-swatch">
                   <span className="walls-chip" data-testid={`swatch-${p.name}`} style={{ background: p.hex }} aria-hidden="true" />
                   <span>
-                    <span>{paintLabel(p)}</span>
+                    <span className="text-muted">{ROLE_LABEL[p.role]}</span> <span>{paintLabel(p)}</span>
                     {p.brand === 'Portola Paints' && <span className="text-muted"> · ships from the US</span>}
                   </span>
                 </span>
