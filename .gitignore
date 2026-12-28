@@ -58,3 +58,4 @@ functions/.env.lyssasky-design
 functions/eval/rooms/*
 !functions/eval/rooms/.gitkeep
 functions/eval/results/
+functions/eval/refs-cache/

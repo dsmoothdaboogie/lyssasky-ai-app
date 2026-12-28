@@ -10,7 +10,8 @@
     "test": "vitest run",
     "seed:admin": "tsx src/seed/seedAdmin.ts",
     "seed": "tsx src/seed/seed.ts",
-    "eval:ai": "tsx --env-file-if-exists=.env.local eval/runEval.ts"
+    "eval:ai": "tsx --env-file-if-exists=.env.local eval/runEval.ts",
+    "eval:refs": "tsx --env-file-if-exists=.env.local eval/refsExperiment.ts"
   },
   "dependencies": {
     "@google/genai": "^2.10.0",

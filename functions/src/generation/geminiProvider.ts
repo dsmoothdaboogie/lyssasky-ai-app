@@ -1,4 +1,4 @@
-import type { GenerationProvider } from './provider';
+import type { GenerationInput, GenerationProvider } from './provider';
 // Uses @google/genai image editing via `ai.models.generateContent`.
 //
 // SDK call shape verified against context7 JS/TS docs
@@ -20,17 +20,23 @@ import type { GenerationProvider } from './provider';
 // https://ai.google.dev/gemini-api/docs/image-generation.
 export const DEFAULT_IMAGE_MODEL = 'gemini-3.1-flash-image';
 
+/** The request parts: the customer's photo first (the one to edit), any style references, then the prompt. */
+export function buildContents(input: GenerationInput) {
+  return [
+    { inlineData: { data: input.photoBytes.toString('base64'), mimeType: input.mimeType } },
+    ...(input.referenceImages ?? []).map((r) => ({ inlineData: { data: r.bytes.toString('base64'), mimeType: r.mimeType } })),
+    { text: input.prompt },
+  ];
+}
+
 export function createGeminiGenerationProvider(apiKey: string): GenerationProvider {
   return {
-    async generate({ photoBytes, mimeType, prompt }) {
+    async generate(input) {
       const { GoogleGenAI } = await import('@google/genai');
       const ai = new GoogleGenAI({ apiKey });
       const res = await ai.models.generateContent({
         model: process.env.GEMINI_IMAGE_MODEL || DEFAULT_IMAGE_MODEL,
-        contents: [
-          { inlineData: { data: photoBytes.toString('base64'), mimeType } },
-          { text: prompt },
-        ],
+        contents: buildContents(input),
       });
       const part = res.candidates?.[0]?.content?.parts?.find((p: any) => p.inlineData);
       if (!part?.inlineData?.data) throw new Error('Gemini returned no image');
