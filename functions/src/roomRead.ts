@@ -6,7 +6,8 @@ import { logEventDoc } from './events';
 import { FieldValue } from 'firebase-admin/firestore';
 import { readRoom, geminiTextModel, ROOM_READ_TIMEOUT_MS } from './generation/planner';
 import { validateIntake } from '../../src/domain/intake';
-import { MOCK_ROOM_READ } from '../../src/domain/roomRead';
+import { MOCK_ROOM_READ, MOCK_NOTES_FR } from '../../src/domain/roomRead';
+import type { Lang } from '../../src/i18n/lang';
 import type { Lead, RoomIntake, RoomRead } from '../../src/domain/types';
 
 const DAY_MS = 24 * 3600_000;
@@ -14,7 +15,7 @@ const DAY_MS = 24 * 3600_000;
 export const ROOM_READS_PER_DAY = 3;
 
 type Photo = { bytes: Buffer; mimeType: string };
-type ReadRoomFn = (photo: Photo, intake?: RoomIntake) => Promise<Omit<RoomRead, 'createdAt'>>;
+type ReadRoomFn = (photo: Photo, intake: RoomIntake | undefined, lang: Lang) => Promise<Omit<RoomRead, 'createdAt'>>;
 
 async function ownedLead(leadId: string, uid: string) {
   const ref = db.collection('leads').doc(leadId);
@@ -87,9 +88,10 @@ export async function getRoomReadDoc(
   if (lead.roomRead && !(lead.roomRead.mock && geminiOn)) return lead.roomRead;
   if (!lead.originalPhotoPath) throw new HttpsError('failed-precondition', 'Upload a photo first');
   const now = deps.now ?? Date.now();
+  const lang: Lang = lead.lang === 'fr' ? 'fr' : 'en';
 
   if (!geminiOn) {
-    const roomRead: RoomRead = { ...MOCK_ROOM_READ, createdAt: now, mock: true };
+    const roomRead: RoomRead = { ...MOCK_ROOM_READ, ...(lang === 'fr' ? { notesDisplay: MOCK_NOTES_FR } : {}), lang, createdAt: now, mock: true };
     await ref.update({ roomRead, updatedAt: Date.now() });
     await logEventDoc({ type: 'room_read_shown', leadId });
     return roomRead;
@@ -104,8 +106,8 @@ export async function getRoomReadDoc(
     const file = storage.bucket().file(lead.originalPhotoPath);
     const [[bytes], [meta]] = await Promise.all([file.download(), file.getMetadata()]);
     const photo = { bytes, mimeType: meta.contentType ?? 'image/jpeg' };
-    const run: ReadRoomFn = deps.readRoom ?? (async (p, i) => readRoom(await geminiTextModel(apiKey!), p, i));
-    roomRead = { ...(await run(photo, lead.intake)), createdAt: now };
+    const run: ReadRoomFn = deps.readRoom ?? (async (p, i, l) => readRoom(await geminiTextModel(apiKey!), p, i, l));
+    roomRead = { ...(await run(photo, lead.intake, lang)), lang, createdAt: now };
   } catch (err) {
     console.error(`getRoomRead: room read failed for lead ${leadId}`, err);
     await ref.update({ roomReadPendingAt: FieldValue.delete() }).catch(() => {});

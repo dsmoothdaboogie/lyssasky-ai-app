@@ -3,7 +3,7 @@ import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { db, storage } from '../admin';
 import { loadConfig } from '../config';
 import { buildGenerationPrompt } from '../../../src/domain/prompt';
-import { buildEditPrompt, editLines } from '../../../src/domain/editPlan';
+import { buildEditPrompt, editLines, editDisplayLines } from '../../../src/domain/editPlan';
 import type { EditPlan, PlanContext } from '../../../src/domain/editPlan';
 import { wallsInstruction } from '../../../src/domain/paint';
 import type { WallsInstruction } from '../../../src/domain/paint';
@@ -15,6 +15,7 @@ import { renderResultReadyHtml, resultUrlFor } from '../email/templates';
 import { generateImage } from './generateImage';
 import type { GenerationProvider } from './provider';
 import type { Lead, Look, QuestionnaireAnswers, Style, StyleRecipe, GenerationRecord, PaintColour, WallsChoice } from '../../../src/domain/types';
+import type { Lang } from '../../../src/i18n/lang';
 
 /**
  * Best-effort "your room preview is ready" email to the customer, fired once
@@ -52,6 +53,8 @@ export interface LookResult {
   durationMs: number;
   /** The changes the image model was told to make (empty when it used the style recipe alone). */
   edits: string[];
+  /** The same changes in French, for the customer's screen (French leads only). */
+  editsDisplay?: string[];
   paint: PaintColour | null;
   walls: WallsChoice;
 }
@@ -61,6 +64,8 @@ export type LookPlanner = (input: {
   style: { name: string; recipe: StyleRecipe };
   photo: { bytes: Buffer; mimeType: string };
   context: PlanContext;
+  /** The lead's language: French asks the planner for a French line per edit too. */
+  lang?: Lang;
 }) => Promise<EditPlan>;
 
 /** The Gemini planner when generation is live, otherwise none (mock mode skips planning). */
@@ -68,7 +73,7 @@ async function resolvePlanner(): Promise<LookPlanner | undefined> {
   const cfg = await loadConfig();
   const apiKey = process.env.GEMINI_API_KEY;
   if (cfg.generationMode !== 'gemini' || !apiKey) return undefined;
-  return async (input) => planLook(await geminiTextModel(apiKey), input);
+  return async ({ lang, ...input }) => planLook(await geminiTextModel(apiKey), input, lang ?? 'en');
 }
 
 /**
@@ -91,6 +96,7 @@ export async function generateLook(
   const inputPhotoPath = lead.originalPhotoPath ?? '';
   let plannerStatus: GenerationRecord['planner'];
   let plannedEdits: string[] = [];
+  const lang: Lang = lead.lang === 'fr' ? 'fr' : 'en';
   try {
     if (!lead.originalPhotoPath) throw new Error(`Lead ${leadId} has no originalPhotoPath`);
     const style = (await db.collection('styles').doc(answers.styleSlug).get()).data() as Style | undefined;
@@ -99,12 +105,13 @@ export async function generateLook(
     recipeSnapshot = style.recipe;
     // Paint is hand-edited data: a bad entry means no repaint, never a lost paid look.
     let walls: WallsInstruction;
-    try { walls = wallsInstruction(answers, style); } catch (err) {
+    try { walls = wallsInstruction(answers, style, lang); } catch (err) {
       console.warn(`generateLook: bad paint data on style ${style.slug}; no repaint`, err);
       walls = { paint: null };
     }
     const wallsChoice: WallsChoice = answers.walls ?? 'style';
     let edits = walls.edit ? [walls.edit] : [];
+    let editsDisplay = walls.editDisplay ? [walls.editDisplay] : [];
     promptSnapshot = buildGenerationPrompt({ name: style.name, recipe: style.recipe }, answers, walls);
     plannerStatus = 'skipped';
     const plan = planner ?? await resolvePlanner();
@@ -115,9 +122,10 @@ export async function generateLook(
         // Sample notes from mock mode describe no real room: keep them out of the plan.
         const roomRead = lead.roomRead?.mock ? undefined : lead.roomRead;
         const context: PlanContext = { intake: lead.intake, roomRead, walls };
-        const editPlan = await plan({ style: { name: style.name, recipe: style.recipe }, photo: { bytes, mimeType: 'image/jpeg' }, context });
+        const editPlan = await plan({ style: { name: style.name, recipe: style.recipe }, photo: { bytes, mimeType: 'image/jpeg' }, context, lang });
         promptSnapshot = buildEditPrompt(style, editPlan, answers, { rules: true, context });
         edits = editLines(editPlan, walls);
+        editsDisplay = editDisplayLines(editPlan, walls);
         plannerStatus = 'ok';
       } catch (err) {
         console.warn(`generateLook: planner failed for lead ${leadId}; using the recipe prompt`, err);
@@ -143,7 +151,10 @@ export async function generateLook(
       edits: plannedEdits, planner: plannerStatus,
     });
     await logEventDoc({ type: 'generation_completed', leadId, meta: { durationMs } });
-    return { outputPhotoPath, costEstimate, durationMs, edits: plannedEdits, paint: walls.paint, walls: wallsChoice };
+    return {
+      outputPhotoPath, costEstimate, durationMs, edits: plannedEdits, paint: walls.paint, walls: wallsChoice,
+      ...(lang === 'fr' ? { editsDisplay } : {}),
+    };
   } catch (err) {
     try {
       const genId = randomUUID();
@@ -167,12 +178,13 @@ export async function runGeneration(leadId: string, provider?: GenerationProvide
   // thrown error would strand a PAID lead at 'paid' with no admin signal.
   try {
     if (!lead.answers) throw new Error(`Lead ${leadId} is missing answers; cannot run generation`);
-    const { outputPhotoPath, costEstimate, edits, paint, walls } = await generateLook(leadId, lead, lead.answers, provider, undefined, planner);
+    const { outputPhotoPath, costEstimate, edits, editsDisplay, paint, walls } = await generateLook(leadId, lead, lead.answers, provider, undefined, planner);
     assertTransition(lead.status, 'generated');
     const now = Date.now();
     const look: Look = {
       imagePath: outputPhotoPath, styleSlug: lead.answers.styleSlug,
       colorMood: lead.answers.colorMood, createdAt: now, edits, paint, walls,
+      ...(editsDisplay ? { editsDisplay } : {}),
     };
     await ref.update({
       status: 'generated',

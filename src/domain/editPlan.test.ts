@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parsePlan, renderEdit, buildEditPrompt, planPrompt, editLines } from './editPlan';
+import { parsePlan, renderEdit, buildEditPrompt, planPrompt, editLines, editDisplayLines } from './editPlan';
 import type { EditPlan } from './editPlan';
 
 const japandi = {
@@ -171,5 +171,46 @@ describe('editLines', () => {
   it('lists the rendered edits plus the walls repaint, as the image model sees them', () => {
     expect(editLines(plan, { edit: 'Repaint the walls in X.', paint: null })).toEqual([...plan.edits.map(renderEdit), 'Repaint the walls in X.']);
     expect(editLines(plan)).toEqual(plan.edits.map(renderEdit));
+  });
+});
+
+describe('editDisplayLines', () => {
+  const plan: EditPlan = {
+    roomType: 'living room', fixed: [], tips: [],
+    edits: [
+      { action: 'replace', target: 'grey sofa', change: 'a low oak sofa', display: 'Remplacer le canapé gris par un canapé bas en chêne.' },
+      { action: 'add', target: 'by the sofa', change: 'a paper floor lamp', display: '  ' },
+      { action: 'repaint', target: 'walls', change: 'white', display: 'Repeindre les murs en blanc.' },
+    ],
+  };
+
+  it('editDisplayLines uses display and falls back to the English line when display is empty', () => {
+    expect(editDisplayLines(plan)).toEqual([
+      'Remplacer le canapé gris par un canapé bas en chêne.',
+      'Add a paper floor lamp by the sofa.',
+      'Repeindre les murs en blanc.',
+    ]);
+  });
+
+  it('editDisplayLines drops planner wall repaints like editLines and appends the French walls line', () => {
+    const walls = { edit: 'Repaint the walls in X.', editDisplay: 'Repeindre les murs en X.', paint: null };
+    const lines = editDisplayLines(plan, walls);
+    expect(lines).toHaveLength(editLines(plan, walls).length);
+    expect(lines).not.toContain('Repeindre les murs en blanc.');
+    expect(lines[lines.length - 1]).toBe('Repeindre les murs en X.');
+  });
+
+  it('parsePlan keeps a string display and ignores a non-string one', () => {
+    const p = parsePlan(JSON.stringify({ roomType: 'r', fixed: [], edits: [
+      { action: 'add', target: 'a', change: 'b', display: 'Ajouter b.' },
+      { action: 'add', target: 'c', change: 'd', display: 7 },
+    ] }));
+    expect(p.edits[0].display).toBe('Ajouter b.');
+    expect(p.edits[1]).not.toHaveProperty('display');
+  });
+
+  it('fr plan prompt asks for each edit display in Canadian French; en does not', () => {
+    expect(planPrompt(japandi, { rules: true, lang: 'fr' })).toMatch(/display.*Canadian French/);
+    expect(planPrompt(japandi, { rules: true })).not.toMatch(/French/);
   });
 });

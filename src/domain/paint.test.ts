@@ -67,3 +67,27 @@ describe('wallsInstruction robustness', () => {
     expect(wallsInstruction({ walls: 'custom', wallColour: 42 as never }, {})).toEqual({ paint: null });
   });
 });
+
+describe('wallsInstruction in French', () => {
+  it('French walls line for style paint uses descriptionFr', () => {
+    const fr = { paint: [{ ...style.paint[0], descriptionFr: 'gris-beige chaud et pâle' }] };
+    const w = wallsInstruction({}, fr, 'fr');
+    expect(w.edit).toBe('Repaint the walls in Benjamin Moore Balboa Mist OC-27, a pale warm grey-greige.');
+    expect(w.editDisplay).toBe('Repeindre les murs en Benjamin Moore Balboa Mist OC-27, gris-beige chaud et pâle.');
+  });
+
+  it('falls back to the English description when descriptionFr is missing', () => {
+    expect(wallsInstruction({}, style, 'fr').editDisplay).toBe('Repeindre les murs en Benjamin Moore Balboa Mist OC-27, pale warm grey-greige.');
+  });
+
+  it('French walls line quotes a custom colour with « »', () => {
+    const w = wallsInstruction({ walls: 'custom', wallColour: 'vert sauge' }, style, 'fr');
+    expect(w.edit).toBe('Repaint the walls in the colour the homeowner named: "vert sauge".');
+    expect(w.editDisplay).toBe('Repeindre les murs dans la couleur que vous avez choisie\u00a0: «\u00a0vert sauge\u00a0».');
+  });
+
+  it('English has no editDisplay; keep has none either', () => {
+    expect(wallsInstruction({}, style)).not.toHaveProperty('editDisplay');
+    expect(wallsInstruction({ walls: 'keep' }, style, 'fr')).not.toHaveProperty('editDisplay');
+  });
+});

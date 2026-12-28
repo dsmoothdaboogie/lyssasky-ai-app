@@ -3,6 +3,7 @@ import type { WallsInstruction } from './paint';
 import { intakeLines } from './roomRead';
 import { FIXED_FEATURE_RULES, ALLOWED_CHANGES, moodText, keepLine } from './prompt';
 import { designRulesText, PROPORTION_REMINDER } from './designRules';
+import type { Lang } from '../i18n/lang';
 
 /** What the prompts need from a style: works for seed data and Firestore docs alike. */
 export type StyleLike = { name: string; recipe: StyleRecipe };
@@ -23,6 +24,8 @@ export interface Edit {
   target: string;
   /** The new thing (replace/add), colour (repaint) or new position (move); empty for remove. */
   change: string;
+  /** The same edit as one sentence in the customer's language (French leads); never sent to the image model. */
+  display?: string;
 }
 
 export interface EditPlan {
@@ -42,7 +45,7 @@ export interface PlanContext {
 }
 
 /** Plan-rules variant: apply basic interior design standards, not just the style. */
-export interface RuleOptions { rules?: boolean; context?: PlanContext }
+export interface RuleOptions { rules?: boolean; context?: PlanContext; lang?: Lang }
 
 function contextLines(ctx?: PlanContext): string[] {
   if (!ctx) return [];
@@ -90,7 +93,10 @@ export function parsePlan(text: string): EditPlan {
   return {
     roomType: String(raw.roomType ?? 'room'),
     fixed: Array.isArray(raw.fixed) ? raw.fixed.map(String) : [],
-    edits: edits.map((e) => ({ action: e.action, target: String(e.target ?? ''), change: String(e.change ?? '') })),
+    edits: edits.map((e) => ({
+      action: e.action, target: String(e.target ?? ''), change: String(e.change ?? ''),
+      ...(typeof e.display === 'string' ? { display: e.display } : {}),
+    })),
     tips: Array.isArray(raw.tips) ? raw.tips.map(String) : [],
   };
 }
@@ -122,6 +128,9 @@ export function planPrompt(style: StyleLike, opts: RuleOptions = {}): string {
     ...FIXED_FEATURE_RULES,
     ALLOWED_CHANGES,
     'Also list the fixed features you can see in this photo (e.g. "white glass-front upper cabinets", "dark diagonal tile floor", "arched window"), and the room type.',
+    ...(opts.lang === 'fr' ? [
+      'Write action, target, change, fixed features and room type in English. For each edit, also write display: the same change as one short sentence to the homeowner in natural Canadian French (Québec usage, French typography), starting with a verb in the infinitive (e.g. "Remplacer le canapé gris par un canapé bas en chêne.").',
+    ] : []),
   ].join('\n');
 }
 
@@ -135,6 +144,18 @@ export function editLines(plan: EditPlan, walls?: WallsInstruction): string[] {
   const edits = plan.edits.filter((e) => !(decided && isWallRepaint(e))).map(renderEdit);
   if (walls?.edit) edits.push(walls.edit);
   return edits;
+}
+
+/**
+ * The same list for the customer's screen: each kept edit's French `display`
+ * (the English line when it is missing), then the walls line in French.
+ */
+export function editDisplayLines(plan: EditPlan, walls?: WallsInstruction): string[] {
+  const decided = Boolean(walls?.edit || walls?.fixed);
+  const lines = plan.edits.filter((e) => !(decided && isWallRepaint(e))).map((e) => e.display?.trim() || renderEdit(e));
+  const wallsLine = walls?.editDisplay ?? walls?.edit;
+  if (wallsLine) lines.push(wallsLine);
+  return lines;
 }
 
 export function buildEditPrompt(

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { planLook, readRoom, plannerModel, PLANNER_TIMEOUT_MS, ROOM_READ_TIMEOUT_MS } from './planner';
+import { planLook, readRoom, plannerModel, planSchema, PLANNER_TIMEOUT_MS, ROOM_READ_TIMEOUT_MS } from './planner';
 import type { TextModel } from './planner';
 
 const style = {
@@ -76,5 +76,28 @@ describe('readRoom', () => {
     await vi.advanceTimersByTimeAsync(ROOM_READ_TIMEOUT_MS - 1);
     await vi.advanceTimersByTimeAsync(1);
     await assertion;
+  });
+});
+
+describe('planner in French', () => {
+  it('fr plan schema requires display', () => {
+    expect(planSchema('fr').properties.edits.items.required).toContain('display');
+    expect(planSchema('fr').properties.edits.items.properties).toHaveProperty('display');
+    expect(planSchema('en').properties.edits.items.required).not.toContain('display');
+  });
+  it('planLook with fr sends the French schema and prompt, and keeps display', async () => {
+    const frPlan = { ...plan, edits: plan.edits.map((e) => ({ ...e, display: `FR ${e.target}` })) };
+    const { models, calls } = fake(JSON.stringify(frPlan));
+    const out = await planLook(models, { style, photo, context: {} }, 'fr');
+    expect(out.edits[0].display).toBe('FR armchair');
+    expect(calls[0].config.responseJsonSchema.properties.edits.items.required).toContain('display');
+    expect(calls[0].contents[0].parts[1].text).toMatch(/Canadian French/);
+  });
+  it('readRoom with fr sends the French schema and keeps notesDisplay', async () => {
+    const notesDisplay = read.notes.map((n) => ({ title: `${n.title} fr`, detail: `${n.detail} fr` }));
+    const { models, calls } = fake(JSON.stringify({ ...read, notesDisplay }));
+    const out = await readRoom(models, photo, undefined, 'fr');
+    expect(out.notesDisplay).toEqual(notesDisplay);
+    expect(calls[0].config.responseJsonSchema.required).toContain('notesDisplay');
   });
 });

@@ -104,3 +104,21 @@ describe('getResultByTokenDoc', () => {
     expect(res.perk).toBeNull();
   });
 });
+
+describe('getResultByTokenDoc in French', () => {
+  it('token result returns notesDisplay and editsDisplay', async () => {
+    const ref = db.collection('leads').doc();
+    const notes = [1, 2, 3].map((n) => ({ title: `T${n}`, detail: `D${n}` }));
+    const notesDisplay = notes.map((n) => ({ title: `${n.title} fr`, detail: `${n.detail} fr` }));
+    await seedLead(ref.id, {
+      lang: 'fr',
+      generatedImagePaths: ['leads/u1/generated/fr.png'],
+      roomRead: { roomType: 'kitchen', fixed: [], notes, notesDisplay, lang: 'fr', createdAt: 5 },
+      looks: [{ imagePath: 'leads/u1/generated/fr.png', styleSlug: 'japandi', colorMood: 'warm_cozy', createdAt: 1, edits: ['Add a lamp.'], editsDisplay: ['Ajouter une lampe.'] }],
+    });
+    await storage.bucket().file('leads/u1/generated/fr.png').save(Buffer.from('fakepng'), { contentType: 'image/png' });
+    const result = await getResultByTokenDoc(ref.id, 't1');
+    expect(result.roomRead?.notesDisplay).toEqual(notesDisplay);
+    expect(result.looks[0]).toMatchObject({ edits: ['Add a lamp.'], editsDisplay: ['Ajouter une lampe.'] });
+  });
+});

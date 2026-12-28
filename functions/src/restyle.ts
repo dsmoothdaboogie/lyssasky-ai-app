@@ -97,6 +97,7 @@ export async function restyleDoc(
   const look: Look = {
     imagePath: result.outputPhotoPath, styleSlug: input.styleSlug, colorMood: input.colorMood, createdAt: now,
     edits: result.edits, paint: result.paint, walls: result.walls,
+    ...(result.editsDisplay ? { editsDisplay: result.editsDisplay } : {}),
   };
   const updated = await db.runTransaction(async (tx) => {
     const live = (await tx.get(ref)).data() as Lead;

@@ -73,6 +73,7 @@ export interface Look {
   colorMood: string;
   createdAt: number;
   edits?: string[];             // plain-language changes the AI was told to make
+  editsDisplay?: string[];      // the same changes in the lead's language (French leads only)
   paint?: PaintColour | null;   // wall paint used, when walls === 'style'
   walls?: WallsChoice;
 }
@@ -160,7 +161,7 @@ export interface Lead {
   updatedAt: number;
 }
 
-export interface TokenLook { url: string; styleSlug: string; colorMood: string; edits?: string[]; paint?: PaintColour | null }
+export interface TokenLook { url: string; styleSlug: string; colorMood: string; edits?: string[]; editsDisplay?: string[]; paint?: PaintColour | null }
 export interface TokenResult {
   status: LeadStatus;
   imageUrls: string[];          // kept for backward compat

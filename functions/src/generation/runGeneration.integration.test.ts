@@ -378,3 +378,52 @@ describe('designer-rules generation', () => {
     expect((await genFor(ref.id)).planner).toBe('skipped');
   });
 });
+
+describe('generation for a French lead', () => {
+  const shojiFr: PaintColour = { ...shoji, descriptionFr: 'blanc chaud et doux' };
+  const frPlan: EditPlan = { ...fivePlan, edits: fivePlan.edits.map((e) => ({ ...e, display: `FR: ${e.target}` })) };
+
+  it("a French lead's first look stores editsDisplay with the French walls line", async () => {
+    await seedPaintedStyle([shojiFr]);
+    const ref = await seedRulesLead('fr1', { lang: 'fr' });
+    let seenLang: unknown;
+    await runGeneration(ref.id, createMockGenerationProvider(), async (input: any) => { seenLang = input.lang; return frPlan; });
+    const look = ((await ref.get()).data() as Lead).looks![0];
+    expect(seenLang).toBe('fr');
+    expect(look.edits).toHaveLength(6);
+    expect(look.editsDisplay).toHaveLength(6);
+    expect(look.editsDisplay![0]).toMatch(/^FR: /);
+    expect(look.editsDisplay![5]).toBe('Repeindre les murs en Sherwin-Williams Shoji White SW 7042, blanc chaud et doux.');
+  });
+
+  it('the image prompt for a French lead is still English', async () => {
+    await seedPaintedStyle([shojiFr]);
+    const ref = await seedRulesLead('fr2', { lang: 'fr', answers: {
+      roomType: 'living_room', styleSlug: 'japandi', colorMood: 'neutral_calm', budget: '1k_5k', timeline: 'asap', walls: 'custom', wallColour: 'vert sauge',
+    } });
+    const prompts: string[] = [];
+    const base = createMockGenerationProvider();
+    const provider = { generate: (input: { prompt: string } & Record<string, any>) => { prompts.push(input.prompt); return base.generate(input as any); } };
+    await runGeneration(ref.id, provider, async () => frPlan);
+    expect(prompts).toHaveLength(1);
+    expect(prompts[0]).toContain('Repaint the walls');
+    expect(prompts[0]).not.toMatch(/«|Repeindre|FR: /);
+    const look = ((await ref.get()).data() as Lead).looks![0];
+    expect(look.editsDisplay![look.editsDisplay!.length - 1]).toBe('Repeindre les murs dans la couleur que vous avez choisie\u00a0: «\u00a0vert sauge\u00a0».');
+  });
+
+  it('falls back to the French walls line alone when the planner fails', async () => {
+    await seedPaintedStyle([shojiFr]);
+    const ref = await seedRulesLead('fr3', { lang: 'fr' });
+    await runGeneration(ref.id, createMockGenerationProvider(), async () => { throw new Error('planner timed out'); });
+    const look = ((await ref.get()).data() as Lead).looks![0];
+    expect(look.editsDisplay).toEqual(['Repeindre les murs en Sherwin-Williams Shoji White SW 7042, blanc chaud et doux.']);
+  });
+
+  it('an English lead stores no editsDisplay', async () => {
+    await seedPaintedStyle([shoji]);
+    const ref = await seedRulesLead('en1');
+    await runGeneration(ref.id, createMockGenerationProvider(), async () => fivePlan);
+    expect(((await ref.get()).data() as Lead).looks![0]).not.toHaveProperty('editsDisplay');
+  });
+});

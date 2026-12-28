@@ -179,3 +179,16 @@ describe('restyleDoc', () => {
     expect((await read(id)).looks).toHaveLength(2);
   });
 });
+
+describe('restyleDoc for a French lead', () => {
+  it('a French restyle stores editsDisplay', async () => {
+    const id = await seedPassLead('r-fr', { lang: 'fr' });
+    const plan = { roomType: 'living room', fixed: [], tips: [], edits: [
+      { action: 'add' as const, target: 'by the sofa', change: 'a paper floor lamp', display: 'Ajouter une lampe sur pied en papier près du canapé.' },
+    ] };
+    await restyleDoc(id, 'r-fr', { styleSlug: 'japandi', colorMood: 'light_airy' }, { planner: async () => plan });
+    const look = (await read(id)).looks![1];
+    expect(look.edits).toEqual(['Add a paper floor lamp by the sofa.']);
+    expect(look.editsDisplay).toEqual(['Ajouter une lampe sur pied en papier près du canapé.']);
+  });
+});

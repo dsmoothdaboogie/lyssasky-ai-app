@@ -1,7 +1,8 @@
 import type { StyleRecipe, RoomIntake, RoomRead } from '../../../src/domain/types';
 import { EDIT_ACTIONS, parsePlan, planPrompt } from '../../../src/domain/editPlan';
 import type { EditPlan, PlanContext } from '../../../src/domain/editPlan';
-import { roomReadPrompt, parseRoomRead, ROOM_READ_SCHEMA } from '../../../src/domain/roomRead';
+import { roomReadPrompt, parseRoomRead, roomReadSchema } from '../../../src/domain/roomRead';
+import type { Lang } from '../../../src/i18n/lang';
 
 /** The slice of `ai.models` the planner uses, so tests can pass a fake. */
 export type TextModel = { generateContent(req: unknown): Promise<{ text?: string }> };
@@ -36,35 +37,42 @@ async function askJson(models: TextModel, photo: Photo, prompt: string, schema: 
 }
 
 const str = { type: 'string' };
-const PLAN_SCHEMA = {
-  type: 'object',
-  properties: {
-    roomType: str,
-    fixed: { type: 'array', items: str },
-    edits: {
-      type: 'array', minItems: 5, maxItems: 7,
-      items: {
-        type: 'object',
-        properties: { action: { type: 'string', enum: [...EDIT_ACTIONS] }, target: str, change: str },
-        required: ['action', 'target', 'change'],
+/** The plan's JSON schema; French makes each edit carry `display`, the same change for the screen. */
+export function planSchema(lang: Lang) {
+  const fr = lang === 'fr';
+  return {
+    type: 'object',
+    properties: {
+      roomType: str,
+      fixed: { type: 'array', items: str },
+      edits: {
+        type: 'array', minItems: 5, maxItems: 7,
+        items: {
+          type: 'object',
+          properties: { action: { type: 'string', enum: [...EDIT_ACTIONS] }, target: str, change: str, ...(fr ? { display: str } : {}) },
+          required: ['action', 'target', 'change', ...(fr ? ['display'] : [])],
+        },
       },
     },
-  },
-  required: ['roomType', 'fixed', 'edits'],
-};
+    required: ['roomType', 'fixed', 'edits'],
+  };
+}
 
 /** Designer-rules plan for one look: 5–7 edits for the image model. */
 export async function planLook(
   models: TextModel,
   input: { style: { name: string; recipe: StyleRecipe }; photo: Photo; context: PlanContext },
+  lang: Lang = 'en',
 ): Promise<EditPlan> {
-  const prompt = planPrompt(input.style, { rules: true, context: input.context });
-  return parsePlan(await askJson(models, input.photo, prompt, PLAN_SCHEMA, PLANNER_TIMEOUT_MS, 'planner'));
+  const prompt = planPrompt(input.style, { rules: true, context: input.context, lang });
+  return parsePlan(await askJson(models, input.photo, prompt, planSchema(lang), PLANNER_TIMEOUT_MS, 'planner'));
 }
 
 /** "What we notice": 3 notes on the original photo. */
-export async function readRoom(models: TextModel, photo: Photo, intake?: RoomIntake): Promise<Omit<RoomRead, 'createdAt'>> {
-  return parseRoomRead(await askJson(models, photo, roomReadPrompt(intake), ROOM_READ_SCHEMA, ROOM_READ_TIMEOUT_MS, 'room read'));
+export async function readRoom(
+  models: TextModel, photo: Photo, intake?: RoomIntake, lang: Lang = 'en',
+): Promise<Omit<RoomRead, 'createdAt'>> {
+  return parseRoomRead(await askJson(models, photo, roomReadPrompt(intake, lang), roomReadSchema(lang), ROOM_READ_TIMEOUT_MS, 'room read'));
 }
 
 export async function geminiTextModel(apiKey: string): Promise<TextModel> {

@@ -3,6 +3,7 @@ import { db, storage } from './admin';
 import { createLeadDoc } from './leads';
 import { saveIntakeDoc, getRoomReadDoc, ROOM_READS_PER_DAY } from './roomRead';
 import { MOCK_ROOM_READ } from '../../src/domain/roomRead';
+import { MOCK_NOTES_FR } from '../../src/domain/roomRead';
 import type { Lead, RoomRead } from '../../src/domain/types';
 
 const notes = [1, 2, 3].map((n) => ({ title: `Gemini T${n}`, detail: `D${n}` }));
@@ -153,5 +154,43 @@ describe('getRoomReadDoc', () => {
       await expect(getRoomReadDoc(id, 'g4', { readRoom: boom })).rejects.toMatchObject({ code: 'unavailable' });
       expect((await read(id)).roomRead).toBeUndefined();
     });
+  });
+});
+
+describe('getRoomReadDoc in French', () => {
+  async function frenchLead(uid: string) {
+    const id = await leadWithPhoto(uid);
+    await db.collection('leads').doc(id).update({ lang: 'fr' });
+    return id;
+  }
+
+  it("a French lead's room read saves lang fr and French notesDisplay (mock mode)", async () => {
+    const id = await frenchLead('fr-m1');
+    const r = await getRoomReadDoc(id, 'fr-m1');
+    expect(r.lang).toBe('fr');
+    expect(r.notesDisplay).toEqual(MOCK_NOTES_FR);
+    expect(r.notes).toEqual(MOCK_ROOM_READ.notes);
+    expect((await read(id)).roomRead?.notesDisplay).toEqual(MOCK_NOTES_FR);
+  });
+
+  it('an English lead gets no notesDisplay', async () => {
+    const id = await leadWithPhoto('en-m1');
+    const r = await getRoomReadDoc(id, 'en-m1');
+    expect(r).not.toHaveProperty('notesDisplay');
+    expect(r.lang).toBe('en');
+  });
+
+  it('passes the lead language to the Gemini read and saves its French notes', async () => {
+    await setMode('gemini');
+    process.env.GEMINI_API_KEY = 'test-key';
+    const id = await frenchLead('fr-g1');
+    const langs: unknown[] = [];
+    const notesDisplay = notes.map((n) => ({ title: `${n.title} fr`, detail: `${n.detail} fr` }));
+    const r = await getRoomReadDoc(id, 'fr-g1', {
+      readRoom: async (_p, _i, lang) => { langs.push(lang); return { roomType: 'kitchen', fixed: [], notes, notesDisplay }; },
+    });
+    expect(langs).toEqual(['fr']);
+    expect(r.notesDisplay).toEqual(notesDisplay);
+    expect(r.lang).toBe('fr');
   });
 });
