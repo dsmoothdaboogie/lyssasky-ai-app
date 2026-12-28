@@ -78,7 +78,7 @@ export function MockCheckoutPage() {
   };
 
   return (
-    <FunnelLayout step={4} totalSteps={5}>
+    <FunnelLayout step={6} totalSteps={7}>
       <section>
         <h1>Almost there</h1>
         <p className="text-muted" style={{ fontSize: '0.9rem' }}>

@@ -11,7 +11,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const GENERIC_ERROR = "Something went wrong on our end — please try again in a moment.";
 
 /**
- * Funnel step 3: capture the customer's email before handing off to
+ * Funnel step 5: capture the customer's email before handing off to
  * checkout. Persists the (by-now-complete) questionnaire answers together
  * with the email in one call, then kicks off checkout and redirects.
  *
@@ -59,7 +59,7 @@ export function EmailStep() {
   };
 
   return (
-    <FunnelLayout step={3} totalSteps={5}>
+    <FunnelLayout step={5} totalSteps={7}>
       <section>
         <h1>Where should we send your <em>design</em>?</h1>
         <p>

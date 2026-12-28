@@ -29,6 +29,7 @@ const FAKE_STYLES: Style[] = [
     },
     sortOrder: 2,
     active: true,
+    paint: [{ brand: 'Sherwin-Williams', name: 'Shoji White', code: 'SW 7042', hex: '#E6DFCF', description: 'soft white', role: 'main' }],
   },
 ];
 
@@ -57,12 +58,29 @@ describe('QuestionnaireStep', () => {
     (fetchActiveStyles as ReturnType<typeof vi.fn>).mockResolvedValue(FAKE_STYLES);
   });
 
-  it('renders all six question prompts', async () => {
+  it('renders every question prompt except the keep question', async () => {
     renderQuestionnaire();
 
-    for (const q of DEFAULT_CONFIG.questionnaire) {
+    for (const q of DEFAULT_CONFIG.questionnaire.filter((q) => q.id !== 'keep')) {
       expect(await screen.findByText(q.prompt)).toBeInTheDocument();
     }
+  });
+
+  it('hides the keep question (asked on the about-your-room step instead)', async () => {
+    renderQuestionnaire();
+    await screen.findByText('Scandinavian');
+    const keep = DEFAULT_CONFIG.questionnaire.find((q) => q.id === 'keep')!;
+    expect(screen.queryByText(keep.prompt)).not.toBeInTheDocument();
+  });
+
+  it('defaults walls to the style paint and shows the walls choice once a style is picked', async () => {
+    const user = userEvent.setup();
+    renderQuestionnaire();
+    await screen.findByText('Scandinavian');
+    expect(screen.queryByRole('group', { name: 'Your walls' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Japandi/ }));
+    expect(screen.getByRole('group', { name: 'Your walls' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Japandi paint/ })).toBeChecked();
   });
 
   it('populates the style gallery from the fetched styles', async () => {

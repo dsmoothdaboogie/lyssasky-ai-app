@@ -5,10 +5,11 @@ import { Button } from '../components/Button';
 import { useFunnelState } from './useFunnelState';
 import { fetchAppConfig, fetchActiveStyles } from '../firebase/api';
 import { DEFAULT_CONFIG } from '../config/defaultConfig';
+import { WallsChoice } from './WallsChoice';
 import type { AppConfig, QuestionDef, QuestionnaireAnswers, Style } from '../domain/types';
 
 /**
- * Funnel step 2: a config-driven questionnaire. The set of questions (and
+ * Funnel step 4: a config-driven questionnaire. The set of questions (and
  * the style gallery's options) come from Firestore (`config/app`, `styles`),
  * falling back to DEFAULT_CONFIG if unseeded, so the flow can change
  * without a redeploy.
@@ -48,7 +49,8 @@ export function QuestionnaireStep() {
 
   const questions = useMemo<QuestionDef[]>(() => {
     if (!config) return [];
-    return config.questionnaire.map((q) => {
+    // `keep` is asked on the about-your-room step now.
+    return config.questionnaire.filter((q) => q.id !== 'keep').map((q) => {
       if (q.id !== 'styleSlug') return q;
       return {
         ...q,
@@ -72,8 +74,16 @@ export function QuestionnaireStep() {
   }, [questions, answers]);
 
   const select = (id: keyof QuestionnaireAnswers, value: string) => {
+    if (id === 'styleSlug' && (!answers.walls || answers.walls === 'style' || answers.walls === 'keep')) {
+      // Default to the style's paint; a style with none keeps the walls.
+      const hasPaint = (styles.find((s) => s.slug === value)?.paint?.length ?? 0) > 0;
+      mergeAnswers({ styleSlug: value, walls: hasPaint ? 'style' : 'keep' });
+      return;
+    }
     mergeAnswers({ [id]: value } as Partial<QuestionnaireAnswers>);
   };
+
+  const chosenStyle = styles.find((s) => s.slug === answers.styleSlug);
 
   const handleContinue = () => {
     if (!isComplete) return;
@@ -82,25 +92,34 @@ export function QuestionnaireStep() {
 
   if (loading) {
     return (
-      <FunnelLayout step={2} totalSteps={5}>
+      <FunnelLayout step={4} totalSteps={7}>
         <p role="status">Loading your questionnaire…</p>
       </FunnelLayout>
     );
   }
 
   return (
-    <FunnelLayout step={2} totalSteps={5}>
+    <FunnelLayout step={4} totalSteps={7}>
       <section>
         <h1>Tell us about your <em>space</em></h1>
         <p>A few quick questions so we can style your room just right.</p>
 
         {questions.map((q) => (
-          <QuestionBlock
-            key={q.id}
-            question={q}
-            value={answers[q.id] ?? ''}
-            onSelect={(value) => select(q.id, value)}
-          />
+          <div key={q.id}>
+            <QuestionBlock
+              question={q}
+              value={answers[q.id] ?? ''}
+              onSelect={(value) => select(q.id, value)}
+            />
+            {q.id === 'styleSlug' && chosenStyle && (
+              <WallsChoice
+                style={chosenStyle}
+                walls={answers.walls}
+                wallColour={answers.wallColour}
+                onChange={(walls, wallColour) => mergeAnswers({ walls, wallColour })}
+              />
+            )}
+          </div>
         ))}
 
         <Button

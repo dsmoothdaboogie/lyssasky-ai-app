@@ -1216,3 +1216,51 @@ select:focus-visible {
 .room-read-notes p {
   margin: var(--space-1) 0 0;
 }
+
+/* Questionnaire: "Your walls" paint choice. */
+.walls-choice {
+  margin: var(--space-5) 0 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.walls-choice legend {
+  padding-inline: var(--space-2);
+  font-weight: 600;
+}
+
+.walls-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.walls-option input {
+  margin-top: 0.3em;
+  accent-color: var(--color-navy);
+}
+
+.walls-swatches {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  font-size: 0.9rem;
+}
+
+.walls-swatch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.walls-chip {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+}

@@ -93,7 +93,7 @@ export function UploadStep() {
   };
 
   return (
-    <FunnelLayout step={1} totalSteps={5}>
+    <FunnelLayout step={1} totalSteps={7}>
       <section>
         <h1>Upload a photo of your <em>room</em></h1>
         <p>One clear, well-lit photo is all we need to get started.</p>

@@ -109,7 +109,7 @@ export function BookingStep() {
   };
 
   return (
-    <FunnelLayout step={5} totalSteps={5}>
+    <FunnelLayout step={7} totalSteps={7}>
       <section>
         <h1>Let's take this from preview to real <em>life</em></h1>
         <p>
