@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import { FunnelProvider } from './funnel/useFunnelState';
+import { LanguageProvider } from './i18n/LanguageProvider';
 import { AdminApp } from './admin/AdminApp';
 import { LandingPage } from './funnel/LandingPage';
 import { UploadStep } from './funnel/UploadStep';
@@ -17,6 +18,7 @@ import { BookingStep } from './funnel/BookingStep';
 export default function App() {
   return (
     <FunnelProvider>
+      <LanguageProvider>
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/upload" element={<UploadStep />} />
@@ -32,6 +34,7 @@ export default function App() {
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/admin/*" element={<AdminApp />} />
       </Routes>
+      </LanguageProvider>
     </FunnelProvider>
   );
 }
