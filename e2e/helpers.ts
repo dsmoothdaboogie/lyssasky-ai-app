@@ -87,6 +87,7 @@ export async function runFunnelToResult(page: Page, opts: FunnelOptions = {}): P
   await expect(page).toHaveURL(/\/email$/);
   const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`;
   await page.getByLabel('Email address').fill(email);
+  await page.getByRole('checkbox', { name: /I agree to the Terms of Use/ }).check();
   await page.getByRole('button', { name: 'Continue' }).click();
 
   // Email submission triggers a full-page redirect (window.location.assign)

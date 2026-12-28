@@ -5,6 +5,7 @@ import { Button } from '../components/Button';
 import { useFunnelState } from './useFunnelState';
 import { apiUpdateLeadAnswers, apiStartCheckout } from '../firebase/api';
 import { redirectTo } from './redirect';
+import { TERMS_VERSION } from '../legal/terms';
 import type { QuestionnaireAnswers } from '../domain/types';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -25,6 +26,7 @@ export function EmailStep() {
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [agreed, setAgreed] = useState(false);
 
   const onChange = (e: ChangeEvent<HTMLInputElement>) => {
     setValue(e.target.value);
@@ -40,6 +42,11 @@ export function EmailStep() {
       return;
     }
 
+    if (!agreed) {
+      setError('Please agree to the Terms of Use to continue.');
+      return;
+    }
+
     if (!leadId) {
       setError(GENERIC_ERROR);
       return;
@@ -49,7 +56,7 @@ export function EmailStep() {
     setIsSubmitting(true);
     try {
       setEmail(trimmed);
-      await apiUpdateLeadAnswers(leadId, answers as QuestionnaireAnswers, trimmed);
+      await apiUpdateLeadAnswers(leadId, answers as QuestionnaireAnswers, trimmed, TERMS_VERSION);
       const { checkoutUrl } = await apiStartCheckout(leadId);
       redirectTo(checkoutUrl);
     } catch {
@@ -81,6 +88,20 @@ export function EmailStep() {
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? 'email-error' : undefined}
           />
+
+          <label className="terms-consent">
+            <input
+              type="checkbox"
+              checked={agreed}
+              disabled={isSubmitting}
+              onChange={(e) => { setAgreed(e.target.checked); if (error) setError(null); }}
+            />
+            <span>
+              I agree to the{' '}
+              <a href="/terms" target="_blank" rel="noopener">Terms of Use</a>, and I understand the
+              images are AI concepts for inspiration only.
+            </span>
+          </label>
 
           {error && (
             <p role="alert" id="email-error" style={{ marginTop: 'var(--space-2)' }}>

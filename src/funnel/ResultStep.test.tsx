@@ -427,6 +427,12 @@ describe('ResultStep', () => {
     expect(screen.getByText('Token edit.')).toBeInTheDocument();
   });
 
+  it('labels the look as an AI concept for inspiration only', async () => {
+    renderResultStep();
+    await screen.findByAltText(/your new room|generated|after/i);
+    expect(screen.getByText(/AI concept for inspiration — not a design plan\. Products shown may not exist, and colours are approximate\./)).toBeInTheDocument();
+  });
+
   it('legacy lead without a pass shows no pass UI', async () => {
     vi.mocked(fetchLead).mockResolvedValue(makeLead({ pass: undefined, perk: undefined, looks: undefined }));
     vi.mocked(getImageUrl).mockResolvedValue('https://img/1');

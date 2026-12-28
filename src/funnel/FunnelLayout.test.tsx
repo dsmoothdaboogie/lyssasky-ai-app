@@ -50,4 +50,10 @@ describe('FunnelLayout', () => {
     const fill = screen.getByRole('progressbar').querySelector('.funnel-progress-fill') as HTMLElement;
     expect(fill.style.width).toBe('50%');
   });
+  it('links to the Terms of Use in a new tab, so funnel progress is not lost', () => {
+    render(<FunnelLayout><p>x</p></FunnelLayout>);
+    const link = screen.getByRole('link', { name: 'Terms of Use' });
+    expect(link).toHaveAttribute('href', '/terms');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
 });

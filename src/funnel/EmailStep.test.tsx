@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useEffect } from 'react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
@@ -7,6 +7,7 @@ import { EmailStep } from './EmailStep';
 import { apiUpdateLeadAnswers, apiStartCheckout } from '../firebase/api';
 import { redirectTo } from './redirect';
 import type { QuestionnaireAnswers } from '../domain/types';
+import { TERMS_VERSION } from '../legal/terms';
 
 const FAKE_ANSWERS: QuestionnaireAnswers = {
   roomType: 'living_room',
@@ -89,12 +90,24 @@ describe('EmailStep', () => {
 
     const input = await screen.findByLabelText(/email/i);
     await user.type(input, 'customer@example.com');
+    await user.click(screen.getByRole('checkbox', { name: /I agree to the Terms of Use/ }));
     await user.click(screen.getByRole('button', { name: /continue|send|get my design/i }));
 
     await waitFor(() =>
-      expect(apiUpdateLeadAnswers).toHaveBeenCalledWith('l1', FAKE_ANSWERS, 'customer@example.com')
+      expect(apiUpdateLeadAnswers).toHaveBeenCalledWith('l1', FAKE_ANSWERS, 'customer@example.com', TERMS_VERSION)
     );
     await waitFor(() => expect(apiStartCheckout).toHaveBeenCalledWith('l1'));
     await waitFor(() => expect(redirectTo).toHaveBeenCalledWith(CHECKOUT_URL));
+  });
+
+  it('asks for agreement to the terms before checkout', async () => {
+    const user = userEvent.setup();
+    renderEmailStep();
+    await user.type(await screen.findByLabelText(/email address/i), 'customer@example.com');
+    const consent = screen.getByRole('checkbox', { name: /I agree to the Terms of Use/ }).closest('label')!;
+    expect(within(consent).getByRole('link', { name: 'Terms of Use' })).toHaveAttribute('href', '/terms');
+    await user.click(screen.getByRole('button', { name: /continue/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/agree to the Terms of Use/i);
+    expect(apiUpdateLeadAnswers).not.toHaveBeenCalled();
   });
 });

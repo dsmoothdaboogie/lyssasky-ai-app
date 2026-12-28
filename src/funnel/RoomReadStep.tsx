@@ -60,6 +60,7 @@ export function RoomReadStep() {
               </li>
             ))}
           </ol>
+          <p className="text-muted ai-caption">Quick AI notes based on design standards — for inspiration, not professional advice.</p>
           {next}
         </section>
       )}

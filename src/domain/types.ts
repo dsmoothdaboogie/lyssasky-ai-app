@@ -140,7 +140,9 @@ export interface Lead {
   looks?: Look[];                    // labeled gallery, oldest first (parallel to generatedImagePaths for paid leads)
   intake?: RoomIntake;               // optional "about your room" answers
   roomRead?: RoomRead;               // free "What Marjorie notices" read
-  roomReadPendingAt?: number;        // a Gemini room read is in progress (dedupes concurrent calls)
+  roomReadPendingAt?: number;
+  termsVersion?: string;             // Terms of Use version agreed to at the email step
+  termsAcceptedAt?: number;        // a Gemini room read is in progress (dedupes concurrent calls)
   remindedAt?: number;               // pass-expiring email claimed (idempotency)
   createdAt: number;
   updatedAt: number;

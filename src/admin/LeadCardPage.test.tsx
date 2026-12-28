@@ -278,4 +278,10 @@ describe('LeadCardPage', () => {
     expect(screen.queryByRole('region', { name: 'About the room' })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'What Marjorie noticed' })).not.toBeInTheDocument();
   });
+
+  test('shows when the customer agreed to the terms, and which version', async () => {
+    mockedFetchLead.mockResolvedValue({ ...LEAD, termsVersion: '2026-12-28', termsAcceptedAt: 1700000050000 });
+    renderPage();
+    expect(await screen.findByText(/Terms of Use 2026-12-28, agreed/)).toBeInTheDocument();
+  });
 });

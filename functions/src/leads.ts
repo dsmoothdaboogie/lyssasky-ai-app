@@ -47,21 +47,25 @@ export async function updateLeadAnswersDoc(
   leadId: string,
   uid: string,
   answers: QuestionnaireAnswers,
-  email: string
+  email: string,
+  termsVersion?: unknown,
 ) {
   const ref = db.collection('leads').doc(leadId);
   const lead = (await ref.get()).data() as Lead | undefined;
   if (!lead) throw new HttpsError('not-found', 'Lead not found');
   assertOwner(uid, lead);
   assertFreeTextAnswers(answers);
-  await ref.update({ answers, email, updatedAt: Date.now() });
+  const now = Date.now();
+  // Evidence of which Terms of Use the customer agreed to, and when.
+  const terms = typeof termsVersion === 'string' && termsVersion.length <= 40 ? { termsVersion, termsAcceptedAt: now } : {};
+  await ref.update({ answers, email, ...terms, updatedAt: now });
   await logEventDoc({ type: 'email_captured', leadId });
   await logEventDoc({ type: 'questionnaire_completed', leadId, meta: { style: answers.styleSlug } });
 }
 
 export const updateLeadAnswers = onCall(async (req) => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Sign-in required');
-  await updateLeadAnswersDoc(req.data.leadId, req.auth.uid, req.data.answers, req.data.email);
+  await updateLeadAnswersDoc(req.data.leadId, req.auth.uid, req.data.answers, req.data.email, req.data.termsVersion);
   return { ok: true };
 });
 

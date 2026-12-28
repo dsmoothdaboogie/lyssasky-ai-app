@@ -47,6 +47,7 @@ describe('RoomReadStep', () => {
     expect(items).toHaveLength(3);
     expect(items[0]).toHaveTextContent('Give the rug more room');
     expect(items[0]).toHaveTextContent('Go up to 8×10.');
+    expect(screen.getByText(/Quick AI notes based on design standards — for inspiration, not professional advice\./)).toBeInTheDocument();
     expect(apiGetRoomRead).toHaveBeenCalledWith('l1');
     await user.click(screen.getByRole('button', { name: /choose your style/i }));
     expect(screen.getByText('Questionnaire screen')).toBeInTheDocument();

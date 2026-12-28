@@ -264,6 +264,12 @@ export function LeadCardPage() {
           <dd>{labelFor('timeline', lead.answers?.timeline)}</dd>
           <dt>Email</dt>
           <dd>{lead.email ?? '—'}</dd>
+          <dt>Terms</dt>
+          <dd>
+            {lead.termsVersion && lead.termsAcceptedAt
+              ? `Terms of Use ${lead.termsVersion}, agreed ${formatTimestamp(lead.termsAcceptedAt)}`
+              : '—'}
+          </dd>
         </dl>
       </section>
 

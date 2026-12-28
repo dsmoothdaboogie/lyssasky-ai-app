@@ -6,6 +6,15 @@ import { updateLeadAnswersDoc } from './leads';
 const answers = { roomType: 'living_room', styleSlug: 'scandi', colorMood: 'warm_cozy', budget: '1k_5k', timeline: 'asap' };
 
 describe('updateLeadAnswersDoc', () => {
+  it('records when and which version of the terms the customer agreed to', async () => {
+    const { leadId } = await createLeadDoc('t1');
+    const before = Date.now();
+    await updateLeadAnswersDoc(leadId, 't1', answers, 'a@b.com', '2026-12-28');
+    const lead = (await db.collection('leads').doc(leadId).get()).data()!;
+    expect(lead.termsVersion).toBe('2026-12-28');
+    expect(lead.termsAcceptedAt).toBeGreaterThanOrEqual(before);
+  });
+
   it('saves a valid walls choice', async () => {
     const { leadId } = await createLeadDoc('w1');
     await updateLeadAnswersDoc(leadId, 'w1', { ...answers, walls: 'custom', wallColour: 'soft sage', keep: 'my piano' } as never, 'a@b.com');

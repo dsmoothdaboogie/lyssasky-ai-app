@@ -58,13 +58,14 @@ export async function apiCreateLead(): Promise<{ leadId: string; leadToken: stri
 export async function apiUpdateLeadAnswers(
   leadId: string,
   answers: QuestionnaireAnswers,
-  email: string
+  email: string,
+  termsVersion?: string,
 ): Promise<Ok> {
   const fn = httpsCallable<
-    { leadId: string; answers: QuestionnaireAnswers; email: string },
+    { leadId: string; answers: QuestionnaireAnswers; email: string; termsVersion?: string },
     Ok
   >(functions, 'updateLeadAnswers');
-  const res = await fn({ leadId, answers, email });
+  const res = await fn({ leadId, answers, email, termsVersion });
   return res.data;
 }
 

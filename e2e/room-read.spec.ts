@@ -28,4 +28,14 @@ test('intake, room read and wall colour carry through to the result', async ({ p
   await expect(page.getByRole('heading', { name: 'Your wall colour' })).toBeVisible();
   await expect(page.getByText('Close to the colour shown — screens and lighting vary.')).toBeVisible();
   await expect(page.getByText('You said “Too dark” is your biggest challenge.', { exact: false })).toBeVisible();
+  await expect(page.getByText(/AI concept for inspiration — not a design plan/)).toBeVisible();
+});
+
+test('the Terms of Use page is public and linked from the funnel', async ({ page }) => {
+  await page.goto('/upload');
+  const link = page.getByRole('link', { name: 'Terms of Use' });
+  await expect(link).toHaveAttribute('href', '/terms');
+  await page.goto('/terms');
+  await expect(page.getByRole('heading', { name: 'Terms of Use', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Limitation of liability/ })).toBeVisible();
 });

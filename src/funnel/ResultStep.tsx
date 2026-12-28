@@ -372,6 +372,7 @@ export function ResultStep() {
         {!(beforeUrl && afterUrl) && afterUrl && (
           <img src={afterUrl} alt="Your new room" className="result-image" />
         )}
+        <p className="text-muted ai-caption">AI concept for inspiration — not a design plan. Products shown may not exist, and colours are approximate.</p>
 
         </div>
 
