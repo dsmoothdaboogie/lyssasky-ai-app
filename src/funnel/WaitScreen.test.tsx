@@ -6,6 +6,7 @@ import { WaitScreen } from './WaitScreen';
 import { watchLead, apiRegenerate } from '../firebase/api';
 import { ensureAnonymousAuth } from '../firebase/client';
 import type { Lead } from '../domain/types';
+import { renderWithLang } from '../i18n/testUtils';
 
 vi.mock('../firebase/api', () => ({
   watchLead: vi.fn(),
@@ -147,5 +148,22 @@ describe('WaitScreen', () => {
       '/'
     );
     expect(watchLead).not.toHaveBeenCalled();
+  });
+});
+
+describe('WaitScreen in French', () => {
+  it('wait screen in French', async () => {
+    (ensureAnonymousAuth as ReturnType<typeof vi.fn>).mockResolvedValue('u1');
+    (watchLead as ReturnType<typeof vi.fn>).mockImplementation((_id: string, cb: (l: Lead) => void) => { cb(makeLead({ status: 'paid' })); return vi.fn(); });
+    renderWithLang(<WaitScreen />, 'fr', { route: '/wait?lead=l1' });
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Transformation de votre pièce…');
+    expect(screen.getByRole('status')).toHaveTextContent('20 à 30 secondes');
+  });
+
+  it('failed state in French', async () => {
+    (watchLead as ReturnType<typeof vi.fn>).mockImplementation((_id: string, cb: (l: Lead) => void) => { cb(makeLead({ status: 'failed' })); return vi.fn(); });
+    renderWithLang(<WaitScreen />, 'fr', { route: '/wait?lead=l1' });
+    expect(await screen.findByRole('heading', { name: 'Petit pépin' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument();
   });
 });

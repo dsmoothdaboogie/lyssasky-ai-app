@@ -11,16 +11,23 @@ import {
 } from '../firebase/api';
 import { ensureAnonymousAuth } from '../firebase/client';
 import { isPassExpired, isPerkValid, restylesLeft } from '../domain/pass';
-import { challengeLabel } from '../domain/intake';
+import { isChallenge } from '../domain/intake';
 import { ResultNotes } from './ResultNotes';
+import { useLang } from '../i18n/useLang';
+import { localized } from '../i18n/lang';
+import type { Lang } from '../i18n/lang';
+import { formatMoney } from '../i18n/format';
+import { errorText } from './errorReason';
 import type { LeadPass, LeadPerk, LeadStatus, PaintColour, RoomRead, Style, QuestionOption } from '../domain/types';
 
-const GENERIC_ERROR = "Something went wrong on our end — please try again in a moment.";
 const RATINGS = [1, 2, 3, 4, 5];
-const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Toronto' });
-const fmt = (ms: number) => shortDate.format(new Date(ms));
+const SHORT_DATE: Record<Lang, Intl.DateTimeFormat> = {
+  en: new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Toronto' }),
+  fr: new Intl.DateTimeFormat('fr-CA', { month: 'short', day: 'numeric', timeZone: 'America/Toronto' }),
+};
+const fmtDay = (ms: number, lang: Lang) => SHORT_DATE[lang].format(new Date(ms));
 
-interface ViewLook { url: string; styleSlug?: string; colorMood?: string; edits?: string[]; paint?: PaintColour | null }
+interface ViewLook { url: string; styleSlug?: string; colorMood?: string; edits?: string[]; editsDisplay?: string[]; paint?: PaintColour | null }
 interface View {
   status: LeadStatus;
   looks: ViewLook[];
@@ -40,7 +47,8 @@ async function loadOwnedView(leadId: string): Promise<{ view: View; originalPath
   const looks = await Promise.all(
     source.map(async (l) => ({
       url: await getImageUrl(l.imagePath), styleSlug: l.styleSlug, colorMood: l.colorMood,
-      edits: 'edits' in l ? l.edits : undefined, paint: 'paint' in l ? l.paint : undefined,
+      edits: 'edits' in l ? l.edits : undefined, editsDisplay: 'editsDisplay' in l ? l.editsDisplay : undefined,
+      paint: 'paint' in l ? l.paint : undefined,
     })),
   );
   return {
@@ -66,15 +74,6 @@ async function loadTokenView(leadId: string, token: string): Promise<View | null
     status: result.status, looks, pass: result.pass, perk: result.perk,
     roomRead: result.roomRead ?? null, challenges: result.challenges ?? [],
   };
-}
-
-function errorMessage(err: unknown): string {
-  // HttpsError messages from `restyle` are written for customers; SDK-generated
-  // failures (deadline-exceeded, internal) carry the bare code as the message.
-  const code = (err as { code?: string } | null)?.code ?? '';
-  if (!code.startsWith('functions/') || !(err instanceof Error)) return GENERIC_ERROR;
-  const message = err.message.trim();
-  return message && message !== code.replace('functions/', '') ? message : GENERIC_ERROR;
 }
 
 /**
@@ -104,6 +103,8 @@ export function ResultStep() {
   const [searchParams] = useSearchParams();
   const { leadId: stateLeadId, setLeadId, originalPhotoPreviewUrl } = useFunnelState();
   const navigate = useNavigate();
+  const { t, lang } = useLang();
+  const fmt = (ms: number) => fmtDay(ms, lang);
 
   const urlLeadId = searchParams.get('lead');
   const token = searchParams.get('token');
@@ -187,7 +188,7 @@ export function ResultStep() {
           if (cancelled || !mountedRef.current) return;
 
           if (!tokenView) {
-            setLoadError("We couldn't find your finished design just yet — please try again shortly.");
+            setLoadError(t.result.notFound);
             setLoading(false);
             return;
           }
@@ -202,7 +203,7 @@ export function ResultStep() {
         if (cancelled || !mountedRef.current) return;
 
         if (!ownedView) {
-          setLoadError("We couldn't find your finished design just yet — please try again shortly.");
+          setLoadError(t.result.notFound);
           setLoading(false);
           return;
         }
@@ -223,7 +224,7 @@ export function ResultStep() {
         setLoading(false);
       } catch {
         if (cancelled || !mountedRef.current) return;
-        setLoadError(GENERIC_ERROR);
+        setLoadError(t.errors.generic);
         setLoading(false);
       }
     })();
@@ -234,8 +235,8 @@ export function ResultStep() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leadId, tokenMode, token]);
 
-  const styleName = useMemo(() => new Map(styles.map((s) => [s.slug, s.name])), [styles]);
-  const moodLabel = useMemo(() => new Map(moods.map((m) => [m.value, m.label])), [moods]);
+  const styleName = useMemo(() => new Map(styles.map((s) => [s.slug, localized(s.name, s.nameFr, lang)])), [styles, lang]);
+  const moodLabel = useMemo(() => new Map(moods.map((m) => [m.value, localized(m.label, m.labelFr, lang)])), [moods, lang]);
   const labelOf = (l: ViewLook) =>
     l.styleSlug && l.colorMood
       ? `${styleName.get(l.styleSlug) ?? l.styleSlug} · ${moodLabel.get(l.colorMood) ?? l.colorMood}`
@@ -245,10 +246,10 @@ export function ResultStep() {
     return (
       <FunnelLayout>
         <section>
-          <h1>Let's start over</h1>
-          <p>We couldn't find your design in progress. No worries — let's start fresh.</p>
+          <h1>{t.wait.missingTitle}</h1>
+          <p>{t.wait.missingBody}</p>
           <Link to="/" className="btn btn-primary">
-            Start over
+            {t.wait.startOver}
           </Link>
         </section>
       </FunnelLayout>
@@ -272,7 +273,7 @@ export function ResultStep() {
       navigate(bookPath);
     } catch {
       if (!mountedRef.current) return;
-      setSubmitError(GENERIC_ERROR);
+      setSubmitError(t.errors.generic);
     } finally {
       if (mountedRef.current) setSubmitting(false);
     }
@@ -292,7 +293,7 @@ export function ResultStep() {
       if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
       if (!mountedRef.current) return;
-      setRestyleError(errorMessage(err));
+      setRestyleError(errorText(err, t));
       // The server may have finished after the client gave up — show any look
       // that landed and the true restyle count. Best-effort only.
       try {
@@ -309,7 +310,7 @@ export function ResultStep() {
   if (loading) {
     return (
       <FunnelLayout>
-        <p role="status">Bringing up your new room…</p>
+        <p role="status">{t.result.loading}</p>
       </FunnelLayout>
     );
   }
@@ -318,8 +319,8 @@ export function ResultStep() {
     return (
       <FunnelLayout>
         <section>
-          <h1>Almost there</h1>
-          <p role="alert">{loadError ?? GENERIC_ERROR}</p>
+          <h1>{t.result.almostThere}</h1>
+          <p role="alert">{loadError ?? t.errors.generic}</p>
         </section>
       </FunnelLayout>
     );
@@ -339,9 +340,9 @@ export function ResultStep() {
 
   let passStatus = '';
   if (view.pass) {
-    if (expired) passStatus = 'Room Pass ended';
-    else if (left === 0) passStatus = `No restyles left · ends ${fmt(view.pass.expiresAt)}`;
-    else passStatus = `${left} restyle${left === 1 ? '' : 's'} left · ends ${fmt(view.pass.expiresAt)}`;
+    if (expired) passStatus = t.result.passEnded;
+    else if (left === 0) passStatus = t.result.noneLeft(fmt(view.pass.expiresAt));
+    else passStatus = t.result.left(left, fmt(view.pass.expiresAt));
   }
 
   return (
@@ -349,12 +350,9 @@ export function ResultStep() {
       <section>
         {currentLabel && <p className="eyebrow">{currentLabel}</p>}
         <h1>
-          Your new room, <em>reimagined</em>
+          {t.result.title}<em>{t.result.titleEm}</em>
         </h1>
-        <p>
-          Here's a first look at your space. Think of this as a preview — Marjorie can take
-          the details even further once you connect.
-        </p>
+        <p>{t.result.lede}</p>
 
         <div ref={lookRef}>
         {beforeUrl && afterUrl && (
@@ -362,30 +360,30 @@ export function ResultStep() {
             <BeforeAfterSlider
               beforeSrc={beforeUrl}
               afterSrc={afterUrl}
-              beforeAlt="Your room before"
-              afterAlt="Your new room, after"
+              beforeAlt={t.result.beforeAlt}
+              afterAlt={t.result.afterAlt}
             />
-            <p className="compare-hint" aria-hidden="true">Drag to compare</p>
+            <p className="compare-hint" aria-hidden="true">{t.result.dragHint}</p>
           </div>
         )}
 
         {!(beforeUrl && afterUrl) && afterUrl && (
-          <img src={afterUrl} alt="Your new room" className="result-image" />
+          <img src={afterUrl} alt={t.result.imageAlt} className="result-image" />
         )}
-        <p className="text-muted ai-caption">AI concept for inspiration — not a design plan. Products shown may not exist, and colours are approximate.</p>
+        <p className="text-muted ai-caption">{t.result.caption}</p>
 
         </div>
 
         {lookCount > 1 && (
-          <div aria-label="Your looks" role="group" style={{ marginBottom: 'var(--space-4)' }}>
-            <h2>Your looks</h2>
+          <div aria-label={t.result.yourLooks} role="group" style={{ marginBottom: 'var(--space-4)' }}>
+            <h2>{t.result.yourLooks}</h2>
             <div className="look-strip">
               {view.looks.map((l, i) => (
                 <button
                   key={l.url}
                   type="button"
                   aria-pressed={i === currentIndex}
-                  aria-label={`Look ${i + 1}${labelOf(l) ? `: ${labelOf(l)}` : ''}`}
+                  aria-label={t.result.lookLabel(i + 1, labelOf(l))}
                   onClick={() => setCurrentIndex(i)}
                   className="look-thumb"
                 >
@@ -396,7 +394,10 @@ export function ResultStep() {
           </div>
         )}
 
-        <ResultNotes notes={view.roomRead?.notes} edits={current.edits} paint={current.paint} />
+        <ResultNotes
+          notes={view.roomRead?.notes} notesDisplay={view.roomRead?.notesDisplay}
+          edits={current.edits} editsDisplay={current.editsDisplay} paint={current.paint}
+        />
 
         {hasPass && (
           <p className="meta">{passStatus}</p>
@@ -404,7 +405,7 @@ export function ResultStep() {
 
         {canAct && passOpen && !pickerOpen && (
           <Button variant="secondary" onClick={() => setPickerOpen(true)} style={{ width: '100%' }}>
-            Try another look
+            {t.result.tryAnother}
           </Button>
         )}
 
@@ -416,12 +417,12 @@ export function ResultStep() {
                   <span className="wait-pulse" />
                   <span className="wait-pulse wait-pulse-delay" />
                 </div>
-                <p role="status">Styling your new look…</p>
+                <p role="status">{t.result.stylingNew}</p>
               </div>
             ) : (
               <StylePicker
-                styles={styles.map((s) => ({ slug: s.slug, name: s.name, imageUrl: s.galleryImages[0] }))}
-                moods={moods}
+                styles={styles.map((s) => ({ slug: s.slug, name: localized(s.name, s.nameFr, lang), imageUrl: s.galleryImages[0] }))}
+                moods={moods.map((m) => ({ value: m.value, label: localized(m.label, m.labelFr, lang) }))}
                 triedStyles={tried}
                 busy={restyling}
                 onSubmit={(s, m) => void handleRestyle(s, m)}
@@ -433,35 +434,29 @@ export function ResultStep() {
 
         {canAct && hasPass && !passOpen && (
           <div style={{ marginTop: 'var(--space-4)', textAlign: 'center' }}>
-            <p>
-              You've explored {lookCount} look{lookCount === 1 ? '' : 's'} — next step: talk them through with Marjorie.
-            </p>
-            <Link to="/" className="text-muted">Start a new Room Pass</Link>
+            <p>{t.result.explored(lookCount)}</p>
+            <Link to="/" className="text-muted">{t.result.newPass}</Link>
           </div>
         )}
 
         {(hasPass || showPerk) && (
           <div className="card card-gift">
-            <h2>Make it real with Marjorie</h2>
-            {view.challenges.length > 0 && (
-              <p className="gift-note">
-                You said “{challengeLabel(view.challenges[0])}” is your biggest challenge. That's exactly what Marjorie sorts out in a free 15-minute chat.
-              </p>
+            <h2>{t.result.giftTitle}</h2>
+            {view.challenges.length > 0 && isChallenge(view.challenges[0]) && (
+              <p className="gift-note">{t.result.challengeNote(t.aboutRoom.challenges[view.challenges[0]])}</p>
             )}
             {canAct && view.status === 'booked' && (
-              <p className="gift-note">
-                You're booked — Marjorie will have your looks ready
-              </p>
+              <p className="gift-note">{t.result.booked}</p>
             )}
             {canAct && view.status !== 'booked' && (
               <Link to={bookPath} className="btn btn-on-dark" style={{ width: '100%' }}>
-                Book your free 15-min chat — Marjorie will have your looks ready
+                {t.result.bookCta}
               </Link>
             )}
             {showPerk && (
               <p className="gift-perk">
-                {view.perk!.discountPct}% off Virtual Styling (from $250) or Room Refresh (from $650) — code{' '}
-                <strong>{view.perk!.code}</strong>, valid until {fmt(view.perk!.validUntil)}
+                {t.result.perk(view.perk!.discountPct, formatMoney(25000, lang), formatMoney(65000, lang))}
+                <strong>{view.perk!.code}</strong>{t.result.perkUntil(fmt(view.perk!.validUntil))}
               </p>
             )}
           </div>
@@ -469,10 +464,10 @@ export function ResultStep() {
 
         {canAct && view.status === 'generated' && (
           <>
-            <h2>How close is this to your vision?</h2>
+            <h2>{t.result.ratingQuestion}</h2>
             <div
               role="group"
-              aria-label="How close is this to your vision?"
+              aria-label={t.result.ratingQuestion}
               style={{ display: 'flex', gap: 'var(--space-2)', marginBottom: 'var(--space-4)' }}
             >
               {RATINGS.map((n) => (
@@ -489,15 +484,15 @@ export function ResultStep() {
             </div>
 
             <label htmlFor="result-feedback">
-              <h2>What would you change?</h2>
+              <h2>{t.result.changeQuestion}</h2>
             </label>
             <textarea
               id="result-feedback"
               rows={3}
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
-              placeholder="Optional — tell us what you'd tweak"
-              aria-label="What would you change?"
+              placeholder={t.result.changePlaceholder}
+              aria-label={t.result.changeQuestion}
             />
 
             {submitError && (
@@ -511,7 +506,7 @@ export function ResultStep() {
               disabled={rating === null || submitting}
               style={{ marginTop: 'var(--space-4)', width: '100%' }}
             >
-              {submitting ? 'Submitting…' : 'Continue'}
+              {submitting ? t.result.submitting : t.common.continue}
             </Button>
           </>
         )}

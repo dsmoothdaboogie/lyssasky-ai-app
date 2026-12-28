@@ -6,6 +6,7 @@ import { BookingStep } from './BookingStep';
 import { apiSubmitBooking, fetchAppConfig, apiLogEvent, fetchLead, apiGetResultByToken } from '../firebase/api';
 import { ensureAnonymousAuth } from '../firebase/client';
 import { DEFAULT_CONFIG } from '../config/defaultConfig';
+import { renderWithLang } from '../i18n/testUtils';
 
 const CALENDLY_URL = 'https://calendly.com/lyssasky/consult';
 
@@ -147,5 +148,29 @@ describe('BookingStep', () => {
       expect(await screen.findByText(/You're all set — Marjorie will be in touch/)).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Book my consultation' })).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('BookingStep in French', () => {
+  it('booking in French with French interest labels; submitted values stay English', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchLead).mockResolvedValue({
+      id: 'l1', ownerUid: 'u1', leadToken: 't', status: 'rated', generatedImagePaths: [],
+      costEstimateTotal: 0, timestamps: {}, createdAt: 0, updatedAt: 0,
+      perk: { code: 'ROOM-7KX2', discountPct: 10, validUntil: Date.now() + 86_400_000 },
+    } as never);
+    (apiSubmitBooking as ReturnType<typeof vi.fn>).mockResolvedValue({ ok: true });
+    renderWithLang(<BookingStep />, 'fr', { route: '/book?lead=l1' });
+    expect(await screen.findByText(/ROOM-7KX2/)).toBeInTheDocument();
+    expect(screen.getByText(/10 % de rabais/)).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /^Conversation gratuite de 15\smin$/ })).toHaveValue('chat');
+    expect(screen.getByRole('option', { name: /^Stylisme virtuel/ })).toHaveValue('virtual_styling');
+    await user.click(screen.getByRole('button', { name: 'Réserver ma consultation' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Pouvez-vous nous donner votre nom');
+    await user.type(screen.getByLabelText('Nom'), 'Josée');
+    await user.selectOptions(screen.getByLabelText('Ce qui m’intéresse'), 'virtual_styling');
+    await user.click(screen.getByRole('button', { name: 'Réserver ma consultation' }));
+    await waitFor(() => expect(apiSubmitBooking).toHaveBeenCalledWith('l1', { name: 'Josée', interest: 'virtual_styling' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Tout est prêt');
   });
 });

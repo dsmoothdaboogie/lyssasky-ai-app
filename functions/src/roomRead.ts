@@ -57,7 +57,7 @@ async function claimRoomRead(ref: FirebaseFirestore.DocumentReference, uid: stri
     if (live.roomReadPendingAt && now - live.roomReadPendingAt < PENDING_MS) return { kind: 'wait' };
     const times = ((usageSnap.data()?.times ?? []) as number[]).filter((t) => t > now - DAY_MS);
     if (times.length >= ROOM_READS_PER_DAY) {
-      throw new HttpsError('resource-exhausted', 'Free room reads are used up for today.');
+      throw new HttpsError('resource-exhausted', 'Free room reads are used up for today.', { reason: 'room_reads_used' });
     }
     tx.set(usageRef, { times: [...times, now] });
     tx.update(ref, { roomReadPendingAt: now });
@@ -74,7 +74,7 @@ async function waitForRoomRead(ref: FirebaseFirestore.DocumentReference): Promis
     if (lead.roomRead && !lead.roomRead.mock) return lead.roomRead;
     if (!lead.roomReadPendingAt) break; // the other call failed
   }
-  throw new HttpsError('unavailable', 'The room read is not available right now.');
+  throw new HttpsError('unavailable', 'The room read is not available right now.', { reason: 'room_read_unavailable' });
 }
 
 export async function getRoomReadDoc(
@@ -111,7 +111,7 @@ export async function getRoomReadDoc(
   } catch (err) {
     console.error(`getRoomRead: room read failed for lead ${leadId}`, err);
     await ref.update({ roomReadPendingAt: FieldValue.delete() }).catch(() => {});
-    throw new HttpsError('unavailable', 'The room read is not available right now.');
+    throw new HttpsError('unavailable', 'The room read is not available right now.', { reason: 'room_read_unavailable' });
   }
   await ref.update({ roomRead, roomReadPendingAt: FieldValue.delete(), updatedAt: Date.now() });
   await logEventDoc({ type: 'room_read_shown', leadId });

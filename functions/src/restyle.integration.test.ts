@@ -192,3 +192,24 @@ describe('restyleDoc for a French lead', () => {
     expect(look.editsDisplay).toEqual(['Ajouter une lampe sur pied en papier près du canapé.']);
   });
 });
+
+describe('restyleDoc error reasons', () => {
+  it('restyle errors carry a reason', async () => {
+    const ended = await seedPassLead('r-why1', { pass: { restylesTotal: 5, restylesUsed: 0, expiresAt: Date.now() - 1 } });
+    await expect(restyleDoc(ended, 'r-why1', { styleSlug: 'japandi', colorMood: 'light_airy' }))
+      .rejects.toMatchObject({ details: { reason: 'pass_ended' } });
+    const used = await seedPassLead('r-why2', { pass: { restylesTotal: 5, restylesUsed: 5, expiresAt: Date.now() + DAY_MS } });
+    await expect(restyleDoc(used, 'r-why2', { styleSlug: 'japandi', colorMood: 'light_airy' }))
+      .rejects.toMatchObject({ details: { reason: 'restyles_used' } });
+    const busy = await seedPassLead('r-why3', { pass: { restylesTotal: 5, restylesUsed: 1, expiresAt: Date.now() + DAY_MS, inFlight: Date.now() } });
+    await expect(restyleDoc(busy, 'r-why3', { styleSlug: 'japandi', colorMood: 'light_airy' }))
+      .rejects.toMatchObject({ details: { reason: 'look_in_progress' } });
+    await expect(restyleDoc(busy, 'r-why3', { styleSlug: 'retired', colorMood: 'light_airy' }))
+      .rejects.toMatchObject({ details: { reason: 'style_unavailable' } });
+    await expect(restyleDoc(busy, 'r-why3', { styleSlug: 'japandi', colorMood: 'nope' }))
+      .rejects.toMatchObject({ details: { reason: 'mood_unavailable' } });
+    const failed = await seedPassLead('r-why4');
+    await expect(restyleDoc(failed, 'r-why4', { styleSlug: 'japandi', colorMood: 'light_airy' }, { provider: failing, attemptTimeoutMs: 50 }))
+      .rejects.toMatchObject({ details: { reason: 'generation_failed' }, message: "We couldn't create that look — your restyle wasn't used. Please try again." });
+  });
+});

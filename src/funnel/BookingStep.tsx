@@ -6,10 +6,9 @@ import { Button } from '../components/Button';
 import { useFunnelState } from './useFunnelState';
 import { apiGetResultByToken, apiSubmitBooking, fetchAppConfig, fetchLead } from '../firebase/api';
 import { ensureAnonymousAuth } from '../firebase/client';
-import { BOOKING_INTERESTS, INTEREST_LABELS, isPerkValid } from '../domain/pass';
+import { BOOKING_INTERESTS, isPerkValid } from '../domain/pass';
+import { useLang } from '../i18n/useLang';
 import type { BookingInterest, LeadPerk } from '../domain/types';
-
-const GENERIC_ERROR = "Something went wrong on our end — please try again in a moment.";
 
 /**
  * Final funnel screen: a warm lead-capture form (framed as booking a
@@ -23,6 +22,7 @@ const GENERIC_ERROR = "Something went wrong on our end — please try again in a
 export function BookingStep() {
   const [searchParams] = useSearchParams();
   const { leadId: stateLeadId } = useFunnelState();
+  const { t } = useLang();
   const leadId = stateLeadId ?? searchParams.get('lead');
   // Emailed link: the token authorizes reading the perk/status and booking
   // from a device that doesn't own the lead.
@@ -77,12 +77,12 @@ export function BookingStep() {
     const trimmedName = name.trim();
 
     if (!trimmedName) {
-      setError("Mind sharing your name so Marjorie knows who to expect?");
+      setError(t.booking.nameMissing);
       return;
     }
 
     if (!leadId) {
-      setError(GENERIC_ERROR);
+      setError(t.errors.generic);
       return;
     }
 
@@ -102,7 +102,7 @@ export function BookingStep() {
       else await apiSubmitBooking(leadId, booking);
       setSubmitted(true);
     } catch {
-      setError(GENERIC_ERROR);
+      setError(t.errors.generic);
     } finally {
       setIsSubmitting(false);
     }
@@ -111,26 +111,22 @@ export function BookingStep() {
   return (
     <FunnelLayout step={7} totalSteps={7}>
       <section>
-        <h1>Let's take this from preview to real <em>life</em></h1>
-        <p>
-          That $5 preview is just a glimpse — a real consultation with our stylist Marjorie
-          is where your space actually comes together. No pressure at all — just a friendly
-          chat about what you're picturing.
-        </p>
+        <h1>{t.booking.title}<em>{t.booking.titleEm}</em></h1>
+        <p>{t.booking.lede}</p>
         {perk && (
           <p className="card" style={{ padding: 'var(--space-3)' }}>
-            Your Room Pass perk: <strong>{perk.discountPct}% off</strong> Virtual Styling or Room Refresh with code{' '}
-            <strong>{perk.code}</strong>. Mention it when you book — Marjorie will apply it.
+            {t.booking.perkStart}<strong>{t.booking.perkOff(perk.discountPct)}</strong>{t.booking.perkMiddle}
+            <strong>{perk.code}</strong>{t.booking.perkEnd}
           </p>
         )}
 
         {submitted ? (
           <p role="status" style={{ marginTop: 'var(--space-4)' }}>
-            You're all set — Marjorie will be in touch. Pick a time below whenever you're ready.
+            {t.booking.done}
           </p>
         ) : (
           <form onSubmit={handleSubmit} noValidate>
-            <label htmlFor="booking-interest">I'm interested in</label>
+            <label htmlFor="booking-interest">{t.booking.interestLabel}</label>
             <select
               id="booking-interest"
               value={interest}
@@ -138,16 +134,16 @@ export function BookingStep() {
               disabled={isSubmitting}
             >
               {BOOKING_INTERESTS.map((i) => (
-                <option key={i} value={i}>{INTEREST_LABELS[i]}</option>
+                <option key={i} value={i}>{t.booking.interests[i]}</option>
               ))}
             </select>
 
-            <label htmlFor="booking-name" style={{ marginTop: 'var(--space-3)', display: 'block' }}>Name</label>
+            <label htmlFor="booking-name" style={{ marginTop: 'var(--space-3)', display: 'block' }}>{t.booking.name}</label>
             <input
               id="booking-name"
               type="text"
               autoComplete="name"
-              placeholder="Your name"
+              placeholder={t.booking.namePlaceholder}
               value={name}
               onChange={onNameChange}
               disabled={isSubmitting}
@@ -156,28 +152,28 @@ export function BookingStep() {
             />
 
             <label htmlFor="booking-phone" style={{ marginTop: 'var(--space-3)', display: 'block' }}>
-              Phone (optional)
+              {t.booking.phone}
             </label>
             <input
               id="booking-phone"
               type="tel"
               inputMode="tel"
               autoComplete="tel"
-              placeholder="Your phone number"
+              placeholder={t.booking.phonePlaceholder}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               disabled={isSubmitting}
             />
 
             <label htmlFor="booking-note" style={{ marginTop: 'var(--space-3)', display: 'block' }}>
-              Anything you'd like Marjorie to know? (optional)
+              {t.booking.note}
             </label>
             <textarea
               id="booking-note"
               rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Tell us a bit more about your space or your vision"
+              placeholder={t.booking.notePlaceholder}
               disabled={isSubmitting}
             />
 
@@ -192,17 +188,17 @@ export function BookingStep() {
               disabled={isSubmitting}
               style={{ marginTop: 'var(--space-5)', width: '100%' }}
             >
-              {isSubmitting ? 'Just a moment…' : 'Book my consultation'}
+              {isSubmitting ? t.common.justAMoment : t.booking.submit}
             </Button>
           </form>
         )}
 
         {calendlyUrl && (
           <div style={{ marginTop: 'var(--space-6)' }}>
-            <h2>Pick a time</h2>
+            <h2>{t.booking.pickTime}</h2>
             <iframe
               src={calendlyUrl}
-              title="Book with Marjorie"
+              title={t.booking.calendlyTitle}
               style={{ width: '100%', minHeight: '600px', border: 'none' }}
             />
           </div>

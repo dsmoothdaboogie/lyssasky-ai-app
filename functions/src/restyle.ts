@@ -13,11 +13,11 @@ async function assertValidChoice(styleSlug: unknown, colorMood: unknown): Promis
   const style = typeof styleSlug === 'string' && styleSlug
     ? ((await db.collection('styles').doc(styleSlug).get()).data() as Style | undefined)
     : undefined;
-  if (!style || !style.active) throw new HttpsError('invalid-argument', "That style isn't available");
+  if (!style || !style.active) throw new HttpsError('invalid-argument', "That style isn't available", { reason: 'style_unavailable' });
   const config = await loadConfig();
   const moods = config.questionnaire.find((q) => q.id === 'colorMood')?.options ?? [];
   if (typeof colorMood !== 'string' || !moods.some((o) => o.value === colorMood)) {
-    throw new HttpsError('invalid-argument', "That color mood isn't available");
+    throw new HttpsError('invalid-argument', "That color mood isn't available", { reason: 'mood_unavailable' });
   }
 }
 
@@ -39,16 +39,16 @@ async function reserveRestyle(leadId: string, uid: string, isAdmin: boolean, lea
     if (!isAdmin) assertOwnerOrToken(uid, lead, leadToken);
     const now = Date.now();
     if (!lead.pass || isPassExpired(lead, now)) {
-      throw new HttpsError('failed-precondition', 'Your Room Pass has ended');
+      throw new HttpsError('failed-precondition', 'Your Room Pass has ended', { reason: 'pass_ended' });
     }
     if (lead.generatedImagePaths.length === 0) {
-      throw new HttpsError('failed-precondition', 'Your first look is still on its way');
+      throw new HttpsError('failed-precondition', 'Your first look is still on its way', { reason: 'first_look_pending' });
     }
     if (isRestyleInFlight(lead, now)) {
-      throw new HttpsError('aborted', 'A look is already being generated');
+      throw new HttpsError('aborted', 'A look is already being generated', { reason: 'look_in_progress' });
     }
     if (restylesLeft(lead) <= 0) {
-      throw new HttpsError('resource-exhausted', "You've used all your restyles");
+      throw new HttpsError('resource-exhausted', "You've used all your restyles", { reason: 'restyles_used' });
     }
     try {
       await ref.update(
@@ -61,7 +61,7 @@ async function reserveRestyle(leadId: string, uid: string, isAdmin: boolean, lea
       if ((err as { code?: number }).code !== 9) throw err; // 9 = FAILED_PRECONDITION
     }
   }
-  throw new HttpsError('aborted', 'A look is already being generated');
+  throw new HttpsError('aborted', 'A look is already being generated', { reason: 'look_in_progress' });
 }
 
 export async function restyleDoc(
@@ -90,7 +90,7 @@ export async function restyleDoc(
         updatedAt: Date.now(),
       });
     });
-    throw new HttpsError('internal', "We couldn't create that look — your restyle wasn't used. Please try again.");
+    throw new HttpsError('internal', "We couldn't create that look — your restyle wasn't used. Please try again.", { reason: 'generation_failed' });
   }
 
   const now = Date.now();

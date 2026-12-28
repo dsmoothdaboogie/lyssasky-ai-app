@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { ResultNotes } from './ResultNotes';
+import { renderWithLang } from '../i18n/testUtils';
 
 const notes = [
   { title: 'Give the rug more room', detail: 'Go up to 8×10.' },
@@ -24,5 +25,39 @@ describe('ResultNotes', () => {
   it('renders nothing for a legacy look without notes, edits or paint', () => {
     const { container } = render(<ResultNotes />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('ResultNotes in French', () => {
+  const notesDisplay = [
+    { title: 'Donnez plus d’espace au tapis', detail: 'Passez à 8×10.' },
+    { title: 'Multipliez la lumière', detail: 'Ajoutez une lampe.' },
+    { title: 'Allégez les surfaces', detail: 'Regroupez par trois.' },
+  ];
+  const edits = ['Add a paper floor lamp by the sofa.'];
+  const editsDisplay = ['Ajouter une lampe sur pied en papier près du canapé.'];
+
+  it('French screen shows French notes and changes when present', () => {
+    renderWithLang(<ResultNotes notes={notes} notesDisplay={notesDisplay} edits={edits} editsDisplay={editsDisplay} paint={{ ...paint, descriptionFr: 'un blanc chaud et doux' }} />, 'fr');
+    expect(screen.getByRole('heading', { name: 'Ce que nous avons remarqué' })).toBeInTheDocument();
+    expect(screen.getByText('Donnez plus d’espace au tapis')).toBeInTheDocument();
+    expect(screen.queryByText('Give the rug more room')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ce que nous avons changé dans ce style' })).toBeInTheDocument();
+    expect(screen.getByText(editsDisplay[0])).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'La couleur de vos murs' })).toBeInTheDocument();
+    expect(screen.getByText(/un blanc chaud et doux/)).toBeInTheDocument();
+  });
+
+  it('English screen shows English notes even if notesDisplay exists', () => {
+    renderWithLang(<ResultNotes notes={notes} notesDisplay={notesDisplay} edits={edits} editsDisplay={editsDisplay} />, 'en');
+    expect(screen.getByText('Give the rug more room')).toBeInTheDocument();
+    expect(screen.getByText(edits[0])).toBeInTheDocument();
+    expect(screen.queryByText(editsDisplay[0])).not.toBeInTheDocument();
+  });
+
+  it('French screen falls back to English edits for a look without editsDisplay', () => {
+    renderWithLang(<ResultNotes notes={notes} edits={edits} />, 'fr');
+    expect(screen.getByText('Give the rug more room')).toBeInTheDocument();
+    expect(screen.getByText(edits[0])).toBeInTheDocument();
   });
 });

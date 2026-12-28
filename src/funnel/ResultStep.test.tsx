@@ -3,9 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, useSearchParams } from 'react-router-dom';
 import { FunnelProvider } from './useFunnelState';
 import { ResultStep } from './ResultStep';
-import { fetchLead, getImageUrl, apiSubmitFeedback, apiRestyle, apiGetResultByToken } from '../firebase/api';
+import { fetchLead, getImageUrl, apiSubmitFeedback, apiRestyle, apiGetResultByToken, fetchActiveStyles } from '../firebase/api';
 import { ensureAnonymousAuth } from '../firebase/client';
 import type { Lead } from '../domain/types';
+import { renderWithLang } from '../i18n/testUtils';
 
 vi.mock('../firebase/api', () => ({
   fetchLead: vi.fn(),
@@ -169,7 +170,7 @@ describe('ResultStep', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     vi.mocked(fetchLead).mockResolvedValue(makeLead());
     vi.mocked(getImageUrl).mockResolvedValue('https://img/1');
-    vi.mocked(apiRestyle).mockRejectedValue(Object.assign(new Error("We couldn't create that look — your restyle wasn't used. Please try again."), { code: 'functions/internal' }));
+    vi.mocked(apiRestyle).mockRejectedValue(Object.assign(new Error("We couldn't create that look — your restyle wasn't used. Please try again."), { code: 'functions/internal', details: { reason: 'generation_failed' } }));
     renderResultStep();
     await user.click(await screen.findByRole('button', { name: 'Try another look' }));
     await user.click(await screen.findByRole('button', { name: /Japandi/ }));
@@ -460,5 +461,58 @@ describe('ResultStep', () => {
     renderResultStep('/result?lead=l1&token=tok');
     expect(await screen.findByAltText('Your new room')).toHaveAttribute('src', 'https://img/t1');
     expect(screen.queryByRole('slider')).toBeNull();
+  });
+});
+
+describe('ResultStep in French', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(ensureAnonymousAuth).mockResolvedValue('u1');
+    vi.mocked(getImageUrl).mockImplementation(async (path: string) => `https://example.test/${path}`);
+  });
+  const renderFr = () => renderWithLang(<ResultStep />, 'fr', { route: '/result?lead=l1' });
+
+  it('result page in French', async () => {
+    vi.mocked(fetchLead).mockResolvedValue(makeLead({ intake: { challenges: ['dark'] } }));
+    renderFr();
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Votre pièce, réinventée');
+    expect(screen.getByText(/^Concept IA à titre d’inspiration/)).toBeInTheDocument();
+    expect(screen.getByText(/4 transformations restantes · se termine le 28 oct/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Essayer un autre style' })).toBeInTheDocument();
+    expect(screen.getByText(/Votre plus grand défi, c’est « Trop sombre »/)).toBeInTheDocument();
+    expect(screen.getByText(/10 % de rabais sur le stylisme virtuel \(à partir de 250 \$\)/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /^À quel point est-ce proche de votre vision\s\?$/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continuer' })).toBeInTheDocument();
+  });
+
+  it('labels looks with French style and mood names', async () => {
+    vi.mocked(fetchActiveStyles).mockResolvedValueOnce([
+      { slug: 'scandi', name: 'Scandinavian', nameFr: 'Scandinave', galleryImages: [], active: true, sortOrder: 0, description: '', recipe: {} } as never,
+    ]);
+    vi.mocked(fetchLead).mockResolvedValue(makeLead());
+    renderFr();
+    expect(await screen.findByText('Scandinave · Chaleureuse et douillette')).toBeInTheDocument();
+  });
+
+  it('shows French notes and changes from the lead', async () => {
+    vi.mocked(fetchLead).mockResolvedValue(makeLead({
+      roomRead: { roomType: 'living room', fixed: [], notes: [{ title: 'Give the rug more room', detail: 'x' }], notesDisplay: [{ title: 'Donnez plus d’espace au tapis', detail: 'y' }], createdAt: 1 },
+      looks: [{ imagePath: 'leads/u1/generated/1.png', styleSlug: 'scandi', colorMood: 'warm_cozy', createdAt: 1, edits: ['Add a lamp.'], editsDisplay: ['Ajouter une lampe.'] }],
+    }));
+    renderFr();
+    expect(await screen.findByText('Donnez plus d’espace au tapis')).toBeInTheDocument();
+    expect(screen.getByText('Ajouter une lampe.')).toBeInTheDocument();
+  });
+
+  it('restyle error shows the French message for pass_ended', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    vi.mocked(fetchLead).mockResolvedValue(makeLead());
+    vi.mocked(apiRestyle).mockRejectedValue(Object.assign(new Error('Your Room Pass has ended'), { code: 'functions/failed-precondition', details: { reason: 'pass_ended' } }));
+    renderFr();
+    await user.click(await screen.findByRole('button', { name: 'Essayer un autre style' }));
+    await user.click(await screen.findByRole('button', { name: /Japandi/ }));
+    await user.click(screen.getByRole('button', { name: 'Chaleureuse et douillette' }));
+    await user.click(screen.getByRole('button', { name: 'Transformer' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Votre Passe Pièce est terminée');
   });
 });

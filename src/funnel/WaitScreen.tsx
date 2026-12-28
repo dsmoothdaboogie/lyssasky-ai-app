@@ -6,8 +6,7 @@ import { useFunnelState } from './useFunnelState';
 import { watchLead, apiRegenerate } from '../firebase/api';
 import { ensureAnonymousAuth } from '../firebase/client';
 import type { Lead } from '../domain/types';
-
-const GENERIC_ERROR = "Something went wrong on our end — please try again in a moment.";
+import { useLang } from '../i18n/useLang';
 
 type ViewState = 'waiting' | 'failed';
 
@@ -28,6 +27,7 @@ export function WaitScreen() {
   const [searchParams] = useSearchParams();
   const { leadId: stateLeadId, setLeadId } = useFunnelState();
   const navigate = useNavigate();
+  const { t } = useLang();
 
   const leadId = stateLeadId ?? searchParams.get('lead');
 
@@ -78,10 +78,10 @@ export function WaitScreen() {
     return (
       <FunnelLayout>
         <section>
-          <h1>Let's start over</h1>
-          <p>We couldn't find your design in progress. No worries — let's start fresh.</p>
+          <h1>{t.wait.missingTitle}</h1>
+          <p>{t.wait.missingBody}</p>
           <Link to="/" className="btn btn-primary">
-            Start over
+            {t.wait.startOver}
           </Link>
         </section>
       </FunnelLayout>
@@ -97,7 +97,7 @@ export function WaitScreen() {
       setView('waiting');
     } catch {
       if (!mountedRef.current) return;
-      setError(GENERIC_ERROR);
+      setError(t.errors.generic);
     } finally {
       if (mountedRef.current) setIsRetrying(false);
     }
@@ -107,12 +107,8 @@ export function WaitScreen() {
     return (
       <FunnelLayout>
         <section>
-          <h1>We hit a snag</h1>
-          <p>
-            Something didn't go quite right, but don't worry — we'll email your finished
-            design shortly. Or, if you'd rather not wait for that, you can try again right
-            now.
-          </p>
+          <h1>{t.wait.failedTitle}</h1>
+          <p>{t.wait.failedBody}</p>
           {error && (
             <p role="alert" style={{ marginTop: 'var(--space-3)' }}>
               {error}
@@ -123,7 +119,7 @@ export function WaitScreen() {
             disabled={isRetrying}
             style={{ marginTop: 'var(--space-4)', width: '100%' }}
           >
-            {isRetrying ? 'Just a moment…' : 'Try again'}
+            {isRetrying ? t.common.justAMoment : t.wait.tryAgain}
           </Button>
         </section>
       </FunnelLayout>
@@ -137,11 +133,8 @@ export function WaitScreen() {
           <span className="wait-pulse" />
           <span className="wait-pulse wait-pulse-delay" />
         </div>
-        <h1>Styling your <em>room</em>…</h1>
-        <p role="status" className="text-muted">
-          This takes about 20–30 seconds. Sit tight — we'll bring you straight to your new
-          room the moment it's ready.
-        </p>
+        <h1>{t.wait.title}<em>{t.wait.titleEm}</em>…</h1>
+        <p role="status" className="text-muted">{t.wait.body}</p>
       </section>
     </FunnelLayout>
   );

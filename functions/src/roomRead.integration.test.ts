@@ -105,7 +105,7 @@ describe('getRoomReadDoc', () => {
         await getRoomReadDoc(await leadWithPhoto('g2'), 'g2', { readRoom: fake.readRoom, now: now + i });
       }
       const fourth = await leadWithPhoto('g2');
-      await expect(getRoomReadDoc(fourth, 'g2', { readRoom: fake.readRoom, now: now + 10 })).rejects.toMatchObject({ code: 'resource-exhausted' });
+      await expect(getRoomReadDoc(fourth, 'g2', { readRoom: fake.readRoom, now: now + 10 })).rejects.toMatchObject({ code: 'resource-exhausted', details: { reason: 'room_reads_used' } });
       expect(fake.calls).toBe(3);
       expect((await read(fourth)).roomRead).toBeUndefined();
     });
@@ -151,7 +151,7 @@ describe('getRoomReadDoc', () => {
     it('maps a model error to unavailable', async () => {
       const id = await leadWithPhoto('g4');
       const boom = async (): Promise<Omit<RoomRead, 'createdAt'>> => { throw new Error('room read timed out'); };
-      await expect(getRoomReadDoc(id, 'g4', { readRoom: boom })).rejects.toMatchObject({ code: 'unavailable' });
+      await expect(getRoomReadDoc(id, 'g4', { readRoom: boom })).rejects.toMatchObject({ code: 'unavailable', details: { reason: 'room_read_unavailable' } });
       expect((await read(id)).roomRead).toBeUndefined();
     });
   });
