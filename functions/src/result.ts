@@ -67,12 +67,18 @@ export async function getResultByTokenDoc(leadId: string, leadToken: string): Pr
   const urlByPath = new Map(lead.generatedImagePaths.map((p, i) => [p, imageUrls[i]]));
   const looks = (lead.looks ?? [])
     .filter((l) => urlByPath.has(l.imagePath))
-    .map((l) => ({ url: urlByPath.get(l.imagePath)!, styleSlug: l.styleSlug, colorMood: l.colorMood }));
+    .map((l) => ({
+      url: urlByPath.get(l.imagePath)!, styleSlug: l.styleSlug, colorMood: l.colorMood,
+      ...(l.edits ? { edits: l.edits } : {}), ...(l.paint !== undefined ? { paint: l.paint } : {}),
+    }));
   // inFlight is an internal concurrency guard; never expose it to the client.
   const pass = lead.pass
     ? { restylesTotal: lead.pass.restylesTotal, restylesUsed: lead.pass.restylesUsed, expiresAt: lead.pass.expiresAt }
     : null;
-  return { status: lead.status, imageUrls, looks, pass, perk: lead.perk ?? null, roomRead: null, challenges: [] };
+  return { status: lead.status, imageUrls, looks, pass, perk: lead.perk ?? null, roomRead: lead.roomRead ?? null,
+    // Challenges only: the customer's free-text answers stay private to Marjorie.
+    challenges: lead.intake?.challenges ?? [],
+  };
 }
 
 export const getResultByToken = onCall(async (req) => {

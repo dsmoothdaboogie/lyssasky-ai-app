@@ -11,17 +11,21 @@ import {
 } from '../firebase/api';
 import { ensureAnonymousAuth } from '../firebase/client';
 import { isPassExpired, isPerkValid, restylesLeft } from '../domain/pass';
-import type { LeadPass, LeadPerk, LeadStatus, Style, QuestionOption } from '../domain/types';
+import { challengeLabel } from '../domain/intake';
+import { ResultNotes } from './ResultNotes';
+import type { LeadPass, LeadPerk, LeadStatus, PaintColour, RoomRead, Style, QuestionOption } from '../domain/types';
 
 const GENERIC_ERROR = "Something went wrong on our end — please try again in a moment.";
 const RATINGS = [1, 2, 3, 4, 5];
 const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Toronto' });
 const fmt = (ms: number) => shortDate.format(new Date(ms));
 
-interface ViewLook { url: string; styleSlug?: string; colorMood?: string }
+interface ViewLook { url: string; styleSlug?: string; colorMood?: string; edits?: string[]; paint?: PaintColour | null }
 interface View {
   status: LeadStatus;
   looks: ViewLook[];
+  roomRead: RoomRead | null;
+  challenges: string[];
   pass: LeadPass | null;
   perk: LeadPerk | null;
 }
@@ -34,10 +38,16 @@ async function loadOwnedView(leadId: string): Promise<{ view: View; originalPath
     ? lead.looks
     : lead.generatedImagePaths.map((imagePath) => ({ imagePath, styleSlug: undefined, colorMood: undefined }));
   const looks = await Promise.all(
-    source.map(async (l) => ({ url: await getImageUrl(l.imagePath), styleSlug: l.styleSlug, colorMood: l.colorMood })),
+    source.map(async (l) => ({
+      url: await getImageUrl(l.imagePath), styleSlug: l.styleSlug, colorMood: l.colorMood,
+      edits: 'edits' in l ? l.edits : undefined, paint: 'paint' in l ? l.paint : undefined,
+    })),
   );
   return {
-    view: { status: lead.status, looks, pass: lead.pass ?? null, perk: lead.perk ?? null },
+    view: {
+      status: lead.status, looks, pass: lead.pass ?? null, perk: lead.perk ?? null,
+      roomRead: lead.roomRead ?? null, challenges: lead.intake?.challenges ?? [],
+    },
     originalPath: lead.originalPhotoPath,
   };
 }
@@ -52,7 +62,10 @@ async function loadTokenView(leadId: string, token: string): Promise<View | null
   const result = await apiGetResultByToken(leadId, token);
   const looks: ViewLook[] = result.looks.length ? result.looks : result.imageUrls.map((url) => ({ url }));
   if (looks.length === 0) return null;
-  return { status: result.status, looks, pass: result.pass, perk: result.perk };
+  return {
+    status: result.status, looks, pass: result.pass, perk: result.perk,
+    roomRead: result.roomRead ?? null, challenges: result.challenges ?? [],
+  };
 }
 
 function errorMessage(err: unknown): string {
@@ -382,6 +395,8 @@ export function ResultStep() {
           </div>
         )}
 
+        <ResultNotes notes={view.roomRead?.notes} edits={current.edits} paint={current.paint} />
+
         {hasPass && (
           <p className="meta">{passStatus}</p>
         )}
@@ -427,6 +442,11 @@ export function ResultStep() {
         {(hasPass || showPerk) && (
           <div className="card card-gift">
             <h2>Make it real with Marjorie</h2>
+            {view.challenges.length > 0 && (
+              <p className="gift-note">
+                You said “{challengeLabel(view.challenges[0])}” is your biggest challenge. That's exactly what Marjorie sorts out in a free 15-minute chat.
+              </p>
+            )}
             {canAct && view.status === 'booked' && (
               <p className="gift-note">
                 You're booked — Marjorie will have your looks ready

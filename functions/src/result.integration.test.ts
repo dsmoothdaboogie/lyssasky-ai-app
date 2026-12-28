@@ -15,6 +15,32 @@ async function seedLead(id: string, overrides: Partial<Lead> = {}): Promise<void
 }
 
 describe('getResultByTokenDoc', () => {
+  it('token result includes the room read, challenges and look edits', async () => {
+    const ref = db.collection('leads').doc();
+    const roomRead = { roomType: 'kitchen', fixed: ['island'], notes: [1, 2, 3].map((n) => ({ title: `T${n}`, detail: `D${n}` })), createdAt: 5 };
+    const paint = { brand: 'Sherwin-Williams', name: 'Shoji White', code: 'SW 7042', hex: '#E6DFCF', description: 'soft', role: 'main' as const };
+    await seedLead(ref.id, {
+      intake: { challenges: ['dark', 'small'], change: 'private text' },
+      roomRead,
+      looks: [{ imagePath: 'leads/u1/generated/1.png', styleSlug: 'japandi', colorMood: 'warm_cozy', createdAt: 1, edits: ['Add a lamp.'], paint, walls: 'style' }],
+    });
+    await storage.bucket().file('leads/u1/generated/1.png').save(Buffer.from('fakepng'), { contentType: 'image/png' });
+    const result = await getResultByTokenDoc(ref.id, 't1');
+    expect(result.roomRead).toEqual(roomRead);
+    expect(result.challenges).toEqual(['dark', 'small']);
+    expect(result.looks[0]).toMatchObject({ edits: ['Add a lamp.'], paint });
+    expect(JSON.stringify(result)).not.toContain('private text');
+  });
+
+  it('token result for a legacy lead has no room read and no challenges', async () => {
+    const ref = db.collection('leads').doc();
+    await seedLead(ref.id);
+    await storage.bucket().file('leads/u1/generated/1.png').save(Buffer.from('fakepng'), { contentType: 'image/png' });
+    const result = await getResultByTokenDoc(ref.id, 't1');
+    expect(result.roomRead).toBeNull();
+    expect(result.challenges).toEqual([]);
+  });
+
   it('returns status and resolved image URLs for a matching token', async () => {
     const ref = db.collection('leads').doc();
     await seedLead(ref.id);

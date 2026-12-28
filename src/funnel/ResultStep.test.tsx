@@ -378,6 +378,55 @@ describe('ResultStep', () => {
     }
   });
 
+  it('shows notes, this look\'s edits and its paint, following the current look', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchLead).mockResolvedValue(makeLead({
+      roomRead: { roomType: 'living room', fixed: [], notes: [{ title: 'Give the rug more room', detail: 'Go 8×10.' }, { title: 'B', detail: 'b' }, { title: 'C', detail: 'c' }], createdAt: 1 },
+      generatedImagePaths: ['leads/u1/generated/1.png', 'leads/u1/generated/2.png'],
+      looks: [
+        { imagePath: 'leads/u1/generated/1.png', styleSlug: 'scandi', colorMood: 'warm_cozy', createdAt: 1, edits: ['First look edit.'], paint: null },
+        { imagePath: 'leads/u1/generated/2.png', styleSlug: 'japandi', colorMood: 'warm_cozy', createdAt: 2, edits: ['Second look edit.'],
+          paint: { brand: 'Sherwin-Williams', name: 'Shoji White', code: 'SW 7042', hex: '#E6DFCF', description: 'soft', role: 'main' } },
+      ],
+    }));
+    renderResultStep();
+    expect(await screen.findByText('Give the rug more room')).toBeInTheDocument();
+    expect(screen.getByText('Second look edit.')).toBeInTheDocument();
+    expect(screen.getByText('Sherwin-Williams Shoji White SW 7042')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Look 1/ }));
+    expect(screen.getByText('First look edit.')).toBeInTheDocument();
+    expect(screen.queryByText('Second look edit.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Your wall colour' })).not.toBeInTheDocument();
+  });
+
+  it("names the customer's challenge in the booking card", async () => {
+    vi.mocked(fetchLead).mockResolvedValue(makeLead({ intake: { challenges: ['dark', 'layout'] } }));
+    renderResultStep();
+    expect(await screen.findByText("You said “Too dark” is your biggest challenge. That's exactly what Marjorie sorts out in a free 15-minute chat.")).toBeInTheDocument();
+  });
+
+  it('renders a legacy look without notes, edits or paint', async () => {
+    renderResultStep();
+    await screen.findByAltText(/your new room|generated|after/i);
+    expect(screen.queryByRole('heading', { name: 'What Marjorie noticed' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'What we changed in this look' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/biggest challenge/)).not.toBeInTheDocument();
+  });
+
+  it('token mode shows the room read and challenge from the token result', async () => {
+    vi.mocked(fetchLead).mockRejectedValue(new Error('permission-denied'));
+    vi.mocked(apiGetResultByToken).mockResolvedValue({
+      status: 'generated', imageUrls: ['https://img/1'],
+      looks: [{ url: 'https://img/1', styleSlug: 'scandi', colorMood: 'warm_cozy', edits: ['Token edit.'], paint: null }],
+      pass: null, perk: null,
+      roomRead: { roomType: 'room', fixed: [], notes: [{ title: 'Token note', detail: 'd' }, { title: 'B', detail: 'b' }, { title: 'C', detail: 'c' }], createdAt: 1 },
+      challenges: ['small'],
+    });
+    renderResultStep('/result?lead=l1&token=tok');
+    expect(await screen.findByText('Token note')).toBeInTheDocument();
+    expect(screen.getByText('Token edit.')).toBeInTheDocument();
+  });
+
   it('legacy lead without a pass shows no pass UI', async () => {
     vi.mocked(fetchLead).mockResolvedValue(makeLead({ pass: undefined, perk: undefined, looks: undefined }));
     vi.mocked(getImageUrl).mockResolvedValue('https://img/1');
