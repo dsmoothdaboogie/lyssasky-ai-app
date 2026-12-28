@@ -110,6 +110,7 @@ export function planPrompt(style: StyleLike, opts: RuleOptions = {}): string {
     'Write 5 to 7 changes in total:',
     '- at least 3 that make the room read unmistakably as the target style (key furniture, lighting, textiles, colour). The result must look clearly restyled, not lightly refreshed.',
     '- at least 2 that fix placement or scale, with concrete sizes (e.g. "an 8×10 ft rug with the front legs of the sofa and chairs on it").',
+    'Name every light fixture by its shape and finish (e.g. "a linear matte black pendant with opal glass shades"), never just "a chandelier", and never choose anything on the Avoid list.',
     'Do every fix in the target style, so it strengthens the look: replace an undersized rug with a correctly sized rug in the style, swap crowding furniture for a better-scaled piece in the style. Use move to reposition furniture that is already there; never move anything fixed.',
     'Finally, write 3 tips: short, warm, plain-language notes to the homeowner about the placement or scale in their ORIGINAL photo that a stylist would fix first, with a concrete measurement where it helps (e.g. "Your rug is floating — go up to 8×10 so the front legs of the sofa sit on it."). No jargon, no brand names.',
   ] : [];

@@ -26,4 +26,11 @@ describe('PROPORTION_REMINDER', () => {
     expect(PROPORTION_REMINDER).toMatch(/rug/i);
     expect(PROPORTION_REMINDER.split('\n')).toHaveLength(1);
   });
+
+  it('spells out the placements the image model got wrong in testing', () => {
+    expect(PROPORTION_REMINDER).toMatch(/lower two-thirds of the bed/);
+    expect(PROPORTION_REMINDER).toMatch(/nothing in front of a fireplace/i);
+    expect(PROPORTION_REMINDER).toMatch(/30–36 in/);
+    expect(PROPORTION_REMINDER).toMatch(/chairs angled toward each other/i);
+  });
 });

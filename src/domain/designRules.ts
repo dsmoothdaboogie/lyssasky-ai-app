@@ -89,4 +89,4 @@ export const designRulesText = (): string[] =>
 
 /** A one-line reminder for the image model, which follows short prompts best. */
 export const PROPORTION_REMINDER =
-  'Size and place every new piece the way an interior designer would: rugs large enough that the front legs of the seating sit on them, art hung at eye level and about two-thirds the width of the furniture below, lamps and pendants in proportion, clear walkways.';
+  'Size and place every new piece the way an interior designer would: rugs large enough that the front legs of the seating sit on them, and in a bedroom under the lower two-thirds of the bed, not past its foot; nothing in front of a fireplace; chairs angled toward each other and the sofa, never in a row; pendants 30–36 in above an island or table; art hung at eye level and about two-thirds the width of the furniture below; lamps in proportion; clear walkways.';

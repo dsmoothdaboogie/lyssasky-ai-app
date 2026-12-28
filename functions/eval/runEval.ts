@@ -9,6 +9,7 @@
  *   npm run eval:ai -- --no-judge                    # images + basic checks only
  *   npm run eval:ai -- --variant plan                # plan-then-edit prompt experiment
  *   npm run eval:ai -- --variant plan-rules          # plan-then-edit + interior design rules
+ *   npm run eval:ai -- --variant live                # exactly what customers get: live planner + the style's wall paint
  *   npm run eval:ai -- --rejudge results/<dir>       # re-score an earlier run's images with today's judge
  * Writes eval/results/<timestamp>/report.html (git-ignored).
  */
@@ -24,7 +25,9 @@ import type { Img } from './judge';
 import { casePasses, summarize, runPasses } from './verdict';
 import type { CaseResult } from './verdict';
 import { renderReport } from './report';
-import { planEdits, buildEditPrompt, renderEdit, plannerModel } from './plan';
+import { planEdits, buildEditPrompt, renderEdit, plannerModel, liveContext } from './plan';
+import { planLook, type TextModel } from '../src/generation/planner';
+import { editLines } from '../../src/domain/editPlan';
 import type { Style } from '../../src/domain/types';
 
 const EVAL_DIR = resolve(__dirname);
@@ -71,7 +74,7 @@ async function main() {
   const judging = !process.argv.includes('--no-judge');
   const concurrency = Number(arg('concurrency') ?? 4);
   const variant = arg('variant') ?? 'recipe';
-  if (!['recipe', 'plan', 'plan-rules'].includes(variant)) throw new Error('--variant must be recipe, plan or plan-rules');
+  if (!['recipe', 'plan', 'plan-rules', 'live'].includes(variant)) throw new Error('--variant must be recipe, plan, plan-rules or live');
   const rejudgeDir = arg('rejudge');
   if (rejudgeDir) return rejudge(resolve(rejudgeDir), concurrency);
 
@@ -90,7 +93,7 @@ async function main() {
   const imageModel = process.env.GEMINI_IMAGE_MODEL || DEFAULT_IMAGE_MODEL;
   const cases = rooms.flatMap((room) => styles.map((style) => ({ room, style })));
   console.log(`Restyling ${rooms.length} room(s) × ${styles.length} style(s) = ${cases.length} images with ${imageModel}` +
-    `${variant !== 'recipe' ? `, edits planned by ${plannerModel()}${variant === 'plan-rules' ? ' with design rules' : ''}` : ''}${judging ? `, judged by ${judgeModel()}` : ''}. Estimated cost ~$${(cases.length * COST_PER_IMAGE).toFixed(2)}.\n`);
+    `${variant !== 'recipe' ? `, edits planned by ${plannerModel()}${variant === 'plan-rules' || variant === 'live' ? ' with design rules' : ''}${variant === 'live' ? ' and the style wall paint (live pipeline)' : ''}` : ''}${judging ? `, judged by ${judgeModel()}` : ''}. Estimated cost ~$${(cases.length * COST_PER_IMAGE).toFixed(2)}.\n`);
 
   const provider = createGeminiGenerationProvider(apiKey);
   const ai = new GoogleGenAI({ apiKey });
@@ -116,7 +119,7 @@ async function main() {
   const summary = summarize(results);
   writeFileSync(join(outDir, 'results.json'), JSON.stringify({ variant, imageModel, judgeModel: judgeModel(), summary, results }, null, 2));
   writeFileSync(join(outDir, 'report.html'), renderReport({
-    runAt: new Date().toISOString(), imageModel: `${imageModel} · prompt: ${variant === 'recipe' ? 'style recipe' : `plan-then-edit${variant === 'plan-rules' ? ' + design rules' : ''} (${plannerModel()})`}`, judgeModel: judging ? judgeModel() : 'none',
+    runAt: new Date().toISOString(), imageModel: `${imageModel} · prompt: ${variant === 'recipe' ? 'style recipe' : `plan-then-edit${variant === 'plan-rules' ? ' + design rules' : variant === 'live' ? ' + design rules + wall paint (live)' : ''} (${plannerModel()})`}`, judgeModel: judging ? judgeModel() : 'none',
     rooms: rooms.map((r) => ({ name: r.name, file: `rooms/${r.file}` })),
     styleNames: Object.fromEntries(STYLES.map((s) => [s.slug, s.name])),
     results,
@@ -148,7 +151,18 @@ async function runCase(
   const colorMood = MOOD[style.slug] ?? 'neutral_calm';
   const start = Date.now();
   let prompt: string;
-  if (ctx.variant !== 'recipe') {
+  if (ctx.variant === 'live') {
+    const context = liveContext(style);
+    try {
+      const plan = await planLook(ctx.ai.models as unknown as TextModel, { style, photo: input, context });
+      result.edits = editLines(plan, context.walls);
+      prompt = buildEditPrompt(style, plan, { colorMood }, { rules: true, context });
+    } catch (e) {
+      result.durationMs = Date.now() - start;
+      result.error = `Planning failed: ${(e as Error).message}`;
+      return result;
+    }
+  } else if (ctx.variant !== 'recipe') {
     const opts = { rules: ctx.variant === 'plan-rules' };
     try {
       const plan = await withTimeout(planEdits(ctx.ai, style, input, opts), ATTEMPT_TIMEOUT_MS);

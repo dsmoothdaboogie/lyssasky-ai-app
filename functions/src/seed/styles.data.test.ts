@@ -32,3 +32,18 @@ describe('seeded style paint', () => {
     for (const s of STYLES) for (const p of s.paint ?? []) expect(p.descriptionFr?.trim(), `${s.slug} ${p.role}`).toBeTruthy();
   });
 });
+
+describe('Modern Traditional recipe', () => {
+  const mt = STYLES.find((s) => s.slug === 'modern_traditional')!;
+  it('asks for a modern linear or sculptural light and bans candle-style chandeliers', () => {
+    expect(mt.recipe.furniture).toMatch(/linear or sculptural light fixture/);
+    expect(mt.recipe.avoid).toMatch(/no chandeliers with candle arms or small shades/);
+  });
+  it('asks for large black-framed art and one jewel-tone accent', () => {
+    expect(mt.recipe.furniture).toMatch(/one large .*art.* thin black frame/);
+    expect(mt.recipe.furniture).toMatch(/one jewel-tone accent/);
+  });
+  it('keeps the high contrast that separates it from Transitional', () => {
+    expect(mt.recipe.description).toMatch(/never soft and tonal like Transitional/);
+  });
+});

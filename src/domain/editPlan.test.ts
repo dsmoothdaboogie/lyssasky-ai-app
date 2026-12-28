@@ -48,6 +48,13 @@ describe('parsePlan', () => {
 });
 
 describe('planPrompt', () => {
+  it('with rules, asks for every light fixture by shape and finish and never from the Avoid list', () => {
+    const p = planPrompt(japandi, { rules: true });
+    expect(p).toMatch(/name every light fixture by its shape and finish/i);
+    expect(p).toMatch(/never choose anything on the Avoid list/i);
+    expect(planPrompt(japandi)).not.toMatch(/name every light fixture/i);
+  });
+
   it('asks for concrete swaps in the style and forbids fixed-feature changes', () => {
     const p = planPrompt(japandi);
     expect(p).toContain('Japandi');
