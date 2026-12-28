@@ -12,6 +12,7 @@ import { assertTransition } from '../../../src/domain/leadStatus';
 import { logEventDoc } from '../events';
 import { sendEmailDoc } from '../email/sendEmail';
 import { renderResultReadyHtml, resultUrlFor } from '../email/templates';
+import { EMAIL_MESSAGES } from '../email/messages';
 import { generateImage } from './generateImage';
 import type { GenerationProvider } from './provider';
 import type { Lead, Look, QuestionnaireAnswers, Style, StyleRecipe, GenerationRecord, PaintColour, WallsChoice } from '../../../src/domain/types';
@@ -37,7 +38,7 @@ async function sendResultReadyEmail(leadId: string, lead: Lead): Promise<void> {
     const html = renderResultReadyHtml(lead, resultUrlFor(leadId, lead, appBaseUrl));
     await sendEmailDoc({
       to: lead.email,
-      subject: 'Your room preview is ready ✨',
+      subject: EMAIL_MESSAGES[lead.lang === 'fr' ? 'fr' : 'en'].resultReadySubject,
       html,
       kind: 'result_ready',
       leadId,

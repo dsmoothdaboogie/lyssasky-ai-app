@@ -1,5 +1,10 @@
 import { restylesLeft, INTEREST_LABELS } from '../../../src/domain/pass';
 import type { Lead } from '../../../src/domain/types';
+import type { Lang } from '../../../src/i18n/lang';
+import { formatDay, formatMoney } from '../../../src/i18n/format';
+import { EMAIL_MESSAGES } from './messages';
+
+const langOf = (lead: Lead): Lang => (lead.lang === 'fr' ? 'fr' : 'en');
 
 export interface EmailLabels { styleName(slug: string): string; moodLabel(value: string): string }
 
@@ -17,35 +22,38 @@ export function escapeHtml(v: unknown): string {
 }
 
 const dateFmt = new Intl.DateTimeFormat('en-CA', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Toronto' });
-export function formatDate(ms: number): string {
-  // en-CA renders "Oct 28, 2026" with this option set.
-  return dateFmt.format(new Date(ms)).replace('.', '');
+export function formatDate(ms: number, lang: Lang = 'en'): string {
+  // en-CA renders "Oct 28, 2026" with this option set; French is "28 oct. 2026".
+  return lang === 'fr' ? formatDay(ms, 'fr') : dateFmt.format(new Date(ms)).replace('.', '');
 }
 
+/** The emailed results link; a French lead's link opens the site in French. */
 export function resultUrlFor(leadId: string, lead: Lead, appBaseUrl: string): string {
-  return `${appBaseUrl}/result?lead=${encodeURIComponent(leadId)}&token=${encodeURIComponent(lead.leadToken)}`;
+  const lang = langOf(lead) === 'fr' ? '&lang=fr' : '';
+  return `${appBaseUrl}/result?lead=${encodeURIComponent(leadId)}&token=${encodeURIComponent(lead.leadToken)}${lang}`;
 }
 
 function perkBlock(lead: Lead): string {
   if (!lead.perk) return '';
+  const lang = langOf(lead);
+  const m = EMAIL_MESSAGES[lang];
   return `
-    <p><strong>Your Room Pass perks:</strong> a free 15-min chat with Marjorie (she'll have your looks ready),
-    plus <strong>${escapeHtml(lead.perk.discountPct)}% off</strong> Virtual Styling (from $250) or Room Refresh (from $650)
-    with code <strong>${escapeHtml(lead.perk.code)}</strong>, valid until ${escapeHtml(formatDate(lead.perk.validUntil))}.</p>`;
+    <p><strong>${escapeHtml(m.perkTitle)}</strong>${escapeHtml(m.perkChat)}<strong>${escapeHtml(m.perkOff(String(lead.perk.discountPct)))}</strong>${escapeHtml(m.perkServices(formatMoney(25000, lang), formatMoney(65000, lang)))}<strong>${escapeHtml(lead.perk.code)}</strong>${escapeHtml(m.perkUntil(formatDate(lead.perk.validUntil, lang)))}</p>`;
 }
 
 const lookLabel = (l: { styleSlug: string; colorMood: string }, labels: EmailLabels) =>
   `${labels.styleName(l.styleSlug)} · ${labels.moodLabel(l.colorMood)}`;
 
 export function renderResultReadyHtml(lead: Lead, resultUrl: string): string {
+  const lang = langOf(lead);
+  const m = EMAIL_MESSAGES[lang];
   const left = lead.pass ? restylesLeft(lead) : 0;
-  const leftText = left === 0 ? 'no restyles' : `${left} restyle${left === 1 ? '' : 's'}`;
   const passLine = lead.pass
-    ? `<p>You have <strong>${leftText}</strong> left to try other styles and moods, until ${escapeHtml(formatDate(lead.pass.expiresAt))}.</p>`
+    ? `<p>${escapeHtml(m.passLineStart)}<strong>${escapeHtml(m.restylesLeft(left))}</strong>${escapeHtml(m.passLineEnd(formatDate(lead.pass.expiresAt, lang)))}</p>`
     : '';
   return `
-    <h2>Your room preview is ready! ✨</h2>
-    <p>Marjorie's AI stylist has finished reimagining your space. Take a look:</p>
+    <h2>${escapeHtml(m.resultReadyTitle)}</h2>
+    <p>${escapeHtml(m.resultReadyIntro)}</p>
     <p><a href="${escapeHtml(resultUrl)}">${escapeHtml(resultUrl)}</a></p>
     ${passLine}
     ${perkBlock(lead)}
@@ -53,13 +61,14 @@ export function renderResultReadyHtml(lead: Lead, resultUrl: string): string {
 }
 
 export function renderPassExpiringHtml(lead: Lead, resultUrl: string, labels: EmailLabels): string {
+  const m = EMAIL_MESSAGES[langOf(lead)];
   const looks = (lead.looks ?? []).map((l) => `<li>${escapeHtml(lookLabel(l, labels))}</li>`).join('');
   return `
-    <h2>Your Room Pass ends tomorrow</h2>
-    <p>Here are the looks you've explored:</p>
+    <h2>${escapeHtml(m.passExpiringTitle)}</h2>
+    <p>${escapeHtml(m.passExpiringIntro)}</p>
     <ul>${looks}</ul>
-    <p><a href="${escapeHtml(resultUrl)}">See your looks</a></p>
-    <p>Ready to make one real? Book your free 15-min chat with Marjorie — she'll walk through your looks with you.</p>
+    <p><a href="${escapeHtml(resultUrl)}">${escapeHtml(m.seeLooks)}</a></p>
+    <p>${escapeHtml(m.passExpiringCta)}</p>
     ${perkBlock(lead)}
   `.trim();
 }

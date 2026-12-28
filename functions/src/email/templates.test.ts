@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { renderResultReadyHtml, renderPassExpiringHtml, renderBookingHtml, formatDate, resultUrlFor } from './templates';
 import type { Lead } from '../../../src/domain/types';
+import { EMAIL_MESSAGES } from './messages';
 
 const labels = { styleName: (s: string) => ({ scandi: 'Scandinavian', japandi: 'Japandi' }[s] ?? s), moodLabel: (v: string) => ({ warm_cozy: 'Warm & cozy' }[v] ?? v) };
 const T = Date.UTC(2026, 9, 28, 16); // Oct 28 2026, noon Toronto
@@ -71,4 +72,54 @@ describe('templates', () => {
     expect(html).not.toContain('<b>Jane</b>');
     expect(html).toContain('https://x.test/admin/leads/l1');
   });
+});
+
+describe('templates in French', () => {
+  const frLead: Lead = { ...lead, lang: 'fr' };
+  const frLabels = { styleName: (s: string) => ({ scandi: 'Scandinave', japandi: 'Japandi' }[s] ?? s), moodLabel: (v: string) => ({ warm_cozy: 'Chaleureuse et douillette' }[v] ?? v) };
+
+  it('formats French dates', () => expect(formatDate(T, 'fr')).toBe('28 oct. 2026'));
+
+  it('result-ready email in French for a French lead', () => {
+    const html = renderResultReadyHtml(frLead, 'https://x.test/r');
+    expect(html).toContain('Votre aperçu est prêt');
+    expect(html).toContain('<strong>4 transformations</strong>');
+    expect(html).toContain('28 oct. 2026');
+    expect(html).toContain('10\u00a0% de rabais');
+    expect(html).toContain('250\u00a0$');
+    expect(html).toContain('ROOM-7KX2');
+    expect(html).not.toMatch(/Your room|restyle/);
+    expect(EMAIL_MESSAGES.fr.resultReadySubject).toMatch(/aperçu/);
+  });
+
+  it('English lead unchanged', () => {
+    expect(renderResultReadyHtml({ ...lead, lang: 'en' }, 'u')).toBe(renderResultReadyHtml(lead, 'u'));
+    expect(renderResultReadyHtml(lead, 'u')).toContain('Your room preview is ready!');
+    expect(EMAIL_MESSAGES.en.resultReadySubject).toBe('Your room preview is ready ✨');
+    expect(EMAIL_MESSAGES.en.passExpiringSubject).toBe('Your Room Pass ends tomorrow');
+  });
+
+  it('French result link carries lang=fr', () =>
+    expect(resultUrlFor('l1', frLead, 'https://x.test')).toBe('https://x.test/result?lead=l1&token=tok&lang=fr'));
+
+  it('English link has no lang param', () =>
+    expect(resultUrlFor('l1', lead, 'https://x.test')).not.toContain('lang='));
+
+  it('pass-expiring in French lists looks by their French names', () => {
+    const html = renderPassExpiringHtml(frLead, 'https://x.test/r', frLabels);
+    expect(html).toContain('Votre Passe Pièce se termine demain');
+    expect(html).toContain('Scandinave · Chaleureuse et douillette');
+    expect(html).toContain('conversation gratuite de 15\u00a0min');
+    expect(EMAIL_MESSAGES.fr.passExpiringSubject).toBe('Votre Passe Pièce se termine demain');
+  });
+
+  it('booking notification stays English for a French lead', () => {
+    const html = renderBookingHtml('l1', frLead, 'https://x.test', labels);
+    expect(html).toContain('New booking from');
+    expect(html).toContain('valid until Oct 28, 2026');
+    expect(html).toContain('Virtual Styling (from $250/room)');
+  });
+
+  it('French and English messages have the same keys', () =>
+    expect(Object.keys(EMAIL_MESSAGES.fr).sort()).toEqual(Object.keys(EMAIL_MESSAGES.en).sort()));
 });

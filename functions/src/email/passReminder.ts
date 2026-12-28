@@ -4,6 +4,9 @@ import { DAY_MS } from '../../../src/domain/pass';
 import { sendEmailDoc, loadEmailLabels } from './sendEmail';
 import { renderPassExpiringHtml, resultUrlFor } from './templates';
 import type { Lead } from '../../../src/domain/types';
+import type { Lang } from '../../../src/i18n/lang';
+import type { EmailLabels } from './templates';
+import { EMAIL_MESSAGES } from './messages';
 
 /** Claims the reminder transactionally so overlapping runs never double-send. */
 function isEligible(lead: Lead, now: number): boolean {
@@ -32,17 +35,23 @@ export async function sendPassReminders(now: number): Promise<number> {
   const candidates = snap.docs.filter((d) => isEligible(d.data() as Lead, now));
   if (candidates.length === 0) return 0;
 
-  const labels = await loadEmailLabels();
+  // Labels per language, loaded once each and only if a lead needs them.
+  const labelCache = new Map<Lang, Promise<EmailLabels>>();
+  const labelsFor = (lang: Lang) => {
+    if (!labelCache.has(lang)) labelCache.set(lang, loadEmailLabels(lang));
+    return labelCache.get(lang)!;
+  };
   const appBaseUrl = process.env.APP_BASE_URL ?? 'http://localhost:5173';
   let sent = 0;
   for (const doc of candidates) {
     try {
       const lead = await claimReminder(doc.id, now);
       if (!lead) continue;
+      const lang: Lang = lead.lang === 'fr' ? 'fr' : 'en';
       await sendEmailDoc({
         to: lead.email!,
-        subject: 'Your Room Pass ends tomorrow',
-        html: renderPassExpiringHtml(lead, resultUrlFor(doc.id, lead, appBaseUrl), labels),
+        subject: EMAIL_MESSAGES[lang].passExpiringSubject,
+        html: renderPassExpiringHtml(lead, resultUrlFor(doc.id, lead, appBaseUrl), await labelsFor(lang)),
         kind: 'pass_expiring',
         leadId: doc.id,
       });

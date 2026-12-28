@@ -3,6 +3,8 @@ import { db } from '../admin';
 import { loadConfig } from '../config';
 import { escapeHtml, renderBookingHtml, type EmailLabels } from './templates';
 import type { Lead, MailDocument, Style } from '../../../src/domain/types';
+import type { Lang } from '../../../src/i18n/lang';
+import { localized } from '../../../src/i18n/lang';
 
 /**
  * Writes a document to the `mail` collection in the exact shape the Firebase
@@ -29,11 +31,15 @@ export async function sendEmailDoc(input: {
 
 export { escapeHtml };
 
-export async function loadEmailLabels(): Promise<EmailLabels> {
+/** Style names and mood labels for emails, in the given language (English where a French one is missing). */
+export async function loadEmailLabels(lang: Lang = 'en'): Promise<EmailLabels> {
   const [stylesSnap, config] = await Promise.all([db.collection('styles').get(), loadConfig()]);
-  const names = new Map(stylesSnap.docs.map((d) => [(d.data() as Style).slug, (d.data() as Style).name]));
+  const names = new Map(stylesSnap.docs.map((d) => {
+    const st = d.data() as Style;
+    return [st.slug, localized(st.name, st.nameFr, lang)];
+  }));
   const moods = new Map(
-    (config.questionnaire.find((q) => q.id === 'colorMood')?.options ?? []).map((o) => [o.value, o.label]),
+    (config.questionnaire.find((q) => q.id === 'colorMood')?.options ?? []).map((o) => [o.value, localized(o.label, o.labelFr, lang)]),
   );
   return { styleName: (s) => names.get(s) ?? s, moodLabel: (v) => moods.get(v) ?? v };
 }

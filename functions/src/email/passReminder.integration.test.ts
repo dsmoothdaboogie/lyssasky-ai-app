@@ -55,3 +55,23 @@ describe('sendPassReminders', () => {
     }
   });
 });
+
+describe('sendPassReminders in French', () => {
+  it('pass reminder for a French lead has a French subject and French style names', async () => {
+    await db.collection('styles').doc('scandi').set({
+      slug: 'scandi', name: 'Scandinavian', nameFr: 'Scandinave', description: '', galleryImages: [], sortOrder: 0, active: true,
+      recipe: { description: 'd', materials: 'm', palette: 'p', furniture: 'f', avoid: 'a' },
+    });
+    const fr = await seed('rem-fr', { lang: 'fr' });
+    const en = await seed('rem-en', {});
+    await sendPassReminders(NOW);
+    const mail = async (id: string) => (await db.collection('mail').where('leadId', '==', id).where('kind', '==', 'pass_expiring').get()).docs[0].data();
+    const frMail = await mail(fr);
+    expect(frMail.message.subject).toBe('Votre Passe Pièce se termine demain');
+    expect(frMail.message.html).toContain('Scandinave');
+    expect(frMail.message.html).toContain('&amp;lang=fr');
+    const enMail = await mail(en);
+    expect(enMail.message.subject).toBe('Your Room Pass ends tomorrow');
+    expect(enMail.message.html).toContain('Scandinavian');
+  });
+});

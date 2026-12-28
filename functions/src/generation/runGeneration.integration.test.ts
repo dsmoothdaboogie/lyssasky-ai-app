@@ -427,3 +427,23 @@ describe('generation for a French lead', () => {
     expect(((await ref.get()).data() as Lead).looks![0]).not.toHaveProperty('editsDisplay');
   });
 });
+
+describe('result-ready email for a French lead', () => {
+  it('is in French and links with lang=fr', async () => {
+    await seedStyle();
+    const ref = db.collection('leads').doc();
+    await ref.set({
+      id: ref.id, ownerUid: 'u-fr-mail', leadToken: 'tokfr', status: 'paid', lang: 'fr',
+      email: 'client@example.com',
+      answers: { roomType: 'living_room', styleSlug: 'scandi', colorMood: 'warm_cozy', budget: '1k_5k', timeline: 'asap' },
+      originalPhotoPath: 'leads/u-fr-mail/original.jpg',
+      generatedImagePaths: [], costEstimateTotal: 0, timestamps: {}, createdAt: 0, updatedAt: 0,
+    });
+    await seedOriginalPhoto('leads/u-fr-mail/original.jpg');
+    await runGeneration(ref.id, createMockGenerationProvider());
+    const doc = (await db.collection('mail').where('leadId', '==', ref.id).get()).docs[0].data();
+    expect(doc.message.subject).toMatch(/aperçu/);
+    expect(doc.message.html).toContain('Votre aperçu est prêt');
+    expect(doc.message.html).toContain('&amp;lang=fr');
+  });
+});
