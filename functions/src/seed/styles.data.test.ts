@@ -43,6 +43,17 @@ describe('Modern Traditional recipe', () => {
     expect(mt.recipe.furniture).toMatch(/one large .*art.* thin black frame/);
     expect(mt.recipe.furniture).toMatch(/one jewel-tone accent/);
   });
+  it('names its three signature pieces in the description the planner reads first', () => {
+    expect(mt.recipe.description).toMatch(/every room gets all three: a linear light fixture, one large thin black-framed artwork, and one jewel-tone accent/i);
+  });
+  it('never makes room for the art by removing cabinets or built-ins, and bans candle-style bulbs', () => {
+    expect(mt.recipe.description).toMatch(/only on a wall that is already open; if there is none, skip the art. Never remove or change cabinets, windows or built-ins to make room/);
+    expect(mt.recipe.avoid).toMatch(/no candle-style or exposed flame-tip bulbs/);
+  });
+  it('steers away from Mid-Century: no globe clusters, no tapered or peg legs', () => {
+    expect(mt.recipe.avoid).toMatch(/no globe or Sputnik lights/);
+    expect(mt.recipe.avoid).toMatch(/no tapered or peg-leg walnut furniture/);
+  });
   it('keeps the high contrast that separates it from Transitional', () => {
     expect(mt.recipe.description).toMatch(/never soft and tonal like Transitional/);
   });
