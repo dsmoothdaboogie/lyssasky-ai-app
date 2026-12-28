@@ -91,6 +91,7 @@ export function renderBookingHtml(leadId: string, lead: Lead, appBaseUrl: string
     <h2>New booking from ${lead.email ? escapeHtml(lead.email) : 'unknown customer'}</h2>
     <p><strong>Customer email:</strong> ${lead.email ? escapeHtml(lead.email) : 'n/a'}</p>
     <p><strong>Interested in:</strong> ${escapeHtml(interest)}</p>
+    <p><strong>Customer language:</strong> ${langOf(lead) === 'fr' ? 'French' : 'English'}</p>
     ${perk}
     <h3>Looks they tried</h3>
     <ul>${looks || '<li>n/a</li>'}</ul>

@@ -120,6 +120,11 @@ describe('templates in French', () => {
     expect(html).toContain('Virtual Styling (from $250/room)');
   });
 
+  it('booking notification tells Marjorie the customer speaks French', () => {
+    expect(renderBookingHtml('l1', frLead, 'https://x.test', labels)).toContain('<p><strong>Customer language:</strong> French</p>');
+    expect(renderBookingHtml('l1', lead, 'https://x.test', labels)).toContain('<p><strong>Customer language:</strong> English</p>');
+  });
+
   it('French and English messages have the same keys', () =>
     expect(Object.keys(EMAIL_MESSAGES.fr).sort()).toEqual(Object.keys(EMAIL_MESSAGES.en).sort()));
 });

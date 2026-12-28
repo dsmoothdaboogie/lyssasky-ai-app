@@ -17,24 +17,33 @@ function cell(v: unknown): string {
   return text.replace(/\|/g, '\\|').replace(/\n/g, ' ').replace(/\u00a0/g, '⍽');
 }
 
+export type ReviewRow = [key: string, en: unknown, fr: unknown];
+
+/** One row per leaf key of the English tree, with the French at the same key. */
+export function treeRows(en: object, fr: object, prefix = ''): ReviewRow[] {
+  const frByKey = new Map(leaves(fr as Tree, prefix));
+  return leaves(en as Tree, prefix).map(([key, value]) => [key, value, frByKey.get(key)]);
+}
+
+/** A Markdown table: Key | English | Français. */
+export function reviewTable(rows: ReviewRow[]): string[] {
+  return ['| Key | English | Français |', '| --- | --- | --- |', ...rows.map(([key, e, f]) => `| \`${key}\` | ${cell(e)} | ${cell(f)} |`)];
+}
+
 /**
  * The proofreading sheet for the Québécois reviewer: every customer-facing
  * string, English beside French, one row per key in dictionary order.
  * docs/i18n/fr-review.md is generated from it (npm run i18n:review).
  */
 export function reviewSheet(en: Messages, fr: Messages): string {
-  const frByKey = new Map(leaves(fr as unknown as Tree));
-  const rows = leaves(en as unknown as Tree).map(([key, value]) => `| \`${key}\` | ${cell(value)} | ${cell(frByKey.get(key))} |`);
   return [
     '# French copy: proofreading sheet',
     '',
     '> Draft French by Claude, for review by a native Québécois proofreader. Edit src/i18n/fr.ts, then run `npm run i18n:review`.',
     '> {a}, {b}, {c} stand for values filled in by the app (a number, a date, a name). ⍽ marks a no-break space (French typography before : ; ? ! and inside « »).',
-    '> Not covered here: Terms and Privacy (docs/legal/*.fr.md, for the certified translator), style names and descriptions, questionnaire options and paint descriptions (edited in the admin), and the emails (functions/src/email/messages.ts).',
+    '> Also review docs/i18n/fr-review-content.md: emails, the walls line, style names, paint and questionnaire French, and the demo room notes. Terms and Privacy (docs/legal/*.fr.md) go to the certified translator.',
     '',
-    '| Key | English | Français |',
-    '| --- | --- | --- |',
-    ...rows,
+    ...reviewTable(treeRows(en, fr)),
     '',
   ].join('\n');
 }

@@ -2,7 +2,7 @@
 
 > Draft French by Claude, for review by a native Québécois proofreader. Edit src/i18n/fr.ts, then run `npm run i18n:review`.
 > {a}, {b}, {c} stand for values filled in by the app (a number, a date, a name). ⍽ marks a no-break space (French typography before : ; ? ! and inside « »).
-> Not covered here: Terms and Privacy (docs/legal/*.fr.md, for the certified translator), style names and descriptions, questionnaire options and paint descriptions (edited in the admin), and the emails (functions/src/email/messages.ts).
+> Also review docs/i18n/fr-review-content.md: emails, the walls line, style names, paint and questionnaire French, and the demo room notes. Terms and Privacy (docs/legal/*.fr.md) go to the certified translator.
 
 | Key | English | Français |
 | --- | --- | --- |

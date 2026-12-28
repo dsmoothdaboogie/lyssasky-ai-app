@@ -297,4 +297,18 @@ describe('LeadCardPage', () => {
     const dt = await screen.findByText('Styling-tip emails');
     expect(dt.nextElementSibling).toHaveTextContent(/^No$/);
   });
+
+  test('shows the customer language so Marjorie can reply in French', async () => {
+    mockedFetchLead.mockResolvedValue({ ...LEAD, lang: 'fr' });
+    renderPage();
+    const dt = await screen.findByText('Customer language');
+    expect(dt.nextElementSibling).toHaveTextContent(/^French$/);
+  });
+
+  test('shows English as the customer language when none is stored', async () => {
+    mockedFetchLead.mockResolvedValue({ ...LEAD });
+    renderPage();
+    const dt = await screen.findByText('Customer language');
+    expect(dt.nextElementSibling).toHaveTextContent(/^English$/);
+  });
 });

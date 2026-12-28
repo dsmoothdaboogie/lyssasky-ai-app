@@ -264,6 +264,8 @@ export function LeadCardPage() {
           <dd>{labelFor('timeline', lead.answers?.timeline)}</dd>
           <dt>Email</dt>
           <dd>{lead.email ?? '—'}</dd>
+          <dt>Customer language</dt>
+          <dd>{lead.lang === 'fr' ? 'French' : 'English'}</dd>
           <dt>Terms</dt>
           <dd>
             {lead.termsVersion && lead.termsAcceptedAt
