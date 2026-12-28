@@ -1,0 +1,80 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { planLook, readRoom, plannerModel, PLANNER_TIMEOUT_MS, ROOM_READ_TIMEOUT_MS } from './planner';
+import type { TextModel } from './planner';
+
+const style = {
+  name: 'Japandi',
+  recipe: { description: 'calm', materials: 'oak', palette: 'clay', furniture: 'low', avoid: 'gloss' },
+};
+const photo = { bytes: Buffer.from('img'), mimeType: 'image/jpeg' };
+const plan = {
+  roomType: 'living room', fixed: ['arched window'],
+  edits: [{ action: 'move', target: 'armchair', change: 'beside the sofa' }, { action: 'add', target: 'by the sofa', change: 'a floor lamp' }],
+};
+const read = { roomType: 'living room', fixed: [], notes: [1, 2, 3].map((n) => ({ title: `T${n}`, detail: `D${n}` })) };
+
+function fake(text: string | (() => Promise<{ text?: string }>)) {
+  const calls: any[] = [];
+  const models: TextModel = {
+    generateContent: (req) => { calls.push(req); return typeof text === 'string' ? Promise.resolve({ text }) : text(); },
+  };
+  return { models, calls };
+}
+
+afterEach(() => { vi.useRealTimers(); delete process.env.GEMINI_PLANNER_MODEL; });
+
+describe('planLook', () => {
+  it('sends the photo and plan prompt to the flash planner and returns the plan', async () => {
+    const { models, calls } = fake(JSON.stringify(plan));
+    const out = await planLook(models, { style, photo, context: { intake: { challenges: ['dark'] } } });
+    expect(out.edits).toHaveLength(2);
+    expect(out.edits[0].action).toBe('move');
+    const req = calls[0];
+    expect(req.model).toBe('gemini-flash-latest');
+    const parts = req.contents[0].parts;
+    expect(parts[0].inlineData).toEqual({ data: Buffer.from('img').toString('base64'), mimeType: 'image/jpeg' });
+    expect(parts[1].text).toContain('Too dark');
+    expect(parts[1].text).toMatch(/5 to 7 changes/);
+    const edits = req.config.responseJsonSchema.properties.edits;
+    expect([edits.minItems, edits.maxItems]).toEqual([5, 7]);
+    expect(edits.items.properties.action.enum).toContain('move');
+  });
+  it('honours GEMINI_PLANNER_MODEL', async () => {
+    process.env.GEMINI_PLANNER_MODEL = 'gemini-x';
+    expect(plannerModel()).toBe('gemini-x');
+    const { models, calls } = fake(JSON.stringify(plan));
+    await planLook(models, { style, photo, context: {} });
+    expect(calls[0].model).toBe('gemini-x');
+  });
+  it('rejects when the model returns bad JSON', async () => {
+    await expect(planLook(fake('not json').models, { style, photo, context: {} })).rejects.toThrow();
+  });
+  it('rejects with timed out when the model never answers', async () => {
+    vi.useFakeTimers();
+    const p = planLook(fake(() => new Promise(() => {})).models, { style, photo, context: {} });
+    const assertion = expect(p).rejects.toThrow(/timed out/);
+    await vi.advanceTimersByTimeAsync(PLANNER_TIMEOUT_MS);
+    await assertion;
+  });
+});
+
+describe('readRoom', () => {
+  it('returns 3 notes and sends the intake', async () => {
+    const { models, calls } = fake(JSON.stringify(read));
+    const out = await readRoom(models, photo, { challenges: ['layout'], change: 'more seating' });
+    expect(out.notes).toHaveLength(3);
+    expect(calls[0].contents[0].parts[1].text).toContain('"more seating"');
+    expect(calls[0].config.responseJsonSchema.properties.notes.maxItems).toBe(3);
+  });
+  it('rejects a read with 2 notes', async () => {
+    await expect(readRoom(fake(JSON.stringify({ ...read, notes: read.notes.slice(0, 2) })).models, photo)).rejects.toThrow(/3/);
+  });
+  it('rejects with timed out after its own limit', async () => {
+    vi.useFakeTimers();
+    const p = readRoom(fake(() => new Promise(() => {})).models, photo);
+    const assertion = expect(p).rejects.toThrow(/timed out/);
+    await vi.advanceTimersByTimeAsync(ROOM_READ_TIMEOUT_MS - 1);
+    await vi.advanceTimersByTimeAsync(1);
+    await assertion;
+  });
+});
