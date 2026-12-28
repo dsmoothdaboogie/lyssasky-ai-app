@@ -86,4 +86,12 @@ describe('AnalyticsPage', () => {
     expect(within(section).getByText('2.5')).toBeInTheDocument(); // avg restyles
     expect(within(section).getByText('17%')).toBeInTheDocument(); // 1/6 redemption
   });
+
+  test('lists challenges by count, highest first, with labels', async () => {
+    mockedApiAdminGetAnalytics.mockResolvedValue({ ...FIXTURE, challengeDistribution: { small: 2, dark: 5, layout: 3 } });
+    renderPage();
+    const section = within(await screen.findByRole('region', { name: 'Biggest challenges' }));
+    const rows = section.getAllByRole('listitem');
+    expect(rows.map((r) => r.textContent)).toEqual(['Too dark5', "Layout doesn't work3", 'Small space2']);
+  });
 });

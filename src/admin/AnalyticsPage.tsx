@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiAdminGetAnalytics } from '../firebase/api';
+import { challengeLabel } from '../domain/intake';
 import type { AnalyticsSummary } from '../domain/types';
 
 const GENERIC_ERROR = 'Something went wrong loading analytics — please try again.';
@@ -79,6 +80,20 @@ function DistributionBars({ dist }: { dist: Record<string, number> }) {
     <ul className="admin-bar-list">
       {entries.map(([key, count]) => (
         <BarRow key={key} label={key} value={count} max={max} />
+      ))}
+    </ul>
+  );
+}
+
+/** Challenge counts from the about-your-room step, highest first, by label. */
+function ChallengeBars({ dist }: { dist: Record<string, number> }) {
+  const entries = Object.entries(dist).sort((a, b) => b[1] - a[1]);
+  if (entries.length === 0) return <p className="text-muted">No data yet.</p>;
+  const max = distributionMax(dist);
+  return (
+    <ul className="admin-bar-list">
+      {entries.map(([slug, count]) => (
+        <BarRow key={slug} label={challengeLabel(slug)} value={count} max={max} />
       ))}
     </ul>
   );
@@ -217,6 +232,11 @@ export function AnalyticsPage() {
             })}
           </ul>
         )}
+      </section>
+
+      <section className="card admin-analytics-section" aria-label="Biggest challenges">
+        <h2>Biggest challenges</h2>
+        <ChallengeBars dist={data.challengeDistribution ?? {}} />
       </section>
 
       <section className="card admin-analytics-section" aria-label="Budget distribution">

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { LeadCardPage } from './LeadCardPage';
@@ -251,5 +251,31 @@ describe('LeadCardPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Give back 1 restyle' }));
     expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't give back the restyle — please try again.");
     expect(screen.getByRole('region', { name: 'Room Pass' })).toHaveTextContent('2 of 5 restyles used');
+  });
+
+  test('shows the intake and room read', async () => {
+    mockedFetchLead.mockResolvedValue({
+      ...LEAD,
+      intake: { challenges: ['dark', 'kids_pets'], change: 'Feels gloomy at night', keep: 'my piano' },
+      roomRead: { roomType: 'living room', fixed: [], notes: [{ title: 'Raise the light', detail: 'Add a floor lamp.' }, { title: 'B', detail: 'b' }, { title: 'C', detail: 'c' }], createdAt: 1 },
+      looks: [{ imagePath: 'leads/l1/generated/1.png', styleSlug: 'scandinavian', colorMood: 'warm_cozy', createdAt: 1, edits: ['Add a paper floor lamp by the sofa.'] }],
+      pass: { restylesTotal: 5, restylesUsed: 0, expiresAt: Date.now() + 86400000 },
+    });
+    renderPage();
+    const about = within(await screen.findByRole('region', { name: 'About the room' }));
+    expect(about.getByText('Too dark, Needs to be kid- or pet-proof')).toBeInTheDocument();
+    expect(about.getByText('Feels gloomy at night')).toBeInTheDocument();
+    expect(about.getByText('my piano')).toBeInTheDocument();
+    const noticed = within(screen.getByRole('region', { name: 'What Marjorie noticed' }));
+    expect(noticed.getByText('Raise the light')).toBeInTheDocument();
+    expect(screen.getByText('Add a paper floor lamp by the sofa.')).toBeInTheDocument();
+  });
+
+  test('a legacy lead shows no intake or room read sections', async () => {
+    mockedFetchLead.mockResolvedValue(LEAD);
+    renderPage();
+    await screen.findByRole('heading', { name: 'Photos' });
+    expect(screen.queryByRole('region', { name: 'About the room' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'What Marjorie noticed' })).not.toBeInTheDocument();
   });
 });

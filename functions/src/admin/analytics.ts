@@ -32,6 +32,10 @@ export async function computeAnalytics(): Promise<AnalyticsSummary> {
 
   const styleCounts = new Map<string, number>();
   const ratingsByStyle = new Map<string, number[]>();
+  const challengeDistribution: Record<string, number> = {};
+  for (const lead of leads) {
+    for (const c of lead.intake?.challenges ?? []) challengeDistribution[c] = (challengeDistribution[c] ?? 0) + 1;
+  }
   const budgetDistribution: Record<string, number> = {};
   const timelineDistribution: Record<string, number> = {};
 
@@ -88,7 +92,7 @@ export async function computeAnalytics(): Promise<AnalyticsSummary> {
     stylePopularity,
     avgRatingByStyle,
     budgetDistribution,
-    challengeDistribution: {},
+    challengeDistribution,
     timelineDistribution,
     revenueCents,
     generations: {

@@ -4,6 +4,7 @@ import { Button } from '../components/Button';
 import { apiAdminMarkPerkRedeemed, apiAdminRestoreRestyle, apiRegenerate, fetchAllStyles, fetchLead, getImageUrl } from '../firebase/api';
 import { INTEREST_LABELS, isPassExpired } from '../domain/pass';
 import { DEFAULT_CONFIG } from '../config/defaultConfig';
+import { challengeLabel } from '../domain/intake';
 import type { Lead, LeadStatus, QuestionnaireAnswers } from '../domain/types';
 
 const dateFormatter = new Intl.DateTimeFormat('en-US', {
@@ -204,7 +205,47 @@ export function LeadCardPage() {
             )}
           </div>
         </div>
+        {lead.looks?.some((l) => l.edits?.length) && (
+          <div>
+            <h3>What changed in each look</h3>
+            <ol>
+              {lead.looks.map((look) => (
+                <li key={look.imagePath}>
+                  {`${styleNames.get(look.styleSlug) ?? look.styleSlug} · ${labelFor('colorMood', look.colorMood)}`}
+                  {look.edits && look.edits.length > 0 && (
+                    <ul>{look.edits.map((e) => <li key={e}>{e}</li>)}</ul>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
       </section>
+
+      {lead.intake && (
+        <section className="card" aria-label="About the room">
+          <h2>About the room</h2>
+          <dl className="lead-card-answers">
+            <dt>Biggest challenge</dt>
+            <dd>{lead.intake.challenges.length ? lead.intake.challenges.map(challengeLabel).join(', ') : '—'}</dd>
+            <dt>Wants to change</dt>
+            <dd>{lead.intake.change || '—'}</dd>
+            <dt>Loves and keeps</dt>
+            <dd>{lead.intake.keep || '—'}</dd>
+          </dl>
+        </section>
+      )}
+
+      {lead.roomRead && (
+        <section className="card" aria-label="What Marjorie noticed">
+          <h2>What Marjorie noticed</h2>
+          <ol>
+            {lead.roomRead.notes.map((n) => (
+              <li key={n.title}><strong>{n.title}</strong> — {n.detail}</li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <section className="card">
         <h2>Questionnaire answers</h2>

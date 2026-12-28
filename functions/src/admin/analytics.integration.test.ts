@@ -53,9 +53,9 @@ describe('computeAnalytics', () => {
     await db.collection('config').doc('app').set(DEFAULT_CONFIG);
 
     const leads: Lead[] = [
-      makeLead({ status: 'captured', answers: undefined }),
-      makeLead({ status: 'paid', answers: { roomType: 'living_room', styleSlug: 'modern', colorMood: 'warm_cozy', budget: '1k_5k', timeline: 'asap' } }),
-      makeLead({ status: 'generated', answers: { roomType: 'bedroom', styleSlug: 'modern', colorMood: 'light_airy', budget: '1k_5k', timeline: 'within_3_months' } }),
+      makeLead({ status: 'captured', answers: undefined, intake: { challenges: ['dark', 'layout'] } }),
+      makeLead({ status: 'paid', intake: { challenges: ['dark'], change: 'x' }, answers: { roomType: 'living_room', styleSlug: 'modern', colorMood: 'warm_cozy', budget: '1k_5k', timeline: 'asap' } }),
+      makeLead({ status: 'generated', intake: { challenges: [] }, answers: { roomType: 'bedroom', styleSlug: 'modern', colorMood: 'light_airy', budget: '1k_5k', timeline: 'within_3_months' } }),
       makeLead({ status: 'rated', rating: 4, answers: { roomType: 'kitchen', styleSlug: 'modern', colorMood: 'bold_dramatic', budget: '5k_15k', timeline: 'asap' } }),
       makeLead({ status: 'rated', rating: 2, answers: { roomType: 'office', styleSlug: 'coastal', colorMood: 'neutral_calm', budget: 'under_1k', timeline: 'just_dreaming' } }),
       makeLead({ status: 'booked', rating: 5, answers: { roomType: 'dining', styleSlug: 'coastal', colorMood: 'warm_cozy', budget: '5k_15k', timeline: 'asap' } }),
@@ -144,5 +144,10 @@ describe('computeAnalytics', () => {
     expect(s.pass.avgRestylesUsed).toBe(2);
     expect(s.pass.perksRedeemed).toBe(1);
     expect(s.pass.perkRedemptionRate).toBe(0.5);
+  });
+
+  it('counts challenges over leads with an intake', async () => {
+    const summary = await computeAnalytics();
+    expect(summary.challengeDistribution).toEqual({ dark: 2, layout: 1 });
   });
 });
