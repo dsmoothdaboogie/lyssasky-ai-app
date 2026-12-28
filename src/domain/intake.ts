@@ -1,7 +1,7 @@
 import type { RoomIntake } from './types';
 
 /** "What's your biggest challenge with this room?" — fixed slugs so Marjorie can count them. */
-export const CHALLENGES: { value: string; label: string }[] = [
+export const CHALLENGES = [
   { value: 'cluttered', label: 'Feels cluttered' },
   { value: 'layout', label: "Layout doesn't work" },
   { value: 'dark', label: 'Too dark' },
@@ -10,7 +10,10 @@ export const CHALLENGES: { value: string; label: string }[] = [
   { value: 'small', label: 'Small space' },
   { value: 'not_me', label: "Doesn't feel like me" },
   { value: 'kids_pets', label: 'Needs to be kid- or pet-proof' },
-];
+] as const satisfies readonly { value: string; label: string }[];
+/** A challenge slug; customer screens label it from the dictionary (t.aboutRoom.challenges). */
+export type ChallengeValue = (typeof CHALLENGES)[number]['value'];
+export const isChallenge = (v: string): v is ChallengeValue => CHALLENGES.some((c) => c.value === v);
 export const MAX_CHALLENGES = 2;
 export const MAX_INTAKE_TEXT = 500;
 

@@ -5,6 +5,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { FunnelProvider, useFunnelState } from './useFunnelState';
 import { AboutRoomStep } from './AboutRoomStep';
 import { apiSaveIntake } from '../firebase/api';
+import { renderWithLang } from '../i18n/testUtils';
 
 vi.mock('../firebase/api', () => ({
   apiSaveIntake: vi.fn().mockResolvedValue({ ok: true }),
@@ -108,5 +109,15 @@ describe('AboutRoomStep', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/try again/i);
     expect(screen.queryByText('Room read screen')).not.toBeInTheDocument();
+  });
+
+  it('renders in French and saves English challenge codes', async () => {
+    const user = userEvent.setup();
+    renderWithLang(<Seed><AboutRoomStep /></Seed>, 'fr', { route: '/about-room' });
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Parlez à Marjorie de votre pièce');
+    await user.click(screen.getByRole('button', { name: 'Trop sombre' }));
+    await user.click(screen.getByRole('button', { name: 'Continuer' }));
+    await waitFor(() => expect(apiSaveIntake).toHaveBeenCalledWith('l1', { challenges: ['dark'] }));
+    expect(screen.queryByText(/what she notices/)).not.toBeInTheDocument();
   });
 });

@@ -5,6 +5,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { FunnelProvider, useFunnelState } from './useFunnelState';
 import { RoomReadStep } from './RoomReadStep';
 import { apiGetRoomRead } from '../firebase/api';
+import { renderWithLang } from '../i18n/testUtils';
 
 vi.mock('../firebase/api', () => ({ apiGetRoomRead: vi.fn() }));
 
@@ -69,5 +70,34 @@ describe('RoomReadStep', () => {
     renderStep(false);
     expect(screen.getByText('Upload screen')).toBeInTheDocument();
     expect(apiGetRoomRead).not.toHaveBeenCalled();
+  });
+
+  it('renders in French and shows the French notes when present', async () => {
+    const notesDisplay = [
+      { title: 'Donnez plus d’espace au tapis', detail: 'Passez au 8×10.' },
+      { title: 'Montez la lumière', detail: 'Ajoutez une lampe sur pied.' },
+      { title: 'Allégez les surfaces', detail: 'Groupez par trois.' },
+    ];
+    vi.mocked(apiGetRoomRead).mockResolvedValue({ roomType: 'living room', fixed: [], notes, notesDisplay, createdAt: 1 });
+    renderWithLang(<Seed><RoomReadStep /></Seed>, 'fr', { route: '/room-read' });
+    expect(screen.getByRole('status')).toHaveTextContent('Analyse de votre pièce…');
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Ce que nous remarquons');
+    expect(screen.getByText('Donnez plus d’espace au tapis')).toBeInTheDocument();
+    expect(screen.queryByText('Give the rug more room')).not.toBeInTheDocument();
+    expect(screen.getByText(/Marjorie ne les a pas révisées/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Choisir votre style/ })).toBeInTheDocument();
+  });
+
+  it('in French, falls back to the English notes when there are no French ones', async () => {
+    vi.mocked(apiGetRoomRead).mockResolvedValue({ roomType: 'living room', fixed: [], notes, createdAt: 1 });
+    renderWithLang(<Seed><RoomReadStep /></Seed>, 'fr', { route: '/room-read' });
+    expect(await screen.findByText('Give the rug more room')).toBeInTheDocument();
+  });
+
+  it('in English, never shows the French notes', async () => {
+    vi.mocked(apiGetRoomRead).mockResolvedValue({ roomType: 'living room', fixed: [], notes, notesDisplay: [{ title: 'FR', detail: 'x' }, { title: 'FR2', detail: 'x' }, { title: 'FR3', detail: 'x' }], createdAt: 1 });
+    renderStep();
+    expect(await screen.findByText('Give the rug more room')).toBeInTheDocument();
+    expect(screen.queryByText('FR')).not.toBeInTheDocument();
   });
 });

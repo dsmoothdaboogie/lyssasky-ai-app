@@ -7,6 +7,7 @@ import { useFunnelState } from './useFunnelState';
 import { apiSaveIntake } from '../firebase/api';
 import { CHALLENGES, MAX_CHALLENGES, MAX_INTAKE_TEXT } from '../domain/intake';
 import type { RoomIntake } from '../domain/types';
+import { useLang } from '../i18n/useLang';
 
 /**
  * Funnel step 2 (optional): what's hard about the room, what they want to
@@ -14,6 +15,7 @@ import type { RoomIntake } from '../domain/types';
  * and gives her lead insight. Saved only when something was entered.
  */
 export function AboutRoomStep() {
+  const { t } = useLang();
   const navigate = useNavigate();
   const { leadId, mergeAnswers } = useFunnelState();
   const [challenges, setChallenges] = useState<string[]>([]);
@@ -38,7 +40,7 @@ export function AboutRoomStep() {
       try {
         await apiSaveIntake(leadId, intake);
       } catch {
-        setError("We couldn't save that — please try again, or skip this step.");
+        setError(t.aboutRoom.saveError);
         setSaving(false);
         return;
       }
@@ -51,11 +53,11 @@ export function AboutRoomStep() {
   return (
     <FunnelLayout step={2} totalSteps={7}>
       <section>
-        <h1>Tell Marjorie about your <em>room</em></h1>
-        <p>All optional, and it helps her eye. Skip it if you'd rather just see what she notices.</p>
+        <h1>{t.aboutRoom.title}<em>{t.aboutRoom.titleEm}</em></h1>
+        <p>{t.aboutRoom.lede}</p>
 
         <form onSubmit={handleSubmit} noValidate>
-          <h2 id="challenge-label">What's the biggest challenge? <span className="text-muted">(pick up to two)</span></h2>
+          <h2 id="challenge-label">{t.aboutRoom.challengeHeading} <span className="text-muted">{t.aboutRoom.pickUpTo}</span></h2>
           <div role="group" aria-labelledby="challenge-label" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
             {CHALLENGES.map((c) => {
               const selected = challenges.includes(c.value);
@@ -68,41 +70,41 @@ export function AboutRoomStep() {
                   disabled={saving || (!selected && challenges.length >= MAX_CHALLENGES)}
                   onClick={() => toggle(c.value)}
                 >
-                  {c.label}
+                  {t.aboutRoom.challenges[c.value]}
                 </button>
               );
             })}
           </div>
 
           <label htmlFor="intake-change" style={{ marginTop: 'var(--space-5)', display: 'block' }}>
-            What would you like to change?
+            {t.aboutRoom.changeLabel}
           </label>
           <textarea
             id="intake-change" rows={3} maxLength={MAX_INTAKE_TEXT} value={change} disabled={saving}
-            placeholder="e.g. It feels dark and the sofa blocks the window"
+            placeholder={t.aboutRoom.changePlaceholder}
             onChange={(e) => setChange(e.target.value)}
           />
 
           <label htmlFor="intake-keep" style={{ marginTop: 'var(--space-4)', display: 'block' }}>
-            Anything you love and want to keep?
+            {t.aboutRoom.keepLabel}
           </label>
           <textarea
             id="intake-keep" rows={2} maxLength={MAX_INTAKE_TEXT} value={keep} disabled={saving}
-            placeholder="e.g. My grandmother's armchair"
+            placeholder={t.aboutRoom.keepPlaceholder}
             onChange={(e) => setKeep(e.target.value)}
           />
 
           {error && <p role="alert" style={{ marginTop: 'var(--space-2)' }}>{error}</p>}
 
           <Button type="submit" disabled={saving} style={{ marginTop: 'var(--space-5)', width: '100%' }}>
-            {saving ? 'Just a moment…' : 'Continue'}
+            {saving ? t.common.justAMoment : t.common.continue}
           </Button>
           <button
             type="button" className="btn btn-secondary" disabled={saving}
             style={{ marginTop: 'var(--space-2)', width: '100%' }}
             onClick={() => navigate('/room-read')}
           >
-            Skip for now
+            {t.common.skip}
           </button>
         </form>
       </section>

@@ -10,8 +10,6 @@ import { ensureAnonymousAuth } from '../firebase/client';
 import { useLang } from '../i18n/useLang';
 import { apiCreateLead, apiAttachPhoto, uploadOriginalPhoto } from '../firebase/api';
 
-const GENERIC_ERROR = "Something went wrong uploading your photo — please try again.";
-const CONVERSION_ERROR = "We couldn't read that photo — please try a JPEG or PNG instead.";
 
 /**
  * Funnel step 1: pick a room photo. Validates type/size client-side,
@@ -20,7 +18,7 @@ const CONVERSION_ERROR = "We couldn't read that photo — please try a JPEG or P
  * before moving on to the questionnaire.
  */
 export function UploadStep() {
-  const { lang } = useLang();
+  const { lang, t } = useLang();
   const navigate = useNavigate();
   const { setLeadId, setUid, setOriginalPhotoPreviewUrl } = useFunnelState();
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +30,7 @@ export function UploadStep() {
 
       const meta = validatePhotoMeta(file);
       if (!meta.ok) {
-        setError(meta.error ?? 'Please choose a different photo.');
+        setError(meta.reason ? t.upload.errors[meta.reason] : t.upload.errors.other);
         return;
       }
 
@@ -50,7 +48,7 @@ export function UploadStep() {
             type: 'image/jpeg',
           });
         } catch {
-          setError(CONVERSION_ERROR);
+          setError(t.upload.errors.conversion);
           return;
         }
       }
@@ -59,7 +57,7 @@ export function UploadStep() {
         const { width, height } = await readImageDimensions(workingFile);
         const dim = validateDimensions(width, height);
         if (!dim.ok) {
-          setError(dim.error ?? 'This photo is a little small — a larger, clearer shot works best.');
+          setError(dim.reason ? t.upload.errors[dim.reason] : t.upload.errors.small);
           return;
         }
       } catch {
@@ -80,12 +78,12 @@ export function UploadStep() {
 
         navigate('/about-room');
       } catch {
-        setError(GENERIC_ERROR);
+        setError(t.upload.errors.generic);
       } finally {
         setIsUploading(false);
       }
     },
-    [navigate, setLeadId, setUid, setOriginalPhotoPreviewUrl, lang]
+    [navigate, setLeadId, setUid, setOriginalPhotoPreviewUrl, lang, t]
   );
 
   const onChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -97,8 +95,8 @@ export function UploadStep() {
   return (
     <FunnelLayout step={1} totalSteps={7}>
       <section>
-        <h1>Upload a photo of your <em>room</em></h1>
-        <p>One clear, well-lit photo is all we need to get started.</p>
+        <h1>{t.upload.title}<em>{t.upload.titleEm}</em></h1>
+        <p>{t.upload.lede}</p>
 
         <label
           htmlFor="photo-upload"
@@ -106,8 +104,8 @@ export function UploadStep() {
           aria-disabled={isUploading || undefined}
         >
           <span className="upload-drop-mark" aria-hidden="true">+</span>
-          <span className="upload-drop-label">{isUploading ? 'Uploading…' : 'Tap to choose a photo'}</span>
-          {!isUploading && <span className="upload-drop-hint">JPG, PNG or HEIC from your phone or computer</span>}
+          <span className="upload-drop-label">{isUploading ? t.upload.dropUploading : t.upload.dropChoose}</span>
+          {!isUploading && <span className="upload-drop-hint">{t.upload.dropHint}</span>}
           <input
             id="photo-upload"
             type="file"
@@ -120,7 +118,7 @@ export function UploadStep() {
 
         {isUploading && (
           <p role="status" className="text-muted" style={{ marginTop: 'var(--space-3)' }}>
-            Uploading your photo — just a moment…
+            {t.upload.uploadingStatus}
           </p>
         )}
 
@@ -137,14 +135,13 @@ export function UploadStep() {
           disabled={isUploading}
           style={{ marginTop: 'var(--space-4)' }}
         >
-          Choose a photo
+          {t.upload.choose}
         </Button>
 
         <p className="text-muted upload-notice">
-          Your photo is processed by Google's AI and stored on Google Cloud, which may be outside
-          Canada. See our{' '}
-          <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and{' '}
-          <a href="/terms" target="_blank" rel="noopener">Terms of Use</a>.
+          {t.upload.noticeBefore}
+          <a href="/privacy" target="_blank" rel="noopener">{t.layout.privacy}</a>{t.upload.noticeAnd}
+          <a href="/terms" target="_blank" rel="noopener">{t.layout.terms}</a>.
         </p>
       </section>
     </FunnelLayout>

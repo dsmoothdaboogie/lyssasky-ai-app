@@ -5,6 +5,7 @@ import { FunnelProvider } from './useFunnelState';
 import { LandingPage } from './LandingPage';
 import { apiLogEvent, fetchAppConfig } from '../firebase/api';
 import { DEFAULT_CONFIG } from '../config/defaultConfig';
+import { renderWithLang } from '../i18n/testUtils';
 
 vi.mock('../firebase/api', () => ({
   apiLogEvent: vi.fn().mockResolvedValue({ ok: true }),
@@ -110,5 +111,14 @@ describe('LandingPage', () => {
     expect(steps.map((s) => s.textContent)).toEqual([
       'Share a photo of your room', 'Tell us how you want it to feel', 'See it restyled',
     ]);
+  });
+
+  it('renders in French with a French price', async () => {
+    renderWithLang(<LandingPage />, 'fr');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Voyez votre pièce, transformée');
+    expect(await screen.findByRole('button', { name: /Obtenir votre Passe Pièce — 5\s\$/u })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Comment ça marche' })).toHaveTextContent('Partagez une photo de votre pièce');
+    expect(screen.getByAltText('Pièce exemple, avant')).toBeInTheDocument();
+    expect(screen.getByRole('slider', { name: 'Comparer avant et après' })).toBeInTheDocument();
   });
 });

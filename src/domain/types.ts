@@ -33,7 +33,9 @@ export interface RoomReadNote { title: string; detail: string }
 export interface RoomRead {
   roomType: string;
   fixed: string[];       // fixed features seen in the photo
-  notes: RoomReadNote[]; // exactly 3
+  notes: RoomReadNote[]; // exactly 3, English (they also feed the planner)
+  notesDisplay?: RoomReadNote[]; // the same 3 in the lead's language when it isn't English
+  lang?: Lang;
   createdAt: number;
   /** Sample notes from mock mode: re-read once Gemini is on, never fed to the planner. */
   mock?: boolean;

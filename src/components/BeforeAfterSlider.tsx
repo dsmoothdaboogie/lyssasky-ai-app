@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
+import { useLang } from '../i18n/useLang';
 
 export interface BeforeAfterSliderProps {
   beforeSrc: string;
@@ -30,6 +31,7 @@ const clamp = (n: number) => Math.min(100, Math.max(0, n));
 export function BeforeAfterSlider({
   beforeSrc, afterSrc, beforeAlt, afterAlt, initial = 50, intro = false, aspectRatio,
 }: BeforeAfterSliderProps) {
+  const { t } = useLang();
   const [pos, setPos] = useState(clamp(initial));
   // The intro is a CSS animation, which would override the inline --pos, so it
   // must come off the moment the visitor takes control.
@@ -124,13 +126,13 @@ export function BeforeAfterSlider({
           if (w > 0 && h > 0) setNaturalRatio(`${w} / ${h}`);
         }}
       />
-      <span className="ba-tag ba-tag-before" aria-hidden="true">Before</span>
-      <span className="ba-tag ba-tag-after" aria-hidden="true">After</span>
+      <span className="ba-tag ba-tag-before" aria-hidden="true">{t.slider.before}</span>
+      <span className="ba-tag ba-tag-after" aria-hidden="true">{t.slider.after}</span>
       <div
         className="ba-handle"
         role="slider"
         tabIndex={0}
-        aria-label="Compare before and after"
+        aria-label={t.slider.compare}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(pos)}

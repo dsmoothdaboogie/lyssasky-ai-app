@@ -8,6 +8,7 @@ import { apiCreateLead, apiAttachPhoto, uploadOriginalPhoto } from '../firebase/
 import { ensureAnonymousAuth } from '../firebase/client';
 import { readImageDimensions } from './imageDimensions';
 import heic2any from 'heic2any';
+import { renderWithLang } from '../i18n/testUtils';
 
 vi.mock('../firebase/api', () => ({
   apiCreateLead: vi.fn().mockResolvedValue({ leadId: 'l1', leadToken: 't' }),
@@ -144,5 +145,20 @@ describe('UploadStep', () => {
 
     expect(await screen.findByText(/a little small/i)).toBeInTheDocument();
     expect(apiCreateLead).not.toHaveBeenCalled();
+  });
+
+  it('renders in French, including the Google notice', () => {
+    renderWithLang(<UploadStep />, 'fr', { route: '/upload' });
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Téléversez une photo de votre pièce');
+    expect(screen.getByRole('button', { name: 'Choisir une photo' })).toBeInTheDocument();
+    const notice = screen.getByText(/Votre photo est traitée par l’IA de Google/).closest('p')!;
+    expect(within(notice).getByRole('link', { name: 'Politique de confidentialité' })).toHaveAttribute('href', '/privacy');
+    expect(within(notice).getByRole('link', { name: "Conditions d'utilisation" })).toHaveAttribute('href', '/terms');
+  });
+
+  it('shows a French error for a non-image file', async () => {
+    renderWithLang(<UploadStep />, 'fr', { route: '/upload' });
+    fireEvent.change(getFileInput(), { target: { files: [new File(['x'], 'notes.txt', { type: 'text/plain' })] } });
+    expect(await screen.findByRole('alert')).toHaveTextContent('Veuillez téléverser une photo');
   });
 });

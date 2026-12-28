@@ -1,7 +1,8 @@
 export interface PhotoValidationOptions {
   maxBytes: number; minWidth: number; minHeight: number; allowedTypes: string[];
 }
-export interface PhotoValidationResult { ok: boolean; error?: string; needsConversion?: boolean; }
+export type PhotoProblem = 'type' | 'size' | 'small';
+export interface PhotoValidationResult { ok: boolean; error?: string; reason?: PhotoProblem; needsConversion?: boolean; }
 
 export const DEFAULT_PHOTO_OPTIONS: PhotoValidationOptions = {
   maxBytes: 10 * 1024 * 1024,
@@ -18,10 +19,10 @@ export function validatePhotoMeta(
 ): PhotoValidationResult {
   const type = file.type || guessTypeFromName(file.name);
   if (!opts.allowedTypes.includes(type)) {
-    return { ok: false, error: 'Please upload a photo (JPEG, PNG, WebP, or HEIC).' };
+    return { ok: false, reason: 'type', error: 'Please upload a photo (JPEG, PNG, WebP, or HEIC).' };
   }
   if (file.size >= opts.maxBytes) {
-    return { ok: false, error: 'That photo is too large — please keep it under 10MB.' };
+    return { ok: false, reason: 'size', error: 'That photo is too large — please keep it under 10MB.' };
   }
   return { ok: true, needsConversion: HEIC.includes(type) || undefined };
 }
@@ -31,7 +32,7 @@ export function validateDimensions(
   opts: PhotoValidationOptions = DEFAULT_PHOTO_OPTIONS,
 ): PhotoValidationResult {
   if (width < opts.minWidth || height < opts.minHeight) {
-    return { ok: false, error: 'This photo is a little small — a larger, clearer shot works best.' };
+    return { ok: false, reason: 'small', error: 'This photo is a little small — a larger, clearer shot works best.' };
   }
   return { ok: true };
 }
