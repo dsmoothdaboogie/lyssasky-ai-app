@@ -5,6 +5,12 @@ import { validatePaint } from '../../../src/domain/paint';
 import type { Style, StyleRecipe } from '../../../src/domain/types';
 
 const SLUG_RE = /^[a-z0-9_-]+$/;
+/** Optional French text: absent/blank is fine (English shows), anything but a string is rejected. */
+function optFr(v: unknown, field: string): string | undefined {
+  if (v === undefined || v === null) return undefined;
+  if (typeof v !== 'string') throw new HttpsError('invalid-argument', `Invalid ${field}`);
+  return v.trim() ? v.trim() : undefined;
+}
 function str(v: unknown, field: string): string {
   if (typeof v !== 'string' || v.trim() === '') throw new HttpsError('invalid-argument', `Missing ${field}`);
   return v;
@@ -32,6 +38,8 @@ export function validateStyle(input: unknown): Style {
   return {
     slug, name: str(s.name, 'name'), description: str(s.description, 'description'),
     galleryImages, recipe,
+    ...(optFr(s.nameFr, 'nameFr') ? { nameFr: optFr(s.nameFr, 'nameFr') } : {}),
+    ...(optFr(s.descriptionFr, 'descriptionFr') ? { descriptionFr: optFr(s.descriptionFr, 'descriptionFr') } : {}),
     sortOrder: typeof s.sortOrder === 'number' ? s.sortOrder : 0,
     active: s.active !== false,
     ...(paint ? { paint } : {}),

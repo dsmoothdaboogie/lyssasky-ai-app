@@ -337,6 +337,18 @@ export function ConfigPage() {
               </div>
 
               <div className="admin-form-field">
+                <label htmlFor={`question-${qIndex}-prompt-fr`}>Prompt (French)</label>
+                <input
+                  id={`question-${qIndex}-prompt-fr`}
+                  type="text"
+                  lang="fr"
+                  value={q.promptFr ?? ''}
+                  placeholder={q.promptFr ? undefined : 'Needs a French translation'}
+                  onChange={(e) => updateQuestion(qIndex, { promptFr: e.target.value })}
+                />
+              </div>
+
+              <div className="admin-form-field">
                 <label htmlFor={`question-${qIndex}-type`}>Type</label>
                 <select
                   id={`question-${qIndex}-type`}
@@ -389,6 +401,16 @@ export function ConfigPage() {
                               updateOption(qIndex, optIndex, { label: e.target.value })
                             }
                             placeholder="label"
+                          />
+                          <input
+                            aria-label={`${q.id} option ${optIndex + 1} label (French)`}
+                            type="text"
+                            lang="fr"
+                            value={opt.labelFr ?? ''}
+                            onChange={(e) =>
+                              updateOption(qIndex, optIndex, { labelFr: e.target.value })
+                            }
+                            placeholder={opt.labelFr ? undefined : 'French label needed'}
                           />
                           <Button
                             variant="secondary"

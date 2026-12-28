@@ -45,6 +45,7 @@ export interface PaintColour {
   code: string;         // '' when the brand has none (Portola)
   hex: string;          // approximate swatch colour
   description: string;  // plain words, e.g. "pale warm grey-greige"
+  descriptionFr?: string; // the same in French, shown on French screens
   role: 'main' | 'alt' | 'accent';
   use?: string;         // accent use, e.g. "lower cabinets"
   url?: string;         // brand page it was verified on
@@ -87,7 +88,9 @@ export interface StyleRecipe {
 export interface Style {
   slug: string;
   name: string;
+  nameFr?: string;         // French name (customer-facing); English shown when blank
   description: string;
+  descriptionFr?: string;
   galleryImages: string[]; // URLs
   recipe: StyleRecipe;
   paint?: PaintColour[];   // main, alt, accent
@@ -110,10 +113,11 @@ export interface AppConfig {
   perkDays: number;        // 30
 }
 
-export interface QuestionOption { value: string; label: string; imageUrl?: string; description?: string; }
+export interface QuestionOption { value: string; label: string; labelFr?: string; imageUrl?: string; description?: string; descriptionFr?: string; }
 export interface QuestionDef {
   id: keyof QuestionnaireAnswers; // 'roomType' | 'styleSlug' | ...
   prompt: string;
+  promptFr?: string;
   type: 'single' | 'gallery' | 'text';
   required: boolean;
   options?: QuestionOption[]; // absent for 'text'

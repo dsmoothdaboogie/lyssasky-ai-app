@@ -38,6 +38,8 @@ export function StyleEditPage() {
   const [slug, setSlug] = useState('');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [nameFr, setNameFr] = useState('');
+  const [descriptionFr, setDescriptionFr] = useState('');
   const [active, setActive] = useState(true);
   const [sortOrder, setSortOrder] = useState(0);
   const [recipe, setRecipe] = useState<StyleRecipe>(emptyRecipe());
@@ -61,6 +63,8 @@ export function StyleEditPage() {
         setSlug(style.slug);
         setName(style.name);
         setDescription(style.description);
+        setNameFr(style.nameFr ?? '');
+        setDescriptionFr(style.descriptionFr ?? '');
         setActive(style.active);
         setSortOrder(style.sortOrder);
         setRecipe(style.recipe);
@@ -99,6 +103,8 @@ export function StyleEditPage() {
       slug: slug.trim(),
       name: name.trim(),
       description: description.trim(),
+      ...(nameFr.trim() ? { nameFr: nameFr.trim() } : {}),
+      ...(descriptionFr.trim() ? { descriptionFr: descriptionFr.trim() } : {}),
       galleryImages,
       recipe,
       sortOrder,
@@ -203,6 +209,17 @@ export function StyleEditPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
+          </div>
+
+          <div className="admin-form-field">
+            <label htmlFor="style-name-fr">Name (French)</label>
+            <input id="style-name-fr" type="text" lang="fr" value={nameFr} onChange={(e) => setNameFr(e.target.value)} />
+          </div>
+
+          <div className="admin-form-field">
+            <label htmlFor="style-description-fr">Description (French)</label>
+            <textarea id="style-description-fr" lang="fr" value={descriptionFr} onChange={(e) => setDescriptionFr(e.target.value)} />
+            <p className="text-muted">Shown to French-speaking customers. Leave blank to show the English.</p>
           </div>
 
           <div className="admin-form-field admin-form-field-checkbox">

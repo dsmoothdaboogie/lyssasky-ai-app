@@ -7,54 +7,54 @@
   },
   "styles": {
     "scandi": {
-      "main":   {"brand":"Benjamin Moore","name":"Classic Gray","code":"OC-23","hex":"#E3E0D7","description":"ultra-light warm grey, reads off-white","url":"https://www.benjaminmoore.com/en-ca/paint-colours/colour/oc-23/classic-gray"},
-      "alt":    {"brand":"Farrow & Ball","name":"Wimborne White","code":"No. 239","hex":"#F7F3E8","description":"soft just-off white, hint of warmth","url":"https://www.farrow-ball.com/ca/paint/wimborne-white"},
-      "accent": {"brand":"Farrow & Ball","name":"Pigeon","code":"No. 25","hex":"#9A9F94","description":"muted blue-grey with sage softness","url":"https://www.farrow-ball.com/ca/paint/pigeon","use":"bedroom feature wall or painted cabinetry"}
+      "main":   {"brand":"Benjamin Moore","name":"Classic Gray","code":"OC-23","hex":"#E3E0D7","description":"ultra-light warm grey, reads off-white","descriptionFr":"gris chaud ultra-pâle, presque blanc cassé","url":"https://www.benjaminmoore.com/en-ca/paint-colours/colour/oc-23/classic-gray"},
+      "alt":    {"brand":"Farrow & Ball","name":"Wimborne White","code":"No. 239","hex":"#F7F3E8","description":"soft just-off white, hint of warmth","descriptionFr":"blanc doux à peine cassé, une pointe de chaleur","url":"https://www.farrow-ball.com/ca/paint/wimborne-white"},
+      "accent": {"brand":"Farrow & Ball","name":"Pigeon","code":"No. 25","hex":"#9A9F94","description":"muted blue-grey with sage softness","descriptionFr":"bleu-gris feutré aux reflets de sauge","url":"https://www.farrow-ball.com/ca/paint/pigeon","use":"bedroom feature wall or painted cabinetry"}
     },
     "japandi": {
-      "main":   {"brand":"Portola Paints","name":"Figueroa (Roman Clay)","code":"","hex":"#D5D0C4","description":"ivory off-white, soft plaster texture","url":"https://portolapaints.com/products/figueroa-roman-clay"},
-      "alt":    {"brand":"Sherwin-Williams","name":"Shoji White","code":"SW 7042","hex":"#E6DFD3","description":"warm papery off-white, flat paint option","url":"https://www.sherwin-williams.com/en-us/color/color-family/white-paint-colors/sw7042-shoji-white"},
-      "accent": {"brand":"Sherwin-Williams","name":"Urbane Bronze","code":"SW 7048","hex":"#54504A","description":"warm charcoal with bronze-brown undertone","url":"https://www.sherwin-williams.com/en-us/color/color-family/neutral-paint-colors/sw7048-urbane-bronze","use":"interior doors, built-ins or lower cabinets"}
+      "main":   {"brand":"Portola Paints","name":"Figueroa (Roman Clay)","code":"","hex":"#D5D0C4","description":"ivory off-white, soft plaster texture","descriptionFr":"blanc cassé ivoire, texture douce de plâtre","url":"https://portolapaints.com/products/figueroa-roman-clay"},
+      "alt":    {"brand":"Sherwin-Williams","name":"Shoji White","code":"SW 7042","hex":"#E6DFD3","description":"warm papery off-white, flat paint option","descriptionFr":"blanc cassé chaud, papier de riz, fini mat possible","url":"https://www.sherwin-williams.com/en-us/color/color-family/white-paint-colors/sw7042-shoji-white"},
+      "accent": {"brand":"Sherwin-Williams","name":"Urbane Bronze","code":"SW 7048","hex":"#54504A","description":"warm charcoal with bronze-brown undertone","descriptionFr":"charbon chaud aux nuances bronze-brun","url":"https://www.sherwin-williams.com/en-us/color/color-family/neutral-paint-colors/sw7048-urbane-bronze","use":"interior doors, built-ins or lower cabinets"}
     },
     "mid_century": {
-      "main":   {"brand":"Sherwin-Williams","name":"Alabaster","code":"SW 7008","hex":"#EDEAE0","description":"soft creamy white, subtle beige","url":"https://www.sherwin-williams.com/en-us/color/color-family/white-paint-colors/sw7008-alabaster"},
-      "alt":    {"brand":"Benjamin Moore","name":"Navajo White","code":"OC-95","hex":"#EEE7D5","description":"warmer cream off-white, gently shaded","url":"https://www.benjaminmoore.com/en-ca/paint-colours/colour/oc-95/navajo-white"},
-      "accent": {"brand":"Farrow & Ball","name":"India Yellow","code":"No. 66","hex":"#CB9E59","description":"deep, dark mustard yellow","url":"https://www.farrow-ball.com/ca/paint/india-yellow","use":"single feature wall or a front door"}
+      "main":   {"brand":"Sherwin-Williams","name":"Alabaster","code":"SW 7008","hex":"#EDEAE0","description":"soft creamy white, subtle beige","descriptionFr":"blanc crème doux, légèrement beige","url":"https://www.sherwin-williams.com/en-us/color/color-family/white-paint-colors/sw7008-alabaster"},
+      "alt":    {"brand":"Benjamin Moore","name":"Navajo White","code":"OC-95","hex":"#EEE7D5","description":"warmer cream off-white, gently shaded","descriptionFr":"blanc cassé crème plus chaud, tout en nuances","url":"https://www.benjaminmoore.com/en-ca/paint-colours/colour/oc-95/navajo-white"},
+      "accent": {"brand":"Farrow & Ball","name":"India Yellow","code":"No. 66","hex":"#CB9E59","description":"deep, dark mustard yellow","descriptionFr":"jaune moutarde profond et foncé","url":"https://www.farrow-ball.com/ca/paint/india-yellow","use":"single feature wall or a front door"}
     },
     "modern_farmhouse": {
-      "main":   {"brand":"Benjamin Moore","name":"White Dove","code":"OC-17","hex":"#EFEEE5","description":"clean classic warm white","url":"https://www.benjaminmoore.com/en-ca/paint-colours/colour/oc-17/white-dove"},
-      "alt":    {"brand":"Portola Paints","name":"Kashmir (Lime Wash)","code":"","hex":"#F0E9E0","description":"pale warm cream, soft limewash movement","url":"https://portolapaints.com/products/kashmir-lime-wash"},
-      "accent": {"brand":"Sherwin-Williams","name":"Tricorn Black","code":"SW 6258","hex":"#2F2F30","description":"true neutral black","url":"https://www.sherwin-williams.com/en-us/color/color-family/neutral-paint-colors/sw6258-tricorn-black","use":"interior doors, window sashes and trim"}
+      "main":   {"brand":"Benjamin Moore","name":"White Dove","code":"OC-17","hex":"#EFEEE5","description":"clean classic warm white","descriptionFr":"blanc chaud classique et net","url":"https://www.benjaminmoore.com/en-ca/paint-colours/colour/oc-17/white-dove"},
+      "alt":    {"brand":"Portola Paints","name":"Kashmir (Lime Wash)","code":"","hex":"#F0E9E0","description":"pale warm cream, soft limewash movement","descriptionFr":"crème chaud pâle, effet de chaux tout en douceur","url":"https://portolapaints.com/products/kashmir-lime-wash"},
+      "accent": {"brand":"Sherwin-Williams","name":"Tricorn Black","code":"SW 6258","hex":"#2F2F30","description":"true neutral black","descriptionFr":"noir neutre véritable","url":"https://www.sherwin-williams.com/en-us/color/color-family/neutral-paint-colors/sw6258-tricorn-black","use":"interior doors, window sashes and trim"}
     },
     "boho": {
-      "main":   {"brand":"Sherwin-Williams","name":"Greek Villa","code":"SW 7551","hex":"#F0ECE2","description":"warm soft white, sunny undertone","url":"https://www.sherwin-williams.com/en-us/color/color-family/white-paint-colors/sw7551-greek-villa"},
-      "alt":    {"brand":"Portola Paints","name":"Angel's Landing (Roman Clay)","code":"","hex":"#DEBEA9","description":"soft washed terracotta, hint of blush","url":"https://portolapaints.com/products/angels-landing-roman-clay"},
-      "accent": {"brand":"Sherwin-Williams","name":"Cavern Clay","code":"SW 7701","hex":"#AC6B53","description":"earthy baked terracotta","url":"https://www.sherwin-williams.com/en-us/color/color-family/orange-paint-colors/sw7701-cavern-clay","use":"feature wall or arched alcove/headboard wall"}
+      "main":   {"brand":"Sherwin-Williams","name":"Greek Villa","code":"SW 7551","hex":"#F0ECE2","description":"warm soft white, sunny undertone","descriptionFr":"blanc chaud et doux, sous-ton ensoleillé","url":"https://www.sherwin-williams.com/en-us/color/color-family/white-paint-colors/sw7551-greek-villa"},
+      "alt":    {"brand":"Portola Paints","name":"Angel's Landing (Roman Clay)","code":"","hex":"#DEBEA9","description":"soft washed terracotta, hint of blush","descriptionFr":"terracotta délavée, pointe de rose","url":"https://portolapaints.com/products/angels-landing-roman-clay"},
+      "accent": {"brand":"Sherwin-Williams","name":"Cavern Clay","code":"SW 7701","hex":"#AC6B53","description":"earthy baked terracotta","descriptionFr":"terracotta cuite aux tons de terre","url":"https://www.sherwin-williams.com/en-us/color/color-family/orange-paint-colors/sw7701-cavern-clay","use":"feature wall or arched alcove/headboard wall"}
     },
     "coastal": {
-      "main":   {"brand":"Benjamin Moore","name":"Simply White","code":"OC-117","hex":"#F6F6ED","description":"crisp clean white, slight warmth","url":"https://www.benjaminmoore.com/en-ca/paint-colours/colour/oc-117/simply-white"},
-      "alt":    {"brand":"Sherwin-Williams","name":"Sea Salt","code":"SW 6204","hex":"#CDD2CA","description":"airy sea-glass green-grey","url":"https://www.sherwin-williams.com/en-us/color/color-family/green-paint-colors/sw6204-sea-salt"},
-      "accent": {"brand":"Farrow & Ball","name":"Oval Room Blue","code":"No. 85","hex":"#8B9D9B","description":"muted aged blue, grey-green cast","url":"https://www.farrow-ball.com/ca/paint/oval-room-blue","use":"kitchen island or lower cabinets"}
+      "main":   {"brand":"Benjamin Moore","name":"Simply White","code":"OC-117","hex":"#F6F6ED","description":"crisp clean white, slight warmth","descriptionFr":"blanc net et frais, légèrement chaud","url":"https://www.benjaminmoore.com/en-ca/paint-colours/colour/oc-117/simply-white"},
+      "alt":    {"brand":"Sherwin-Williams","name":"Sea Salt","code":"SW 6204","hex":"#CDD2CA","description":"airy sea-glass green-grey","descriptionFr":"vert-gris aérien, verre de mer","url":"https://www.sherwin-williams.com/en-us/color/color-family/green-paint-colors/sw6204-sea-salt"},
+      "accent": {"brand":"Farrow & Ball","name":"Oval Room Blue","code":"No. 85","hex":"#8B9D9B","description":"muted aged blue, grey-green cast","descriptionFr":"bleu vieilli feutré, reflets gris-vert","url":"https://www.farrow-ball.com/ca/paint/oval-room-blue","use":"kitchen island or lower cabinets"}
     },
     "industrial": {
-      "main":   {"brand":"Benjamin Moore","name":"Revere Pewter","code":"HC-172","hex":"#CBC6B8","description":"warm greige, balanced warm-cool","url":"https://www.benjaminmoore.com/en-ca/paint-colours/colour/hc-172/revere-pewter"},
-      "alt":    {"brand":"Farrow & Ball","name":"Worsted","code":"No. 284","hex":"#A59F97","description":"rich mid grey, no cold undertone","url":"https://www.farrow-ball.com/ca/paint/worsted"},
-      "accent": {"brand":"Sherwin-Williams","name":"Iron Ore","code":"SW 7069","hex":"#434341","description":"soft near-black charcoal","url":"https://www.sherwin-williams.com/en-us/color/color-family/neutral-paint-colors/sw7069-iron-ore","use":"feature wall behind TV/sofa or steel-look window trim"}
+      "main":   {"brand":"Benjamin Moore","name":"Revere Pewter","code":"HC-172","hex":"#CBC6B8","description":"warm greige, balanced warm-cool","descriptionFr":"grège chaud, équilibre chaud-froid","url":"https://www.benjaminmoore.com/en-ca/paint-colours/colour/hc-172/revere-pewter"},
+      "alt":    {"brand":"Farrow & Ball","name":"Worsted","code":"No. 284","hex":"#A59F97","description":"rich mid grey, no cold undertone","descriptionFr":"gris moyen riche, sans sous-ton froid","url":"https://www.farrow-ball.com/ca/paint/worsted"},
+      "accent": {"brand":"Sherwin-Williams","name":"Iron Ore","code":"SW 7069","hex":"#434341","description":"soft near-black charcoal","descriptionFr":"charbon doux presque noir","url":"https://www.sherwin-williams.com/en-us/color/color-family/neutral-paint-colors/sw7069-iron-ore","use":"feature wall behind TV/sofa or steel-look window trim"}
     },
     "traditional": {
-      "main":   {"brand":"Farrow & Ball","name":"Pointing","code":"No. 2003","hex":"#F7F1E3","description":"warm delicate cream white","url":"https://www.farrow-ball.com/ca/paint/pointing"},
-      "alt":    {"brand":"Benjamin Moore","name":"Edgecomb Gray","code":"HC-173","hex":"#D9D3C4","description":"light warm taupe-greige","url":"https://www.benjaminmoore.com/en-ca/paint-colours/colour/hc-173/edgecomb-gray"},
-      "accent": {"brand":"Sherwin-Williams","name":"Naval","code":"SW 6244","hex":"#2F3D4C","description":"deep muted navy","url":"https://www.sherwin-williams.com/en-us/color/color-family/blue-paint-colors/sw6244-naval","use":"lower cabinets, island or library built-ins"}
+      "main":   {"brand":"Farrow & Ball","name":"Pointing","code":"No. 2003","hex":"#F7F1E3","description":"warm delicate cream white","descriptionFr":"blanc crème chaud et délicat","url":"https://www.farrow-ball.com/ca/paint/pointing"},
+      "alt":    {"brand":"Benjamin Moore","name":"Edgecomb Gray","code":"HC-173","hex":"#D9D3C4","description":"light warm taupe-greige","descriptionFr":"grège taupe clair et chaud","url":"https://www.benjaminmoore.com/en-ca/paint-colours/colour/hc-173/edgecomb-gray"},
+      "accent": {"brand":"Sherwin-Williams","name":"Naval","code":"SW 6244","hex":"#2F3D4C","description":"deep muted navy","descriptionFr":"marine profond et feutré","url":"https://www.sherwin-williams.com/en-us/color/color-family/blue-paint-colors/sw6244-naval","use":"lower cabinets, island or library built-ins"}
     },
     "modern_traditional": {
-      "main":   {"brand":"Sherwin-Williams","name":"Pure White","code":"SW 7005","hex":"#EDECE6","description":"crisp versatile white, barely warm","url":"https://www.sherwin-williams.com/en-us/color/color-family/white-paint-colors/sw7005-pure-white"},
-      "alt":    {"brand":"Farrow & Ball","name":"Cornforth White","code":"No. 228","hex":"#D1CBC3","description":"soft pale grey, understated","url":"https://www.farrow-ball.com/ca/paint/cornforth-white"},
-      "accent": {"brand":"Benjamin Moore","name":"Hale Navy","code":"HC-154","hex":"#434B56","description":"classic deep navy","url":"https://www.benjaminmoore.com/en-ca/paint-colours/colour/hc-154/hale-navy","use":"interior doors, built-ins or a study/dining feature wall"}
+      "main":   {"brand":"Sherwin-Williams","name":"Pure White","code":"SW 7005","hex":"#EDECE6","description":"crisp versatile white, barely warm","descriptionFr":"blanc net et polyvalent, à peine chaud","url":"https://www.sherwin-williams.com/en-us/color/color-family/white-paint-colors/sw7005-pure-white"},
+      "alt":    {"brand":"Farrow & Ball","name":"Cornforth White","code":"No. 228","hex":"#D1CBC3","description":"soft pale grey, understated","descriptionFr":"gris pâle doux et discret","url":"https://www.farrow-ball.com/ca/paint/cornforth-white"},
+      "accent": {"brand":"Benjamin Moore","name":"Hale Navy","code":"HC-154","hex":"#434B56","description":"classic deep navy","descriptionFr":"marine profond classique","url":"https://www.benjaminmoore.com/en-ca/paint-colours/colour/hc-154/hale-navy","use":"interior doors, built-ins or a study/dining feature wall"}
     },
     "transitional": {
-      "main":   {"brand":"Benjamin Moore","name":"Balboa Mist","code":"OC-27","hex":"#DAD6CC","description":"pale warm grey-greige","url":"https://www.benjaminmoore.com/en-ca/paint-colours/colour/oc-27/balboa-mist"},
-      "alt":    {"brand":"Farrow & Ball","name":"Elephant's Breath","code":"No. 229","hex":"#CCBFB3","description":"warm mushroom grey, faint mauve","url":"https://www.farrow-ball.com/ca/paint/elephants-breath"},
-      "accent": {"brand":"Portola Paints","name":"Piano Room (Roman Clay)","code":"","hex":"#BAB6AB","description":"earthy mid greige, plaster texture","url":"https://portolapaints.com/products/piano-room-roman-clay","use":"textured feature wall behind bed or sofa"}
+      "main":   {"brand":"Benjamin Moore","name":"Balboa Mist","code":"OC-27","hex":"#DAD6CC","description":"pale warm grey-greige","descriptionFr":"gris-grège pâle et chaud","url":"https://www.benjaminmoore.com/en-ca/paint-colours/colour/oc-27/balboa-mist"},
+      "alt":    {"brand":"Farrow & Ball","name":"Elephant's Breath","code":"No. 229","hex":"#CCBFB3","description":"warm mushroom grey, faint mauve","descriptionFr":"gris champignon chaud, pointe de mauve","url":"https://www.farrow-ball.com/ca/paint/elephants-breath"},
+      "accent": {"brand":"Portola Paints","name":"Piano Room (Roman Clay)","code":"","hex":"#BAB6AB","description":"earthy mid greige, plaster texture","descriptionFr":"grège moyen terreux, texture de plâtre","url":"https://portolapaints.com/products/piano-room-roman-clay","use":"textured feature wall behind bed or sofa"}
     }
   }
 }

@@ -60,4 +60,18 @@ describe('admin styles', () => {
     expect(() => validateStyle({ ...style, paint: [{ brand: 'Behr', name: 'X', code: '', hex: '#FFFFFF', description: '', role: 'main' }] }))
       .toThrow(/brand/);
   });
+
+  it('saves French name and description', async () => {
+    await adminSaveStyleDoc(validateStyle({ ...style, slug: 'fr-style', nameFr: 'Scandinave', descriptionFr: 'Clair et aéré.' }));
+    const doc = (await db.collection('styles').doc('fr-style').get()).data()!;
+    expect(doc.nameFr).toBe('Scandinave');
+    expect(doc.descriptionFr).toBe('Clair et aéré.');
+  });
+  it('rejects a non-string nameFr', () => {
+    expect(() => validateStyle({ ...style, nameFr: 42 })).toThrow(/nameFr/);
+  });
+  it('keeps a paint swatch French description', () => {
+    const s = validateStyle({ ...style, paint: [{ brand: 'Benjamin Moore', name: 'Classic Gray', code: 'OC-23', hex: '#E3E0D7', description: 'warm grey', descriptionFr: 'gris chaud', role: 'main' }] });
+    expect(s.paint![0].descriptionFr).toBe('gris chaud');
+  });
 });

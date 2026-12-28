@@ -196,4 +196,15 @@ describe('StyleEditPage', () => {
       expect(await screen.findByText('styles-list-page')).toBeInTheDocument();
     });
   });
+
+  test('has French name and description inputs that save', async () => {
+    mockedFetchStyle.mockResolvedValue(makeStyle({ nameFr: 'Scandinave' }));
+    const user = userEvent.setup();
+    renderPage('/admin/styles/scandinavian');
+    expect(await screen.findByLabelText('Name (French)')).toHaveValue('Scandinave');
+    await user.type(screen.getByLabelText('Description (French)'), 'Bois clairs, neutres aérés.');
+    await user.click(screen.getByRole('button', { name: /save style/i }));
+    await waitFor(() => expect(mockedApiAdminSaveStyle).toHaveBeenCalledTimes(1));
+    expect(mockedApiAdminSaveStyle.mock.calls[0][0]).toMatchObject({ nameFr: 'Scandinave', descriptionFr: 'Bois clairs, neutres aérés.' });
+  });
 });

@@ -25,6 +25,8 @@ const BASE_STYLES: Style[] = [
     slug: 'scandi',
     name: 'Scandinavian',
     description: 'Light, airy, and functional — pale woods, soft textiles, and uncluttered calm.',
+    nameFr: 'Scandinave',
+    descriptionFr: 'Clair, aéré et fonctionnel : bois pâles, textiles doux et calme épuré.',
     galleryImages: [
       placeholderImage('#f5f1ea', '#8c7a63', 'Scandinavian 1'),
       placeholderImage('#eef0ee', '#5c6b5a', 'Scandinavian 2'),
@@ -44,6 +46,8 @@ const BASE_STYLES: Style[] = [
     slug: 'japandi',
     name: 'Japandi',
     description: 'Japanese restraint meets Scandinavian warmth — quiet, grounded, and intentional.',
+    nameFr: 'Japandi',
+    descriptionFr: 'La retenue japonaise rencontre la chaleur scandinave : calme, ancré et réfléchi.',
     galleryImages: [
       placeholderImage('#eae4d8', '#3f3a34', 'Japandi 1'),
       placeholderImage('#e5ded0', '#6b5b46', 'Japandi 2'),
@@ -63,6 +67,8 @@ const BASE_STYLES: Style[] = [
     slug: 'mid_century',
     name: 'Mid-Century Modern',
     description: 'Sculptural silhouettes, warm walnut, and confident color from the 1950s–60s revisited.',
+    nameFr: 'Moderne milieu de siècle',
+    descriptionFr: 'Silhouettes sculpturales, noyer chaleureux et couleurs affirmées des années 1950 et 1960, revisitées.',
     galleryImages: [
       placeholderImage('#e3c396', '#7a3b2e', 'Mid-Century 1'),
       placeholderImage('#d9a066', '#2e4034', 'Mid-Century 2'),
@@ -82,6 +88,8 @@ const BASE_STYLES: Style[] = [
     slug: 'modern_farmhouse',
     name: 'Modern Farmhouse',
     description: 'Crisp whites, reclaimed wood, and black metal accents — cozy and welcoming.',
+    nameFr: 'Ferme moderne',
+    descriptionFr: 'Blancs nets, bois récupéré et touches de métal noir : chaleureux et accueillant.',
     galleryImages: [
       placeholderImage('#f5f2ec', '#2b2b2b', 'Modern Farmhouse 1'),
       placeholderImage('#efe9df', '#4a4038', 'Modern Farmhouse 2'),
@@ -101,6 +109,8 @@ const BASE_STYLES: Style[] = [
     slug: 'boho',
     name: 'Warm Boho',
     description: 'Layered textiles, sun-warmed color, and natural texture for a relaxed, collected look.',
+    nameFr: 'Bohème chaleureux',
+    descriptionFr: 'Textiles superposés, couleurs ensoleillées et textures naturelles pour un look détendu et collectionné.',
     galleryImages: [
       placeholderImage('#e3b98a', '#8a3324', 'Warm Boho 1'),
       placeholderImage('#dba05f', '#5a3e2b', 'Warm Boho 2'),
@@ -120,6 +130,8 @@ const BASE_STYLES: Style[] = [
     slug: 'coastal',
     name: 'Coastal Calm',
     description: 'Breezy blues, driftwood textures, and natural light for an easy seaside feel.',
+    nameFr: 'Bord de mer apaisant',
+    descriptionFr: 'Bleus légers, textures de bois flotté et lumière naturelle pour une douce ambiance de bord de mer.',
     galleryImages: [
       placeholderImage('#eef4f5', '#3a6b78', 'Coastal Calm 1'),
       placeholderImage('#e6f0ef', '#2e4a52', 'Coastal Calm 2'),
@@ -139,6 +151,8 @@ const BASE_STYLES: Style[] = [
     slug: 'industrial',
     name: 'Soft Industrial',
     description: 'Raw materials softened with warmth — exposed textures balanced by comfort.',
+    nameFr: 'Industriel adouci',
+    descriptionFr: 'Matières brutes adoucies de chaleur : textures apparentes équilibrées par le confort.',
     galleryImages: [
       placeholderImage('#d9d4cb', '#2a2a2a', 'Soft Industrial 1'),
       placeholderImage('#c9c2b6', '#403a34', 'Soft Industrial 2'),
@@ -158,6 +172,8 @@ const BASE_STYLES: Style[] = [
     slug: 'traditional',
     name: 'Updated Traditional',
     description: 'Classic proportions and comfort refreshed with a lighter, more current touch.',
+    nameFr: 'Traditionnel revisité',
+    descriptionFr: 'Proportions classiques et confort, rafraîchis d’une touche plus légère et actuelle.',
     galleryImages: [
       placeholderImage('#f0ece3', '#5b4636', 'Updated Traditional 1'),
       placeholderImage('#e9e2d3', '#3f5646', 'Updated Traditional 2'),
@@ -177,6 +193,8 @@ const BASE_STYLES: Style[] = [
     slug: 'modern_traditional',
     name: 'Modern Traditional',
     description: 'Classic architecture and silhouettes made crisp and current with confident contrast and modern art.',
+    nameFr: 'Traditionnel moderne',
+    descriptionFr: 'Architecture et silhouettes classiques rendues nettes et actuelles, avec des contrastes affirmés et de l’art moderne.',
     galleryImages: [
       placeholderImage('#f2efe9', '#1f2a36', 'Modern Traditional 1'),
       placeholderImage('#ece7df', '#2b2b2b', 'Modern Traditional 2'),
@@ -196,6 +214,8 @@ const BASE_STYLES: Style[] = [
     slug: 'transitional',
     name: 'Transitional',
     description: 'The calm middle ground between classic and contemporary: tonal neutrals, soft curves and rich texture.',
+    nameFr: 'Transitionnel',
+    descriptionFr: 'Le juste milieu apaisant entre classique et contemporain : neutres ton sur ton, courbes douces et textures riches.',
     galleryImages: [
       placeholderImage('#efebe4', '#7d7468', 'Transitional 1'),
       placeholderImage('#e8e4dc', '#4f4a44', 'Transitional 2'),

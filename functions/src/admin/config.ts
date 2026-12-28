@@ -13,10 +13,22 @@ function str(v: unknown, field: string): string {
   return v;
 }
 
+/** Optional French text: absent/blank drops it (English shows), anything but a string is rejected. */
+function optFr(v: unknown, field: string): string | undefined {
+  if (v === undefined || v === null) return undefined;
+  if (typeof v !== 'string') throw new HttpsError('invalid-argument', `Invalid ${field}`);
+  return v.trim() ? v.trim() : undefined;
+}
+
 function validateOption(v: unknown, field: string): QuestionOption {
   if (typeof v !== 'object' || v === null) throw new HttpsError('invalid-argument', `Invalid ${field}`);
   const o = v as Record<string, unknown>;
-  return { value: str(o.value, `${field}.value`), label: str(o.label, `${field}.label`) };
+  const out: QuestionOption = { value: str(o.value, `${field}.value`), label: str(o.label, `${field}.label`) };
+  const labelFr = optFr(o.labelFr, `${field}.labelFr`);
+  const descriptionFr = optFr(o.descriptionFr, `${field}.descriptionFr`);
+  if (labelFr) out.labelFr = labelFr;
+  if (descriptionFr) out.descriptionFr = descriptionFr;
+  return out;
 }
 
 function validateQuestionDef(v: unknown, index: number): QuestionDef {
@@ -45,6 +57,8 @@ function validateQuestionDef(v: unknown, index: number): QuestionDef {
     type: type as QuestionDef['type'],
     required: q.required,
   };
+  const promptFr = optFr(q.promptFr, `questionnaire[${index}].promptFr`);
+  if (promptFr) def.promptFr = promptFr;
   if (q.options !== undefined) {
     if (!Array.isArray(q.options)) {
       throw new HttpsError('invalid-argument', `Invalid questionnaire[${index}].options`);

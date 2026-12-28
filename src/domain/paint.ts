@@ -50,6 +50,7 @@ export function validatePaint(raw: unknown): PaintColour[] {
       brand: c.brand as string, name: c.name.trim(), code: typeof c.code === 'string' ? c.code : '',
       hex: c.hex, description: typeof c.description === 'string' ? c.description : '', role: c.role as PaintColour['role'],
     };
+    if (typeof c.descriptionFr === 'string' && c.descriptionFr.trim()) out.descriptionFr = c.descriptionFr.trim();
     if (typeof c.use === 'string' && c.use) out.use = c.use;
     if (typeof c.url === 'string' && c.url) out.url = c.url;
     return out;

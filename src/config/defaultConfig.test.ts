@@ -26,4 +26,11 @@ describe('DEFAULT_CONFIG', () => {
     expect(DEFAULT_CONFIG.notifyEmail).toMatch(/@/);
     expect(DEFAULT_CONFIG.featureFlags).toBeTypeOf('object');
   });
+
+  it('has French for every default question and option', () => {
+    for (const q of DEFAULT_CONFIG.questionnaire) {
+      expect(q.promptFr?.trim(), q.id).toBeTruthy();
+      for (const o of q.options ?? []) expect(o.labelFr?.trim(), `${q.id}.${o.value}`).toBeTruthy();
+    }
+  });
 });

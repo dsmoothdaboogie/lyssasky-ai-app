@@ -93,4 +93,21 @@ describe('ConfigPage', () => {
       perkDays: 30,
     });
   });
+
+  test('has French prompt and option label inputs that save', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByDisplayValue(DEFAULT_CONFIG.questionnaire[0].prompt);
+    const promptFr = screen.getByLabelText('Prompt (French)', { selector: '#question-0-prompt-fr' });
+    await user.clear(promptFr);
+    await user.type(promptFr, 'Quelle pièce?');
+    const labelFr = screen.getByLabelText('roomType option 1 label (French)');
+    await user.clear(labelFr);
+    await user.type(labelFr, 'Salon');
+    await user.click(screen.getByRole('button', { name: /save/i }));
+    await waitFor(() => expect(mockedApiAdminUpdateConfig).toHaveBeenCalledTimes(1));
+    const q = mockedApiAdminUpdateConfig.mock.calls[0][0].questionnaire![0];
+    expect(q.promptFr).toBe('Quelle pièce?');
+    expect(q.options![0].labelFr).toBe('Salon');
+  });
 });

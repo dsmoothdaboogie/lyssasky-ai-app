@@ -62,4 +62,17 @@ describe('validateConfigPatch — Room Pass fields', () => {
   ])('rejects %j', (patch, msg) => {
     expect(() => validateConfigPatch(patch)).toThrow(msg);
   });
+
+  it('saves French prompts and option labels', async () => {
+    const q = DEFAULT_CONFIG.questionnaire.map((x) => ({ ...x, promptFr: `FR ${x.prompt}`, options: x.options?.map((o) => ({ ...o, labelFr: `FR ${o.label}` })) }));
+    const patch = validateConfigPatch({ questionnaire: q });
+    await adminUpdateConfigDoc(patch);
+    const stored = (await db.collection('config').doc('app').get()).data()!;
+    expect(stored.questionnaire[0].promptFr).toBe(`FR ${DEFAULT_CONFIG.questionnaire[0].prompt}`);
+    expect(stored.questionnaire[0].options[0].labelFr).toBe(`FR ${DEFAULT_CONFIG.questionnaire[0].options![0].label}`);
+  });
+  it('rejects a non-string labelFr', () => {
+    const q = [{ ...DEFAULT_CONFIG.questionnaire[0], options: [{ value: 'x', label: 'X', labelFr: 7 }] }];
+    expect(() => validateConfigPatch({ questionnaire: q })).toThrow(/labelFr/);
+  });
 });
