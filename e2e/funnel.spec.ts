@@ -8,7 +8,7 @@ import { runFunnelToResult } from './helpers';
  * === 'mock', the seeded default), so the whole flow completes offline in a
  * few seconds without ever touching Gemini or Stripe.
  *
- * Landing -> upload -> questionnaire -> email -> mock checkout (simulate
+ * Landing -> upload -> about room (skipped) -> room read -> questionnaire -> email -> mock checkout (simulate
  * success) -> wait -> result (rate) -> booking.
  */
 test('completes the full customer funnel end to end', async ({ page }) => {

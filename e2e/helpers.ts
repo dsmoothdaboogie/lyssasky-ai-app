@@ -14,7 +14,14 @@ export const FIXTURE_PHOTO = path.join(__dirname, 'fixtures', 'room.jpg');
  * cross-device emailed-link path) so the funnel-walkthrough steps only live
  * in one place.
  */
-export async function runFunnelToResult(page: Page): Promise<{ leadId: string; email: string }> {
+export interface FunnelOptions {
+  /** Fill the optional about-your-room step; skipped when omitted. */
+  intake?: { challenges: string[]; change?: string; keep?: string };
+  /** Runs on the questionnaire after the style is picked (e.g. walls choice). */
+  afterStyle?: (page: Page) => Promise<void>;
+}
+
+export async function runFunnelToResult(page: Page, opts: FunnelOptions = {}): Promise<{ leadId: string; email: string }> {
   // --- Landing ---
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'See your room, restyled' })).toBeVisible();
@@ -23,6 +30,25 @@ export async function runFunnelToResult(page: Page): Promise<{ leadId: string; e
   // --- Upload ---
   await expect(page).toHaveURL(/\/upload$/);
   await page.locator('#photo-upload').setInputFiles(FIXTURE_PHOTO);
+
+  // --- About your room (optional) ---
+  await expect(page).toHaveURL(/\/about-room$/, { timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: 'Tell Marjorie about your room' })).toBeVisible();
+  if (opts.intake) {
+    const group = page.getByRole('group', { name: /biggest challenge/i });
+    for (const label of opts.intake.challenges) await group.getByRole('button', { name: label, exact: true }).click();
+    if (opts.intake.change) await page.getByLabel('What would you like to change?').fill(opts.intake.change);
+    if (opts.intake.keep) await page.getByLabel('Anything you love and want to keep?').fill(opts.intake.keep);
+    await page.getByRole('button', { name: 'Continue' }).click();
+  } else {
+    await page.getByRole('button', { name: 'Skip for now' }).click();
+  }
+
+  // --- What Marjorie notices (mock notes in emulator mode) ---
+  await expect(page).toHaveURL(/\/room-read$/);
+  await expect(page.getByRole('heading', { name: 'What Marjorie notices' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('.room-read-notes li')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Choose your style' }).click();
 
   // --- Questionnaire ---
   await expect(page).toHaveURL(/\/questionnaire$/, { timeout: 15_000 });
@@ -36,6 +62,7 @@ export async function runFunnelToResult(page: Page): Promise<{ leadId: string; e
   const styleGroup = page.getByRole('group', { name: 'Pick a style that speaks to you' });
   await expect(styleGroup.getByRole('button').first()).toBeVisible();
   await styleGroup.getByRole('button').first().click();
+  if (opts.afterStyle) await opts.afterStyle(page);
 
   await page
     .getByRole('group', { name: "What's the mood?" })

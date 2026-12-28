@@ -36,7 +36,7 @@ export async function saveIntakeDoc(leadId: string, uid: string, raw: unknown): 
 }
 
 /** Records one Gemini room read for `uid`, or refuses when the 24-hour cap is used up. */
-async function useRoomRead(uid: string, now: number): Promise<void> {
+async function reserveRoomRead(uid: string, now: number): Promise<void> {
   const ref = db.collection('roomReadUsage').doc(uid);
   await db.runTransaction(async (tx) => {
     const times = (((await tx.get(ref)).data()?.times ?? []) as number[]).filter((t) => t > now - DAY_MS);
@@ -59,7 +59,7 @@ export async function getRoomReadDoc(
   const apiKey = process.env.GEMINI_API_KEY;
   let result: Omit<RoomRead, 'createdAt'>;
   if (cfg.generationMode === 'gemini' && apiKey) {
-    await useRoomRead(uid, now);
+    await reserveRoomRead(uid, now);
     const file = storage.bucket().file(lead.originalPhotoPath);
     const [[bytes], [meta]] = await Promise.all([file.download(), file.getMetadata()]);
     const photo = { bytes, mimeType: meta.contentType ?? 'image/jpeg' };
