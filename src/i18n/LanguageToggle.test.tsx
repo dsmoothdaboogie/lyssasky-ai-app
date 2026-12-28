@@ -55,7 +55,7 @@ describe('LanguageToggle', () => {
     const user = userEvent.setup();
     renderToggle();
     await user.click(await screen.findByRole('button', { name: 'FR' }));
-    expect(screen.getByTestId('state')).toHaveTextContent("Conditions d'utilisation");
+    expect(screen.getByTestId('state')).toHaveTextContent('Conditions d’utilisation');
     expect(document.documentElement.lang).toBe('fr');
     expect(screen.getByRole('button', { name: 'FR' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('group', { name: 'Langue' })).toBeInTheDocument();

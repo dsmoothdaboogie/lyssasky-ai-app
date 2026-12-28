@@ -10,8 +10,6 @@ import { useLang } from '../i18n/useLang';
 import type { QuestionnaireAnswers } from '../domain/types';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const GENERIC_ERROR = "Something went wrong on our end — please try again in a moment.";
-
 /**
  * Funnel step 5: capture the customer's email before handing off to
  * checkout. Persists the (by-now-complete) questionnaire answers together
@@ -24,7 +22,7 @@ const GENERIC_ERROR = "Something went wrong on our end — please try again in a
  */
 export function EmailStep() {
   const { leadId, answers, setEmail } = useFunnelState();
-  const { lang } = useLang();
+  const { t, lang } = useLang();
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -41,17 +39,17 @@ export function EmailStep() {
     const trimmed = value.trim();
 
     if (!EMAIL_RE.test(trimmed)) {
-      setError("That doesn't look like a valid email — mind double-checking it?");
+      setError(t.email.invalid);
       return;
     }
 
     if (!agreed) {
-      setError('Please agree to the Terms of Use to continue.');
+      setError(t.email.mustAgree);
       return;
     }
 
     if (!leadId) {
-      setError(GENERIC_ERROR);
+      setError(t.email.generic);
       return;
     }
 
@@ -68,7 +66,7 @@ export function EmailStep() {
       const { checkoutUrl } = await apiStartCheckout(leadId);
       redirectTo(checkoutUrl);
     } catch {
-      setError(GENERIC_ERROR);
+      setError(t.email.generic);
       setIsSubmitting(false);
     }
   };
@@ -76,20 +74,17 @@ export function EmailStep() {
   return (
     <FunnelLayout step={5} totalSteps={7}>
       <section>
-        <h1>Where should we send your <em>design</em>?</h1>
-        <p>
-          We'll email you the moment your room is ready, with no pressure to
-          buy anything else. Styling tips only if you ask for them.
-        </p>
+        <h1>{t.email.title}<em>{t.email.titleEm}</em>{lang === 'fr' ? '\u00a0?' : '?'}</h1>
+        <p>{t.email.lede}</p>
 
         <form onSubmit={handleSubmit} noValidate>
-          <label htmlFor="email-input">Email address</label>
+          <label htmlFor="email-input">{t.email.label}</label>
           <input
             id="email-input"
             type="email"
             inputMode="email"
             autoComplete="email"
-            placeholder="you@example.com"
+            placeholder={t.email.placeholder}
             value={value}
             onChange={onChange}
             disabled={isSubmitting}
@@ -105,10 +100,9 @@ export function EmailStep() {
               onChange={(e) => { setAgreed(e.target.checked); if (error) setError(null); }}
             />
             <span>
-              I agree to the{' '}
-              <a href="/terms" target="_blank" rel="noopener">Terms of Use</a> and{' '}
-              <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>, and I understand
-              the images are AI concepts for inspiration only.
+              {t.email.agreeStart}
+              <a href="/terms" target="_blank" rel="noopener">{t.layout.terms}</a>{t.email.agreeAnd}
+              <a href="/privacy" target="_blank" rel="noopener">{t.layout.privacy}</a>{t.email.agreeEnd}
             </span>
           </label>
 
@@ -119,7 +113,7 @@ export function EmailStep() {
               disabled={isSubmitting}
               onChange={(e) => setTips(e.target.checked)}
             />
-            <span>Send me occasional styling tips and offers from Lyssasky. Unsubscribe anytime.</span>
+            <span>{t.email.tips}</span>
           </label>
 
           {error && (
@@ -130,7 +124,7 @@ export function EmailStep() {
 
           {isSubmitting && (
             <p role="status" className="text-muted" style={{ marginTop: 'var(--space-2)' }}>
-              Getting things ready…
+              {t.email.preparing}
             </p>
           )}
 
@@ -139,7 +133,7 @@ export function EmailStep() {
             disabled={isSubmitting}
             style={{ marginTop: 'var(--space-5)', width: '100%' }}
           >
-            {isSubmitting ? 'Just a moment…' : 'Continue'}
+            {isSubmitting ? t.common.justAMoment : t.common.continue}
           </Button>
         </form>
       </section>

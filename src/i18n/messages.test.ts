@@ -11,7 +11,7 @@ function leaves(a: Record<string, unknown>, b: Record<string, unknown>, prefix =
 }
 const render = (v: unknown) => (typeof v === 'function' ? (v as (...a: string[]) => string)('{a}', '{b}', '{c}') : v);
 // Words that are the same in both languages.
-const SAME = new Set(['Lyssasky', 'EN', 'FR']);
+const SAME = new Set(['Lyssasky', 'EN', 'FR', 'design']);
 
 describe('messages', () => {
   const all = leaves(en as unknown as Record<string, unknown>, fr as unknown as Record<string, unknown>);

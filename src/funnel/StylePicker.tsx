@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../components/Button';
+import { useLang } from '../i18n/useLang';
 
 export interface PickerStyle { slug: string; name: string; imageUrl?: string }
 export interface PickerMood { value: string; label: string }
@@ -19,15 +20,16 @@ export function StylePicker({
   busy: boolean;
   onSubmit(styleSlug: string, colorMood: string): void;
 }) {
+  const { t } = useLang();
   const [styleSlug, setStyleSlug] = useState<string | null>(null);
   const [colorMood, setColorMood] = useState<string | null>(null);
 
   return (
     <div>
-      <h3>Pick a style</h3>
+      <h3>{t.picker.pickStyle}</h3>
       <div
         role="group"
-        aria-label="Pick a style"
+        aria-label={t.picker.pickStyle}
         style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 'var(--space-3)' }}
       >
         {styles.map((s) => {
@@ -50,14 +52,14 @@ export function StylePicker({
                 />
               )}
               <strong>{s.name}</strong>
-              {tried && <span className="text-muted" style={{ fontSize: '0.85rem' }}> · tried</span>}
+              {tried && <span className="text-muted" style={{ fontSize: '0.85rem' }}>{t.picker.tried}</span>}
             </button>
           );
         })}
       </div>
 
-      <h3 style={{ marginTop: 'var(--space-4)' }}>Pick a mood</h3>
-      <div role="group" aria-label="Pick a mood" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+      <h3 style={{ marginTop: 'var(--space-4)' }}>{t.picker.pickMood}</h3>
+      <div role="group" aria-label={t.picker.pickMood} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
         {moods.map((m) => {
           const selected = colorMood === m.value;
           return (
@@ -80,7 +82,7 @@ export function StylePicker({
         disabled={busy || !styleSlug || !colorMood}
         style={{ marginTop: 'var(--space-4)', width: '100%' }}
       >
-        {busy ? 'Styling…' : 'Restyle'}
+        {busy ? t.picker.styling : t.picker.restyle}
       </Button>
     </div>
   );

@@ -7,8 +7,7 @@ import { apiConfirmPaymentMock, fetchAppConfig } from '../firebase/api';
 import { DEFAULT_CONFIG } from '../config/defaultConfig';
 import { formatPrice } from '../domain/price';
 import type { AppConfig } from '../domain/types';
-
-const GENERIC_ERROR = "Something went wrong on our end — please try again in a moment.";
+import { useLang } from '../i18n/useLang';
 
 /**
  * Stand-in for Stripe Checkout while Phase 1 runs in mock payment mode.
@@ -26,6 +25,7 @@ export function MockCheckoutPage() {
   const [searchParams] = useSearchParams();
   const { setLeadId } = useFunnelState();
   const navigate = useNavigate();
+  const { t, lang } = useLang();
   const [isConfirming, setIsConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Defaults first so the card never renders blank; admin settings replace
@@ -47,13 +47,10 @@ export function MockCheckoutPage() {
     return (
       <FunnelLayout>
         <section>
-          <h1>Something went wrong</h1>
-          <p>
-            We couldn't find your checkout session. No worries — let's start
-            fresh.
-          </p>
+          <h1>{t.checkout.missingTitle}</h1>
+          <p>{t.checkout.missingBody}</p>
           <Link to="/" className="btn btn-primary">
-            Start over
+            {t.checkout.startOver}
           </Link>
         </section>
       </FunnelLayout>
@@ -68,7 +65,7 @@ export function MockCheckoutPage() {
       setLeadId(lead);
       navigate(`/wait?lead=${lead}`);
     } catch {
-      setError(GENERIC_ERROR);
+      setError(t.checkout.generic);
       setIsConfirming(false);
     }
   };
@@ -80,24 +77,19 @@ export function MockCheckoutPage() {
   return (
     <FunnelLayout step={6} totalSteps={7}>
       <section>
-        <h1>Almost there</h1>
-        <p className="text-muted" style={{ fontSize: '0.9rem' }}>
-          This is a mock/test checkout — it stands in for our real payment
-          provider while we're in preview mode. No card is ever charged here.
-        </p>
+        <h1>{t.checkout.title}</h1>
+        <p className="text-muted" style={{ fontSize: '0.9rem' }}>{t.checkout.mockNote}</p>
 
         <div className="card" style={{ padding: 'var(--space-4)', marginTop: 'var(--space-4)' }}>
-          <p style={{ fontWeight: 600, marginBottom: 'var(--space-2)' }}>Room Pass</p>
-          <p style={{ fontSize: '1.5rem', margin: 0 }}>{formatPrice(config.priceCents)} {config.currency}</p>
+          <p style={{ fontWeight: 600, marginBottom: 'var(--space-2)' }}>{t.checkout.product}</p>
+          <p style={{ fontSize: '1.5rem', margin: 0 }}>{formatPrice(config.priceCents, lang)} {config.currency}</p>
           <ul className="text-muted" style={{ marginTop: 'var(--space-2)', paddingLeft: '1.2em' }}>
             {config.passRestyles > 0 && (
-              <li>
-                Your first restyle preview, plus {config.passRestyles === 1 ? '1 more look' : `up to ${config.passRestyles} more looks`}
-              </li>
+              <li>{t.checkout.moreLooks(config.passRestyles)}</li>
             )}
-            <li>{config.passDays} days to explore styles and moods</li>
-            <li>A free 15-min chat with Marjorie</li>
-            <li>{config.perkDiscountPct}% off Virtual Styling or Room Refresh</li>
+            <li>{t.checkout.days(config.passDays)}</li>
+            <li>{t.checkout.chat}</li>
+            <li>{t.checkout.discount(config.perkDiscountPct)}</li>
           </ul>
         </div>
 
@@ -109,13 +101,13 @@ export function MockCheckoutPage() {
 
         {isConfirming && (
           <p role="status" className="text-muted" style={{ marginTop: 'var(--space-3)' }}>
-            Confirming your payment…
+            {t.checkout.confirming}
           </p>
         )}
 
         <div style={{ display: 'grid', gap: 'var(--space-3)', marginTop: 'var(--space-5)' }}>
           <Button onClick={handleSuccess} disabled={isConfirming} style={{ width: '100%' }}>
-            {isConfirming ? 'Just a moment…' : 'Simulate success'}
+            {isConfirming ? t.common.justAMoment : t.checkout.simulateSuccess}
           </Button>
           <Button
             variant="secondary"
@@ -123,12 +115,11 @@ export function MockCheckoutPage() {
             disabled={isConfirming}
             style={{ width: '100%' }}
           >
-            Simulate cancel
+            {t.checkout.simulateCancel}
           </Button>
         </div>
         <p className="text-muted" style={{ marginTop: 'var(--space-3)', fontSize: '0.85rem' }}>
-          No worries if you're not ready — you can come back and pick up right
-          where you left off.
+          {t.checkout.comeBack}
         </p>
       </section>
     </FunnelLayout>

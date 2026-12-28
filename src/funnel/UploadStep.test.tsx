@@ -153,7 +153,7 @@ describe('UploadStep', () => {
     expect(screen.getByRole('button', { name: 'Choisir une photo' })).toBeInTheDocument();
     const notice = screen.getByText(/Votre photo est traitée par l’IA de Google/).closest('p')!;
     expect(within(notice).getByRole('link', { name: 'Politique de confidentialité' })).toHaveAttribute('href', '/privacy');
-    expect(within(notice).getByRole('link', { name: "Conditions d'utilisation" })).toHaveAttribute('href', '/terms');
+    expect(within(notice).getByRole('link', { name: 'Conditions d’utilisation' })).toHaveAttribute('href', '/terms');
   });
 
   it('shows a French error for a non-image file', async () => {

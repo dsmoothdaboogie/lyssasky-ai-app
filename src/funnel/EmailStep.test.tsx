@@ -8,6 +8,7 @@ import { apiUpdateLeadAnswers, apiStartCheckout } from '../firebase/api';
 import { redirectTo } from './redirect';
 import type { QuestionnaireAnswers } from '../domain/types';
 import { TERMS_VERSION } from '../legal/terms';
+import { renderWithLang } from '../i18n/testUtils';
 
 const FAKE_ANSWERS: QuestionnaireAnswers = {
   roomType: 'living_room',
@@ -134,5 +135,32 @@ describe('EmailStep', () => {
     renderEmailStep();
     await screen.findByLabelText(/email address/i);
     expect(screen.queryByText(/no spam, ever/i)).not.toBeInTheDocument();
+  });
+});
+
+describe('EmailStep in French', () => {
+  beforeEach(() => vi.clearAllMocks());
+  const renderFr = () => renderWithLang(<Seed><EmailStep /></Seed>, 'fr', { route: '/email' });
+
+  it('French consent box and tips box', async () => {
+    renderFr();
+    expect(await screen.findByLabelText('Adresse courriel')).toBeInTheDocument();
+    const consent = screen.getByRole('checkbox', { name: /J’accepte les Conditions d’utilisation/ }).closest('label')!;
+    expect(within(consent).getByRole('link', { name: 'Conditions d’utilisation' })).toHaveAttribute('href', '/terms');
+    expect(within(consent).getByRole('link', { name: 'Politique de confidentialité' })).toHaveAttribute('href', '/privacy');
+    expect(screen.getByRole('checkbox', { name: /conseils déco et des offres de Lyssasky/ })).not.toBeChecked();
+  });
+
+  it('submitting in French sends termsLang fr and lang fr', async () => {
+    const user = userEvent.setup();
+    renderFr();
+    await user.type(await screen.findByLabelText('Adresse courriel'), 'client@example.com');
+    await user.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Veuillez accepter les Conditions d’utilisation');
+    await user.click(screen.getByRole('checkbox', { name: /J’accepte les Conditions d’utilisation/ }));
+    await user.click(screen.getByRole('button', { name: 'Continuer' }));
+    await waitFor(() =>
+      expect(apiUpdateLeadAnswers).toHaveBeenCalledWith('l1', FAKE_ANSWERS, 'client@example.com', { termsVersion: TERMS_VERSION, marketingOptIn: false, termsLang: 'fr', lang: 'fr' })
+    );
   });
 });

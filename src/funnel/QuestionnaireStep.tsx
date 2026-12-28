@@ -7,6 +7,8 @@ import { fetchAppConfig, fetchActiveStyles } from '../firebase/api';
 import { DEFAULT_CONFIG } from '../config/defaultConfig';
 import { WallsChoice } from './WallsChoice';
 import type { AppConfig, QuestionDef, QuestionnaireAnswers, Style } from '../domain/types';
+import { useLang } from '../i18n/useLang';
+import { localized } from '../i18n/lang';
 
 /**
  * Funnel step 4: a config-driven questionnaire. The set of questions (and
@@ -17,6 +19,7 @@ import type { AppConfig, QuestionDef, QuestionnaireAnswers, Style } from '../dom
 export function QuestionnaireStep() {
   const navigate = useNavigate();
   const { answers, mergeAnswers } = useFunnelState();
+  const { t, lang } = useLang();
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [styles, setStyles] = useState<Style[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,18 +54,30 @@ export function QuestionnaireStep() {
     if (!config) return [];
     // `keep` is asked on the about-your-room step now.
     return config.questionnaire.filter((q) => q.id !== 'keep').map((q) => {
-      if (q.id !== 'styleSlug') return q;
+      const prompt = localized(q.prompt, q.promptFr, lang);
+      if (q.id !== 'styleSlug') {
+        return {
+          ...q,
+          prompt,
+          options: q.options?.map((o) => ({
+            ...o,
+            label: localized(o.label, o.labelFr, lang),
+            description: o.description === undefined ? undefined : localized(o.description, o.descriptionFr, lang),
+          })),
+        };
+      }
       return {
         ...q,
+        prompt,
         options: styles.map((s) => ({
           value: s.slug,
-          label: s.name,
+          label: localized(s.name, s.nameFr, lang),
           imageUrl: s.galleryImages[0],
-          description: s.description,
+          description: localized(s.description, s.descriptionFr, lang),
         })),
       };
     });
-  }, [config, styles]);
+  }, [config, styles, lang]);
 
   const isComplete = useMemo(() => {
     return questions
@@ -97,7 +112,7 @@ export function QuestionnaireStep() {
   if (loading) {
     return (
       <FunnelLayout step={4} totalSteps={7}>
-        <p role="status">Loading your questionnaire…</p>
+        <p role="status">{t.questionnaire.loading}</p>
       </FunnelLayout>
     );
   }
@@ -105,8 +120,8 @@ export function QuestionnaireStep() {
   return (
     <FunnelLayout step={4} totalSteps={7}>
       <section>
-        <h1>Tell us about your <em>space</em></h1>
-        <p>A few quick questions so we can style your room just right.</p>
+        <h1>{t.questionnaire.title}<em>{t.questionnaire.titleEm}</em></h1>
+        <p>{t.questionnaire.lede}</p>
 
         {questions.map((q) => (
           <div key={q.id}>
@@ -117,7 +132,7 @@ export function QuestionnaireStep() {
             />
             {q.id === 'styleSlug' && chosenStyle && (
               <WallsChoice
-                style={chosenStyle}
+                style={{ ...chosenStyle, name: localized(chosenStyle.name, chosenStyle.nameFr, lang) }}
                 walls={answers.walls}
                 wallColour={answers.wallColour}
                 onChange={(walls, wallColour) => { autoKeep.current = false; mergeAnswers({ walls, wallColour }); }}
@@ -132,7 +147,7 @@ export function QuestionnaireStep() {
           disabled={!isComplete}
           style={{ marginTop: 'var(--space-5)', width: '100%' }}
         >
-          Continue
+          {t.common.continue}
         </Button>
       </section>
     </FunnelLayout>

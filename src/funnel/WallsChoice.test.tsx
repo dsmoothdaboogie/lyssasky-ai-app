@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { WallsChoice } from './WallsChoice';
 import type { PaintColour } from '../domain/types';
+import { renderWithLang } from '../i18n/testUtils';
 
 const paint: PaintColour[] = [
   { brand: 'Portola Paints', name: 'Figueroa (Roman Clay)', code: '', hex: '#D8CDBB', description: 'warm clay', role: 'main' },
@@ -47,5 +48,19 @@ describe('WallsChoice', () => {
     expect(screen.getByText('Walls:')).toBeInTheDocument();
     expect(screen.getByText('Alternative:')).toBeInTheDocument();
     expect(screen.getByText('Accent:')).toBeInTheDocument();
+  });
+});
+
+describe('WallsChoice in French', () => {
+  it('French role labels Murs : / Autre choix : / Accent :', () => {
+    renderWithLang(<WallsChoice style={style} walls="style" onChange={() => {}} />, 'fr');
+    expect(screen.getByRole('group', { name: 'Vos murs' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Peinture Japandi/ })).toBeChecked();
+    expect(screen.getByText('Murs :')).toBeInTheDocument();
+    expect(screen.getByText('Autre choix :')).toBeInTheDocument();
+    expect(screen.getByText('Accent :')).toBeInTheDocument();
+    expect(screen.getByText(/expédiée des États-Unis/)).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Garder la couleur de mes murs' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'J’ai une couleur en tête' })).toBeInTheDocument();
   });
 });

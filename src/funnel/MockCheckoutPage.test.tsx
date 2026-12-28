@@ -5,6 +5,7 @@ import { FunnelProvider } from './useFunnelState';
 import { MockCheckoutPage } from './MockCheckoutPage';
 import { apiConfirmPaymentMock, apiLogEvent, fetchAppConfig } from '../firebase/api';
 import { DEFAULT_CONFIG } from '../config/defaultConfig';
+import { renderWithLang } from '../i18n/testUtils';
 
 vi.mock('../firebase/api', () => ({
   apiConfirmPaymentMock: vi.fn().mockResolvedValue({ ok: true }),
@@ -110,5 +111,28 @@ describe('MockCheckoutPage', () => {
     expect(screen.getByText('Your first restyle preview, plus up to 3 more looks')).toBeInTheDocument();
     expect(screen.getByText('10 days to explore styles and moods')).toBeInTheDocument();
     expect(screen.getByText('15% off Virtual Styling or Room Refresh')).toBeInTheDocument();
+  });
+});
+
+describe('MockCheckoutPage in French', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    (fetchAppConfig as ReturnType<typeof vi.fn>).mockResolvedValue(DEFAULT_CONFIG);
+  });
+
+  it('French price 5 $ and French pass summary', async () => {
+    renderWithLang(<MockCheckoutPage />, 'fr', { route: '/mock-checkout?lead=l1&session=mock_l1' });
+    expect(await screen.findByText(/^5 \$ CAD$/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Presque terminé' })).toBeInTheDocument();
+    expect(screen.getByText(/^Votre premier aperçu transformé, plus/)).toBeInTheDocument();
+    expect(screen.getByText(/jours pour explorer styles et ambiances$/)).toBeInTheDocument();
+    expect(screen.getByText(/de rabais sur le stylisme virtuel/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Simuler un paiement réussi' })).toBeInTheDocument();
+  });
+
+  it('French error state when the session is missing', async () => {
+    renderWithLang(<MockCheckoutPage />, 'fr', { route: '/mock-checkout' });
+    expect(await screen.findByText('Un problème est survenu')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Recommencer' })).toBeInTheDocument();
   });
 });

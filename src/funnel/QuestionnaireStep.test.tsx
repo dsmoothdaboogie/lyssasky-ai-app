@@ -6,6 +6,7 @@ import { QuestionnaireStep } from './QuestionnaireStep';
 import { fetchAppConfig, fetchActiveStyles } from '../firebase/api';
 import { DEFAULT_CONFIG } from '../config/defaultConfig';
 import type { Style } from '../domain/types';
+import { renderWithLang } from '../i18n/testUtils';
 
 const FAKE_STYLES: Style[] = [
   {
@@ -141,5 +142,42 @@ describe('QuestionnaireStep', () => {
     // "keep" is optional and should not block Continue.
     await user.click(continueBtn);
     await waitFor(() => expect(screen.getByText('Email screen')).toBeInTheDocument());
+  });
+});
+
+describe('QuestionnaireStep in French', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    (fetchAppConfig as ReturnType<typeof vi.fn>).mockResolvedValue(DEFAULT_CONFIG);
+    (fetchActiveStyles as ReturnType<typeof vi.fn>).mockResolvedValue(FAKE_STYLES.map((s) =>
+      s.slug === 'japandi' ? { ...s, nameFr: 'Japandi (FR)', descriptionFr: 'Le minimalisme japonais rencontre la chaleur scandinave.' } : s,
+    ));
+  });
+
+  it('renders prompts, options and style names in French', async () => {
+    renderWithLang(<QuestionnaireStep />, 'fr', { route: '/questionnaire' });
+    expect(await screen.findByRole('heading', { name: 'Quelle pièce allons-nous transformer\u00a0?' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Parlez-nous de votre espace');
+    expect(screen.getByRole('button', { name: 'Salon' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Choisissez le style qui vous ressemble' })).toBeInTheDocument();
+    expect(screen.getByText('Japandi (FR)')).toBeInTheDocument();
+    expect(screen.getByText('Le minimalisme japonais rencontre la chaleur scandinave.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continuer' })).toBeInTheDocument();
+  });
+
+  it('an option without labelFr shows its English label in French mode', async () => {
+    const config = structuredClone(DEFAULT_CONFIG);
+    const room = config.questionnaire.find((q) => q.id === 'roomType')!;
+    delete room.options![0].labelFr;
+    (fetchAppConfig as ReturnType<typeof vi.fn>).mockResolvedValue(config);
+    renderWithLang(<QuestionnaireStep />, 'fr', { route: '/questionnaire' });
+    expect(await screen.findByRole('button', { name: 'Living room' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Chambre' })).toBeInTheDocument();
+  });
+
+  it('a style without nameFr shows its English name', async () => {
+    renderWithLang(<QuestionnaireStep />, 'fr', { route: '/questionnaire' });
+    expect(await screen.findByText('Scandinavian')).toBeInTheDocument();
+    expect(screen.getByText('Light woods, soft neutrals, cozy minimalism.')).toBeInTheDocument();
   });
 });

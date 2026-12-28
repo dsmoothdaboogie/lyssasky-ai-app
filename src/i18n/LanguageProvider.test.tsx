@@ -38,7 +38,7 @@ describe('LanguageProvider', () => {
 
   it('forceLang fr gives French t and sets html lang to fr', () => {
     render(<LanguageProvider forceLang="fr"><Probe /></LanguageProvider>);
-    expect(screen.getByTestId('terms')).toHaveTextContent("Conditions d'utilisation");
+    expect(screen.getByTestId('terms')).toHaveTextContent('Conditions d’utilisation');
     expect(document.documentElement.lang).toBe('fr');
   });
 
