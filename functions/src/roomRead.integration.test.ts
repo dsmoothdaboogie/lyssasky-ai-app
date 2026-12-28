@@ -61,6 +61,7 @@ describe('getRoomReadDoc', () => {
     const id = await leadWithPhoto('m1');
     const r = await getRoomReadDoc(id, 'm1');
     expect(r.notes).toEqual(MOCK_ROOM_READ.notes);
+    expect(r.mock).toBe(true);
     expect((await read(id)).roomRead?.notes).toEqual(MOCK_ROOM_READ.notes);
     expect((await db.collection('roomReadUsage').doc('m1').get()).exists).toBe(false);
     const ev = await db.collection('events').where('leadId', '==', id).where('type', '==', 'room_read_shown').get();
@@ -116,6 +117,35 @@ describe('getRoomReadDoc', () => {
       const later = await getRoomReadDoc(await leadWithPhoto('g3'), 'g3', { readRoom: fake.readRoom, now: now + 24 * 3600_000 + 1 });
       expect(later.notes).toEqual(notes);
       expect((await db.collection('roomReadUsage').doc('g3').get()).data()!.times).toEqual([now + 24 * 3600_000 + 1]);
+    });
+    it('spends one model call and one cap slot when the step is opened twice at once', async () => {
+      const id = await leadWithPhoto('g5');
+      let calls = 0;
+      const slow = async () => { calls++; await new Promise((r) => setTimeout(r, 400)); return { roomType: 'room', fixed: [], notes }; };
+      const [a, b] = await Promise.all([
+        getRoomReadDoc(id, 'g5', { readRoom: slow }),
+        getRoomReadDoc(id, 'g5', { readRoom: slow }),
+      ]);
+      expect(calls).toBe(1);
+      expect(a).toEqual(b);
+      expect((await db.collection('roomReadUsage').doc('g5').get()).data()!.times).toHaveLength(1);
+      expect((await read(id)).roomReadPendingAt).toBeUndefined();
+    });
+    it('clears the in-progress marker when the model fails, so a retry can run', async () => {
+      const id = await leadWithPhoto('g6');
+      await expect(getRoomReadDoc(id, 'g6', { readRoom: async () => { throw new Error('boom'); } })).rejects.toMatchObject({ code: 'unavailable' });
+      expect((await read(id)).roomReadPendingAt).toBeUndefined();
+      const fake = counter();
+      expect((await getRoomReadDoc(id, 'g6', { readRoom: fake.readRoom })).notes).toEqual(notes);
+    });
+    it('re-reads a lead whose cached notes came from mock mode', async () => {
+      const id = await leadWithPhoto('g7');
+      await db.collection('leads').doc(id).update({ roomRead: { ...MOCK_ROOM_READ, createdAt: 1, mock: true } });
+      const fake = counter();
+      const r = await getRoomReadDoc(id, 'g7', { readRoom: fake.readRoom });
+      expect(fake.calls).toBe(1);
+      expect(r.notes).toEqual(notes);
+      expect(r.mock).toBeUndefined();
     });
     it('maps a model error to unavailable', async () => {
       const id = await leadWithPhoto('g4');

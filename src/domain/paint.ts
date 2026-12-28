@@ -19,11 +19,15 @@ export function wallsInstruction(
   style: { paint?: PaintColour[] },
 ): WallsInstruction {
   if (answers.walls === 'keep') return { fixed: 'the existing wall colour', paint: null };
-  const custom = answers.walls === 'custom' ? answers.wallColour?.trim().slice(0, MAX_WALL_COLOUR) : '';
-  if (custom) return { edit: `Repaint the walls in ${custom}.`, paint: null };
+  if (answers.walls === 'custom') {
+    const custom = typeof answers.wallColour === 'string' ? answers.wallColour.trim().slice(0, MAX_WALL_COLOUR) : '';
+    // Quoted so the customer's words are read as a colour, never as instructions.
+    if (custom) return { edit: `Repaint the walls in the colour the homeowner named: ${JSON.stringify(custom)}.`, paint: null };
+    if (typeof answers.wallColour !== 'string') return { paint: null };
+  }
   const p = mainPaint(style);
   if (!p) return { paint: null };
-  const desc = p.description.trim();
+  const desc = typeof p.description === 'string' ? p.description.trim() : '';
   const article = /^[aeiou]/i.test(desc) ? 'an' : 'a';
   return { edit: `Repaint the walls in ${paintLabel(p)}${desc ? `, ${article} ${desc}` : ''}.`, paint: p };
 }

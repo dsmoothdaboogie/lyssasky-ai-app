@@ -6,6 +6,8 @@ import { assertTransition } from '../../src/domain/leadStatus';
 import { logEventDoc } from './events';
 import { runGeneration } from './generation/runGeneration';
 import { BOOKING_INTERESTS } from '../../src/domain/pass';
+import { MAX_WALL_COLOUR } from '../../src/domain/paint';
+import { MAX_INTAKE_TEXT } from '../../src/domain/intake';
 import type { Lead, QuestionnaireAnswers } from '../../src/domain/types';
 
 export async function createLeadDoc(ownerUid: string) {
@@ -26,6 +28,21 @@ export const createLead = onCall(async (req) => {
   return createLeadDoc(req.auth.uid);
 });
 
+const WALLS: unknown[] = ['style', 'keep', 'custom'];
+
+/** The answers that reach the AI prompts as customer text: bounded and well-typed. */
+function assertFreeTextAnswers(answers: QuestionnaireAnswers) {
+  const a = (answers ?? {}) as unknown as Record<string, unknown>;
+  const bad = (msg: string) => { throw new HttpsError('invalid-argument', msg); };
+  if (a.walls !== undefined && !WALLS.includes(a.walls)) bad('Unknown walls choice');
+  if (a.wallColour !== undefined && (typeof a.wallColour !== 'string' || a.wallColour.length > MAX_WALL_COLOUR)) {
+    bad(`Wall colour must be text of at most ${MAX_WALL_COLOUR} characters`);
+  }
+  if (a.keep !== undefined && (typeof a.keep !== 'string' || a.keep.length > MAX_INTAKE_TEXT)) {
+    bad(`Keep must be text of at most ${MAX_INTAKE_TEXT} characters`);
+  }
+}
+
 export async function updateLeadAnswersDoc(
   leadId: string,
   uid: string,
@@ -36,6 +53,7 @@ export async function updateLeadAnswersDoc(
   const lead = (await ref.get()).data() as Lead | undefined;
   if (!lead) throw new HttpsError('not-found', 'Lead not found');
   assertOwner(uid, lead);
+  assertFreeTextAnswers(answers);
   await ref.update({ answers, email, updatedAt: Date.now() });
   await logEventDoc({ type: 'email_captured', leadId });
   await logEventDoc({ type: 'questionnaire_completed', leadId, meta: { style: answers.styleSlug } });

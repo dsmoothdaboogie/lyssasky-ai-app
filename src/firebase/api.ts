@@ -134,6 +134,9 @@ export async function apiRegenerate(leadId: string): Promise<Ok> {
   return res.data;
 }
 
+/** Longer than the restyle function's 180 s server timeout, so the client never gives up first. */
+export const RESTYLE_CLIENT_TIMEOUT_MS = 190_000;
+
 export async function apiRestyle(
   leadId: string,
   styleSlug: string,
@@ -143,7 +146,7 @@ export async function apiRestyle(
   const fn = httpsCallable<
     { leadId: string; styleSlug: string; colorMood: string; leadToken?: string },
     { imagePath: string; restylesLeft: number }
-  >(functions, 'restyle', { timeout: 130_000 });
+  >(functions, 'restyle', { timeout: RESTYLE_CLIENT_TIMEOUT_MS });
   return (await fn({ leadId, styleSlug, colorMood, ...(leadToken ? { leadToken } : {}) })).data;
 }
 

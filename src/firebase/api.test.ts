@@ -19,4 +19,7 @@ describe('firebase api wrappers', () => {
     expect(typeof api.fetchAllStyles).toBe('function');
     expect(typeof api.uploadAdminImage).toBe('function');
   });
+  test('waits longer for a restyle than the 180 s server timeout', () => {
+    expect(api.RESTYLE_CLIENT_TIMEOUT_MS).toBeGreaterThan(180_000);
+  });
 });

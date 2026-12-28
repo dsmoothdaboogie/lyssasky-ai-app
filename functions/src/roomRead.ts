@@ -3,7 +3,8 @@ import { db, storage } from './admin';
 import { assertOwner } from './guards';
 import { loadConfig } from './config';
 import { logEventDoc } from './events';
-import { readRoom, geminiTextModel } from './generation/planner';
+import { FieldValue } from 'firebase-admin/firestore';
+import { readRoom, geminiTextModel, ROOM_READ_TIMEOUT_MS } from './generation/planner';
 import { validateIntake } from '../../src/domain/intake';
 import { MOCK_ROOM_READ } from '../../src/domain/roomRead';
 import type { Lead, RoomIntake, RoomRead } from '../../src/domain/types';
@@ -35,46 +36,82 @@ export async function saveIntakeDoc(leadId: string, uid: string, raw: unknown): 
   await logEventDoc({ type: 'intake_completed', leadId, meta: { challenges: intake.challenges.length } });
 }
 
-/** Records one Gemini room read for `uid`, or refuses when the 24-hour cap is used up. */
-async function reserveRoomRead(uid: string, now: number): Promise<void> {
-  const ref = db.collection('roomReadUsage').doc(uid);
-  await db.runTransaction(async (tx) => {
-    const times = (((await tx.get(ref)).data()?.times ?? []) as number[]).filter((t) => t > now - DAY_MS);
+/** How long a started Gemini read blocks a second one (its 30s limit plus slack). */
+const PENDING_MS = ROOM_READ_TIMEOUT_MS + 15_000;
+const POLL_MS = 500;
+
+type Claim = { kind: 'done'; roomRead: RoomRead } | { kind: 'wait' } | { kind: 'run' };
+
+/**
+ * In one transaction: return a finished read, or see that another call is
+ * already reading, or reserve a cap slot and mark the read as in progress.
+ * Concurrent opens of the step (refresh, two tabs, StrictMode) cost one call.
+ */
+async function claimRoomRead(ref: FirebaseFirestore.DocumentReference, uid: string, now: number): Promise<Claim> {
+  const usageRef = db.collection('roomReadUsage').doc(uid);
+  return db.runTransaction(async (tx): Promise<Claim> => {
+    const [leadSnap, usageSnap] = await Promise.all([tx.get(ref), tx.get(usageRef)]);
+    const live = leadSnap.data() as Lead;
+    if (live.roomRead && !live.roomRead.mock) return { kind: 'done', roomRead: live.roomRead };
+    if (live.roomReadPendingAt && now - live.roomReadPendingAt < PENDING_MS) return { kind: 'wait' };
+    const times = ((usageSnap.data()?.times ?? []) as number[]).filter((t) => t > now - DAY_MS);
     if (times.length >= ROOM_READS_PER_DAY) {
       throw new HttpsError('resource-exhausted', 'Free room reads are used up for today.');
     }
-    tx.set(ref, { times: [...times, now] });
+    tx.set(usageRef, { times: [...times, now] });
+    tx.update(ref, { roomReadPendingAt: now });
+    return { kind: 'run' };
   });
+}
+
+/** Waits for the call that is already reading this room, instead of paying for a second read. */
+async function waitForRoomRead(ref: FirebaseFirestore.DocumentReference): Promise<RoomRead> {
+  const deadline = Date.now() + PENDING_MS;
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, POLL_MS));
+    const lead = (await ref.get()).data() as Lead;
+    if (lead.roomRead && !lead.roomRead.mock) return lead.roomRead;
+    if (!lead.roomReadPendingAt) break; // the other call failed
+  }
+  throw new HttpsError('unavailable', 'The room read is not available right now.');
 }
 
 export async function getRoomReadDoc(
   leadId: string, uid: string, deps: { readRoom?: ReadRoomFn; now?: number } = {},
 ): Promise<RoomRead> {
   const { ref, lead } = await ownedLead(leadId, uid);
-  if (lead.roomRead) return lead.roomRead;
-  if (!lead.originalPhotoPath) throw new HttpsError('failed-precondition', 'Upload a photo first');
-
-  const now = deps.now ?? Date.now();
   const cfg = await loadConfig();
   const apiKey = process.env.GEMINI_API_KEY;
-  let result: Omit<RoomRead, 'createdAt'>;
-  if (cfg.generationMode === 'gemini' && apiKey) {
-    await reserveRoomRead(uid, now);
+  const geminiOn = cfg.generationMode === 'gemini' && Boolean(apiKey);
+  // Sample notes saved in mock mode are replaced by a real read once Gemini is on.
+  if (lead.roomRead && !(lead.roomRead.mock && geminiOn)) return lead.roomRead;
+  if (!lead.originalPhotoPath) throw new HttpsError('failed-precondition', 'Upload a photo first');
+  const now = deps.now ?? Date.now();
+
+  if (!geminiOn) {
+    const roomRead: RoomRead = { ...MOCK_ROOM_READ, createdAt: now, mock: true };
+    await ref.update({ roomRead, updatedAt: Date.now() });
+    await logEventDoc({ type: 'room_read_shown', leadId });
+    return roomRead;
+  }
+
+  const claim = await claimRoomRead(ref, uid, now);
+  if (claim.kind === 'done') return claim.roomRead;
+  if (claim.kind === 'wait') return waitForRoomRead(ref);
+
+  let roomRead: RoomRead;
+  try {
     const file = storage.bucket().file(lead.originalPhotoPath);
     const [[bytes], [meta]] = await Promise.all([file.download(), file.getMetadata()]);
     const photo = { bytes, mimeType: meta.contentType ?? 'image/jpeg' };
-    try {
-      const run: ReadRoomFn = deps.readRoom ?? (async (p, i) => readRoom(await geminiTextModel(apiKey), p, i));
-      result = await run(photo, lead.intake);
-    } catch (err) {
-      console.error(`getRoomRead: room read failed for lead ${leadId}`, err);
-      throw new HttpsError('unavailable', 'The room read is not available right now.');
-    }
-  } else {
-    result = MOCK_ROOM_READ;
+    const run: ReadRoomFn = deps.readRoom ?? (async (p, i) => readRoom(await geminiTextModel(apiKey!), p, i));
+    roomRead = { ...(await run(photo, lead.intake)), createdAt: now };
+  } catch (err) {
+    console.error(`getRoomRead: room read failed for lead ${leadId}`, err);
+    await ref.update({ roomReadPendingAt: FieldValue.delete() }).catch(() => {});
+    throw new HttpsError('unavailable', 'The room read is not available right now.');
   }
-  const roomRead: RoomRead = { ...result, createdAt: now };
-  await ref.update({ roomRead, updatedAt: Date.now() });
+  await ref.update({ roomRead, roomReadPendingAt: FieldValue.delete(), updatedAt: Date.now() });
   await logEventDoc({ type: 'room_read_shown', leadId });
   return roomRead;
 }

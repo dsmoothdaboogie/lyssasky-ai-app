@@ -344,6 +344,29 @@ describe('designer-rules generation', () => {
     expect((await genFor(ref.id)).promptSnapshot).toMatch(/including: .*the existing wall colour/);
   });
 
+  it('never passes sample (mock-mode) notes to the planner', async () => {
+    await seedPaintedStyle([shoji]);
+    const ref = await seedRulesLead('p5', {
+      roomRead: { roomType: 'room', fixed: [], notes: [{ title: 'Sample', detail: 'x' }], createdAt: 1, mock: true },
+    });
+    let seen: any;
+    await runGeneration(ref.id, createMockGenerationProvider(), async (input: any) => { seen = input; return fivePlan; });
+    expect(seen.context.roomRead).toBeUndefined();
+  });
+
+  it('still generates, without a repaint, when the style paint data is broken', async () => {
+    await db.collection('styles').doc('japandi').set({
+      slug: 'japandi', name: 'Japandi', description: 'Calm', galleryImages: [], sortOrder: 1, active: true,
+      recipe: { description: 'd', materials: 'oak', palette: 'clay', furniture: 'low', avoid: 'gloss' },
+      paint: 'not-a-list',
+    });
+    const ref = await seedRulesLead('p6');
+    await runGeneration(ref.id, createMockGenerationProvider());
+    const lead = (await ref.get()).data() as Lead;
+    expect(lead.status).toBe('generated');
+    expect(lead.looks![0].paint).toBeNull();
+  });
+
   it('generates for a legacy lead with no intake, room read or walls', async () => {
     await seedPaintedStyle();
     const ref = await seedRulesLead('p4');

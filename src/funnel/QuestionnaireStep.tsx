@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FunnelLayout } from './FunnelLayout';
 import { Button } from '../components/Button';
@@ -73,10 +73,14 @@ export function QuestionnaireStep() {
       });
   }, [questions, answers]);
 
+  // True while `walls: 'keep'` was set for the customer (a style with no paint), not chosen by them.
+  const autoKeep = useRef(false);
+
   const select = (id: keyof QuestionnaireAnswers, value: string) => {
-    if (id === 'styleSlug' && (!answers.walls || answers.walls === 'style' || answers.walls === 'keep')) {
+    if (id === 'styleSlug' && (!answers.walls || answers.walls === 'style' || (answers.walls === 'keep' && autoKeep.current))) {
       // Default to the style's paint; a style with none keeps the walls.
       const hasPaint = (styles.find((s) => s.slug === value)?.paint?.length ?? 0) > 0;
+      autoKeep.current = !hasPaint;
       mergeAnswers({ styleSlug: value, walls: hasPaint ? 'style' : 'keep' });
       return;
     }
@@ -116,7 +120,7 @@ export function QuestionnaireStep() {
                 style={chosenStyle}
                 walls={answers.walls}
                 wallColour={answers.wallColour}
-                onChange={(walls, wallColour) => mergeAnswers({ walls, wallColour })}
+                onChange={(walls, wallColour) => { autoKeep.current = false; mergeAnswers({ walls, wallColour }); }}
               />
             )}
           </div>

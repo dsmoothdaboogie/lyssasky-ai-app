@@ -1,7 +1,7 @@
 import type { StyleRecipe, RoomIntake, RoomRead } from './types';
 import type { WallsInstruction } from './paint';
 import { intakeLines } from './roomRead';
-import { FIXED_FEATURE_RULES, ALLOWED_CHANGES, moodText } from './prompt';
+import { FIXED_FEATURE_RULES, ALLOWED_CHANGES, moodText, keepLine } from './prompt';
 import { designRulesText, PROPORTION_REMINDER } from './designRules';
 
 /** What the prompts need from a style: works for seed data and Firestore docs alike. */
@@ -57,7 +57,8 @@ function contextLines(ctx?: PlanContext): string[] {
   return lines;
 }
 
-const REPAINTS_WALLS = /^repaint the (?:\w+ )?walls?\b/i;
+/** A planner edit that repaints any wall: the customer's walls choice overrides these. */
+const isWallRepaint = (e: Edit) => e.action === 'repaint' && /\bwalls?\b/i.test(e.target);
 
 
 const stripThe = (s: string) => s.trim().replace(/^the\s+/i, '');
@@ -124,10 +125,15 @@ export function planPrompt(style: StyleLike, opts: RuleOptions = {}): string {
   ].join('\n');
 }
 
-/** The plan's edits as the image model sees them, plus a required walls repaint. */
+/**
+ * The plan's edits as the image model sees them. The customer's walls choice is
+ * the one authority on wall colour: when it says repaint or keep, the planner's
+ * own wall repaints are dropped and the walls edit (if any) is added.
+ */
 export function editLines(plan: EditPlan, walls?: WallsInstruction): string[] {
-  const edits = plan.edits.map(renderEdit);
-  if (walls?.edit && !edits.some((e) => REPAINTS_WALLS.test(e))) edits.push(walls.edit);
+  const decided = Boolean(walls?.edit || walls?.fixed);
+  const edits = plan.edits.filter((e) => !(decided && isWallRepaint(e))).map(renderEdit);
+  if (walls?.edit) edits.push(walls.edit);
   return edits;
 }
 
@@ -148,7 +154,7 @@ export function buildEditPrompt(
     `Overall colour mood: ${moodText(answers.colorMood)}.`,
     `Avoid: ${style.recipe.avoid}.`,
   ];
-  if (keep) lines.push(`Keep the following elements from the original room unchanged: ${keep}.`);
+  if (keep) lines.push(keepLine(keep));
   lines.push('Produce a photorealistic result at the same camera angle and framing as the input.');
   return lines.join('\n');
 }

@@ -6,6 +6,26 @@ import { updateLeadAnswersDoc } from './leads';
 const answers = { roomType: 'living_room', styleSlug: 'scandi', colorMood: 'warm_cozy', budget: '1k_5k', timeline: 'asap' };
 
 describe('updateLeadAnswersDoc', () => {
+  it('saves a valid walls choice', async () => {
+    const { leadId } = await createLeadDoc('w1');
+    await updateLeadAnswersDoc(leadId, 'w1', { ...answers, walls: 'custom', wallColour: 'soft sage', keep: 'my piano' } as never, 'a@b.com');
+    const lead = (await db.collection('leads').doc(leadId).get()).data()!;
+    expect(lead.answers).toMatchObject({ walls: 'custom', wallColour: 'soft sage', keep: 'my piano' });
+  });
+  it('rejects an unknown walls value, an over-long or non-string colour, and an over-long keep', async () => {
+    const { leadId } = await createLeadDoc('w2');
+    for (const bad of [
+      { walls: 'repaint-everything' },
+      { walls: 'custom', wallColour: 'x'.repeat(81) },
+      { walls: 'custom', wallColour: 42 },
+      { keep: 'x'.repeat(501) },
+    ]) {
+      await expect(updateLeadAnswersDoc(leadId, 'w2', { ...answers, ...bad } as never, 'a@b.com'))
+        .rejects.toMatchObject({ code: 'invalid-argument' });
+    }
+    expect((await db.collection('leads').doc(leadId).get()).data()!.answers).toBeUndefined();
+  });
+
   it('saves answers + email for the owner', async () => {
     const { leadId } = await createLeadDoc('owner1');
     await updateLeadAnswersDoc(leadId, 'owner1', answers, 'a@b.com');

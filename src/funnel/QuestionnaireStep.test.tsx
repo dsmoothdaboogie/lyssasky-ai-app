@@ -73,6 +73,28 @@ describe('QuestionnaireStep', () => {
     expect(screen.queryByText(keep.prompt)).not.toBeInTheDocument();
   });
 
+  it('keeps an explicit "keep my wall colour" when the customer switches styles', async () => {
+    (fetchActiveStyles as ReturnType<typeof vi.fn>).mockResolvedValue(FAKE_STYLES.map((s) => ({ ...s, paint: [
+      { brand: 'Sherwin-Williams', name: 'Shoji White', code: 'SW 7042', hex: '#E6DFCF', description: 'soft white', role: 'main' },
+    ] })));
+    const user = userEvent.setup();
+    renderQuestionnaire();
+    await screen.findByText('Scandinavian');
+    await user.click(screen.getByRole('button', { name: /Japandi/ }));
+    await user.click(screen.getByRole('radio', { name: 'Keep my wall colour' }));
+    await user.click(screen.getByRole('button', { name: /^Scandinavian/ }));
+    expect(screen.getByRole('radio', { name: 'Keep my wall colour' })).toBeChecked();
+  });
+
+  it('switches back to the style paint after a style without paint chose keep for you', async () => {
+    const user = userEvent.setup();
+    renderQuestionnaire();
+    await screen.findByText('Scandinavian');
+    await user.click(screen.getByRole('button', { name: /^Scandinavian/ })); // no paint: keep
+    await user.click(screen.getByRole('button', { name: /Japandi/ }));
+    expect(screen.getByRole('radio', { name: /Japandi paint/ })).toBeChecked();
+  });
+
   it('defaults walls to the style paint and shows the walls choice once a style is picked', async () => {
     const user = userEvent.setup();
     renderQuestionnaire();

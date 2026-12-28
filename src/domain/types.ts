@@ -34,6 +34,8 @@ export interface RoomRead {
   fixed: string[];       // fixed features seen in the photo
   notes: RoomReadNote[]; // exactly 3
   createdAt: number;
+  /** Sample notes from mock mode: re-read once Gemini is on, never fed to the planner. */
+  mock?: boolean;
 }
 
 export interface PaintColour {
@@ -138,6 +140,7 @@ export interface Lead {
   looks?: Look[];                    // labeled gallery, oldest first (parallel to generatedImagePaths for paid leads)
   intake?: RoomIntake;               // optional "about your room" answers
   roomRead?: RoomRead;               // free "What Marjorie notices" read
+  roomReadPendingAt?: number;        // a Gemini room read is in progress (dedupes concurrent calls)
   remindedAt?: number;               // pass-expiring email claimed (idempotency)
   createdAt: number;
   updatedAt: number;

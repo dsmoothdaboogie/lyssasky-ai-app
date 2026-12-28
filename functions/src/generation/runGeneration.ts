@@ -6,6 +6,7 @@ import { buildGenerationPrompt } from '../../../src/domain/prompt';
 import { buildEditPrompt, editLines } from '../../../src/domain/editPlan';
 import type { EditPlan, PlanContext } from '../../../src/domain/editPlan';
 import { wallsInstruction } from '../../../src/domain/paint';
+import type { WallsInstruction } from '../../../src/domain/paint';
 import { planLook, geminiTextModel } from './planner';
 import { assertTransition } from '../../../src/domain/leadStatus';
 import { logEventDoc } from '../events';
@@ -96,7 +97,12 @@ export async function generateLook(
     if (!style) throw new Error(`Unknown style ${answers.styleSlug}`);
     styleSlug = style.slug;
     recipeSnapshot = style.recipe;
-    const walls = wallsInstruction(answers, style);
+    // Paint is hand-edited data: a bad entry means no repaint, never a lost paid look.
+    let walls: WallsInstruction;
+    try { walls = wallsInstruction(answers, style); } catch (err) {
+      console.warn(`generateLook: bad paint data on style ${style.slug}; no repaint`, err);
+      walls = { paint: null };
+    }
     const wallsChoice: WallsChoice = answers.walls ?? 'style';
     let edits = walls.edit ? [walls.edit] : [];
     promptSnapshot = buildGenerationPrompt({ name: style.name, recipe: style.recipe }, answers, walls);
@@ -106,7 +112,9 @@ export async function generateLook(
       // Planner timeout lives in planLook; any failure falls back to the recipe prompt.
       try {
         const [bytes] = await storage.bucket().file(lead.originalPhotoPath).download();
-        const context: PlanContext = { intake: lead.intake, roomRead: lead.roomRead, walls };
+        // Sample notes from mock mode describe no real room: keep them out of the plan.
+        const roomRead = lead.roomRead?.mock ? undefined : lead.roomRead;
+        const context: PlanContext = { intake: lead.intake, roomRead, walls };
         const editPlan = await plan({ style: { name: style.name, recipe: style.recipe }, photo: { bytes, mimeType: 'image/jpeg' }, context });
         promptSnapshot = buildEditPrompt(style, editPlan, answers, { rules: true, context });
         edits = editLines(editPlan, walls);

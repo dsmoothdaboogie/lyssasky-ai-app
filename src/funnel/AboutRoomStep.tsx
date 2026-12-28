@@ -42,8 +42,9 @@ export function AboutRoomStep() {
         setSaving(false);
         return;
       }
-      if (intake.keep) mergeAnswers({ keep: intake.keep });
     }
+    // The keep text feeds the image prompt: an emptied field must clear it.
+    mergeAnswers({ keep: intake.keep });
     navigate('/room-read');
   };
 

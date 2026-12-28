@@ -11,9 +11,10 @@ vi.mock('../firebase/api', () => ({
 }));
 
 let seenKeep: string | undefined;
+let presetKeep: string | undefined;
 function Seed({ children }: { children: React.ReactNode }) {
-  const { leadId, setLeadId } = useFunnelState();
-  useEffect(() => { setLeadId('l1'); }, [setLeadId]);
+  const { leadId, setLeadId, mergeAnswers } = useFunnelState();
+  useEffect(() => { setLeadId('l1'); if (presetKeep) mergeAnswers({ keep: presetKeep }); }, [setLeadId, mergeAnswers]);
   return leadId === 'l1' ? <>{children}</> : null;
 }
 function RoomReadProbe() {
@@ -34,7 +35,7 @@ function renderStep() {
   );
 }
 
-beforeEach(() => { vi.mocked(apiSaveIntake).mockReset().mockResolvedValue({ ok: true }); seenKeep = undefined; });
+beforeEach(() => { vi.mocked(apiSaveIntake).mockReset().mockResolvedValue({ ok: true }); seenKeep = undefined; presetKeep = undefined; });
 
 describe('AboutRoomStep', () => {
   it('asks about the room, with every field optional', () => {
@@ -70,6 +71,16 @@ describe('AboutRoomStep', () => {
     await waitFor(() => expect(screen.getByText('Room read screen')).toBeInTheDocument());
     expect(apiSaveIntake).toHaveBeenCalledWith('l1', { challenges: ['dark'], change: 'More light', keep: 'my piano' });
     expect(seenKeep).toBe('my piano');
+  });
+
+  it('clears an earlier keep answer when the customer continues without one', async () => {
+    presetKeep = 'old piano';
+    const user = userEvent.setup();
+    renderStep();
+    await user.click(screen.getByRole('button', { name: 'Too dark' }));
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(screen.getByText('Room read screen')).toBeInTheDocument());
+    expect(seenKeep).toBeUndefined();
   });
 
   it('continues without saving when nothing was entered', async () => {
