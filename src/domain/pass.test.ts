@@ -27,6 +27,8 @@ describe('isRestyleInFlight', () => {
     expect(isRestyleInFlight(pass({ inFlight: 500 }), 500 + IN_FLIGHT_STALE_MS - 1)).toBe(true));
   it('is false once the marker is stale', () =>
     expect(isRestyleInFlight(pass({ inFlight: 500 }), 500 + IN_FLIGHT_STALE_MS)).toBe(false));
+  it('outlasts the 180 s restyle function timeout, so a slow live restyle is never treated as abandoned', () =>
+    expect(IN_FLIGHT_STALE_MS).toBeGreaterThan(180_000));
   it('is false with no marker', () => expect(isRestyleInFlight(pass(), 0)).toBe(false));
 });
 

@@ -124,13 +124,19 @@ export function planPrompt(style: StyleLike, opts: RuleOptions = {}): string {
   ].join('\n');
 }
 
+/** The plan's edits as the image model sees them, plus a required walls repaint. */
+export function editLines(plan: EditPlan, walls?: WallsInstruction): string[] {
+  const edits = plan.edits.map(renderEdit);
+  if (walls?.edit && !edits.some((e) => REPAINTS_WALLS.test(e))) edits.push(walls.edit);
+  return edits;
+}
+
 export function buildEditPrompt(
   style: StyleLike, plan: EditPlan, answers: { colorMood: string; keep?: string }, opts: RuleOptions = {},
 ): string {
   const keep = answers.keep?.trim();
   const walls = opts.context?.walls;
-  const edits = plan.edits.map(renderEdit);
-  if (walls?.edit && !edits.some((e) => REPAINTS_WALLS.test(e))) edits.push(walls.edit);
+  const edits = editLines(plan, walls);
   const fixed = walls?.fixed ? [...plan.fixed, walls.fixed] : plan.fixed;
   const lines = [
     `Edit this real photograph of a ${plan.roomType} to restyle it as ${style.name}. This is the customer's own room.`,

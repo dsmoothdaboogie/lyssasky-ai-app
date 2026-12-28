@@ -9,7 +9,7 @@ export const INTEREST_LABELS: Record<BookingInterest, string> = {
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 /** A restyle marker older than this is treated as abandoned (crashed function). */
-export const IN_FLIGHT_STALE_MS = 3 * 60 * 1000;
+export const IN_FLIGHT_STALE_MS = 4 * 60 * 1000;
 /** No O/0/I/1 so codes read unambiguously over the phone or in an email. */
 export const PERK_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 

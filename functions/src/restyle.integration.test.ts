@@ -39,6 +39,17 @@ const failing: GenerationProvider = { async generate() { throw new Error('boom')
 beforeEach(seedStyles);
 
 describe('restyleDoc', () => {
+  it('stores the planned edits and walls choice on the new look', async () => {
+    const id = await seedPassLead('r-plan');
+    const plan = { roomType: 'living room', fixed: [], tips: [], edits: [
+      { action: 'add' as const, target: 'by the sofa', change: 'a paper floor lamp' },
+    ] };
+    await restyleDoc(id, 'r-plan', { styleSlug: 'japandi', colorMood: 'light_airy' }, { planner: async () => plan });
+    const look = (await read(id)).looks![1];
+    expect(look.edits).toEqual(['Add a paper floor lamp by the sofa.']);
+    expect(look.walls).toBe('style');
+    expect(look.paint).toBeNull();
+  });
   it('generates a new look with the chosen style/mood and consumes one restyle', async () => {
     const id = await seedPassLead('r1');
     const res = await restyleDoc(id, 'r1', { styleSlug: 'japandi', colorMood: 'light_airy' });

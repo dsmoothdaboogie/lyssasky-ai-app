@@ -1,14 +1,19 @@
 import { randomUUID } from 'crypto';
 import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
-import { db } from '../admin';
+import { db, storage } from '../admin';
+import { loadConfig } from '../config';
 import { buildGenerationPrompt } from '../../../src/domain/prompt';
+import { buildEditPrompt, editLines } from '../../../src/domain/editPlan';
+import type { EditPlan, PlanContext } from '../../../src/domain/editPlan';
+import { wallsInstruction } from '../../../src/domain/paint';
+import { planLook, geminiTextModel } from './planner';
 import { assertTransition } from '../../../src/domain/leadStatus';
 import { logEventDoc } from '../events';
 import { sendEmailDoc } from '../email/sendEmail';
 import { renderResultReadyHtml, resultUrlFor } from '../email/templates';
 import { generateImage } from './generateImage';
 import type { GenerationProvider } from './provider';
-import type { Lead, Look, QuestionnaireAnswers, Style, StyleRecipe, GenerationRecord } from '../../../src/domain/types';
+import type { Lead, Look, QuestionnaireAnswers, Style, StyleRecipe, GenerationRecord, PaintColour, WallsChoice } from '../../../src/domain/types';
 
 /**
  * Best-effort "your room preview is ready" email to the customer, fired once
@@ -44,6 +49,25 @@ export interface LookResult {
   outputPhotoPath: string;
   costEstimate: number;
   durationMs: number;
+  /** The changes the image model was told to make (empty when it used the style recipe alone). */
+  edits: string[];
+  paint: PaintColour | null;
+  walls: WallsChoice;
+}
+
+/** Writes a designer-rules plan for one look. Injected in tests; Gemini in production. */
+export type LookPlanner = (input: {
+  style: { name: string; recipe: StyleRecipe };
+  photo: { bytes: Buffer; mimeType: string };
+  context: PlanContext;
+}) => Promise<EditPlan>;
+
+/** The Gemini planner when generation is live, otherwise none (mock mode skips planning). */
+async function resolvePlanner(): Promise<LookPlanner | undefined> {
+  const cfg = await loadConfig();
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (cfg.generationMode !== 'gemini' || !apiKey) return undefined;
+  return async (input) => planLook(await geminiTextModel(apiKey), input);
 }
 
 /**
@@ -58,18 +82,41 @@ export async function generateLook(
   answers: QuestionnaireAnswers,
   provider?: GenerationProvider,
   attemptTimeoutMs?: number,
+  planner?: LookPlanner,
 ): Promise<LookResult> {
   let styleSlug = answers.styleSlug ?? 'unknown';
   let recipeSnapshot: StyleRecipe = { description: '', materials: '', palette: '', furniture: '', avoid: '' };
   let promptSnapshot = '';
   const inputPhotoPath = lead.originalPhotoPath ?? '';
+  let plannerStatus: GenerationRecord['planner'];
+  let plannedEdits: string[] = [];
   try {
     if (!lead.originalPhotoPath) throw new Error(`Lead ${leadId} has no originalPhotoPath`);
     const style = (await db.collection('styles').doc(answers.styleSlug).get()).data() as Style | undefined;
     if (!style) throw new Error(`Unknown style ${answers.styleSlug}`);
     styleSlug = style.slug;
     recipeSnapshot = style.recipe;
-    promptSnapshot = buildGenerationPrompt({ name: style.name, recipe: style.recipe }, answers);
+    const walls = wallsInstruction(answers, style);
+    const wallsChoice: WallsChoice = answers.walls ?? 'style';
+    let edits = walls.edit ? [walls.edit] : [];
+    promptSnapshot = buildGenerationPrompt({ name: style.name, recipe: style.recipe }, answers, walls);
+    plannerStatus = 'skipped';
+    const plan = planner ?? await resolvePlanner();
+    if (plan) {
+      // Planner timeout lives in planLook; any failure falls back to the recipe prompt.
+      try {
+        const [bytes] = await storage.bucket().file(lead.originalPhotoPath).download();
+        const context: PlanContext = { intake: lead.intake, roomRead: lead.roomRead, walls };
+        const editPlan = await plan({ style: { name: style.name, recipe: style.recipe }, photo: { bytes, mimeType: 'image/jpeg' }, context });
+        promptSnapshot = buildEditPrompt(style, editPlan, answers, { rules: true, context });
+        edits = editLines(editPlan, walls);
+        plannerStatus = 'ok';
+      } catch (err) {
+        console.warn(`generateLook: planner failed for lead ${leadId}; using the recipe prompt`, err);
+        plannerStatus = 'fallback';
+      }
+    }
+    plannedEdits = edits;
     await logEventDoc({ type: 'generation_started', leadId });
 
     const { outputPhotoPath, durationMs, costEstimate, watermarkFailed } = await generateImage({
@@ -85,9 +132,10 @@ export async function generateLook(
       id: genId, leadId, source: 'funnel', styleSlug, recipeSnapshot,
       promptSnapshot, inputPhotoPath, outputPhotoPath,
       durationMs, costEstimate, status: 'success', watermarkFailed, createdAt: Date.now(),
+      edits: plannedEdits, planner: plannerStatus,
     });
     await logEventDoc({ type: 'generation_completed', leadId, meta: { durationMs } });
-    return { outputPhotoPath, costEstimate, durationMs };
+    return { outputPhotoPath, costEstimate, durationMs, edits: plannedEdits, paint: walls.paint, walls: wallsChoice };
   } catch (err) {
     try {
       const genId = randomUUID();
@@ -95,13 +143,14 @@ export async function generateLook(
         id: genId, leadId, source: 'funnel', styleSlug, recipeSnapshot,
         promptSnapshot, inputPhotoPath, durationMs: 0, costEstimate: 0,
         status: 'failed', error: String(err), createdAt: Date.now(),
+        edits: plannedEdits, planner: plannerStatus,
       });
     } catch { /* recording the failure must not mask it */ }
     throw err;
   }
 }
 
-export async function runGeneration(leadId: string, provider?: GenerationProvider) {
+export async function runGeneration(leadId: string, provider?: GenerationProvider, planner?: LookPlanner) {
   const ref = db.collection('leads').doc(leadId);
   const lead = (await ref.get()).data() as Lead | undefined;
   if (!lead) return;
@@ -110,12 +159,12 @@ export async function runGeneration(leadId: string, provider?: GenerationProvide
   // thrown error would strand a PAID lead at 'paid' with no admin signal.
   try {
     if (!lead.answers) throw new Error(`Lead ${leadId} is missing answers; cannot run generation`);
-    const { outputPhotoPath, costEstimate } = await generateLook(leadId, lead, lead.answers, provider);
+    const { outputPhotoPath, costEstimate, edits, paint, walls } = await generateLook(leadId, lead, lead.answers, provider, undefined, planner);
     assertTransition(lead.status, 'generated');
     const now = Date.now();
     const look: Look = {
       imagePath: outputPhotoPath, styleSlug: lead.answers.styleSlug,
-      colorMood: lead.answers.colorMood, createdAt: now,
+      colorMood: lead.answers.colorMood, createdAt: now, edits, paint, walls,
     };
     await ref.update({
       status: 'generated',
@@ -180,7 +229,8 @@ export async function handleLeadPaid(leadId: string): Promise<void> {
   await runGeneration(leadId);
 }
 
-export const onLeadPaid = onDocumentUpdated('leads/{leadId}', async (event) => {
+// 180s: planner (≤20s) plus two image attempts (≤50s each), with room to record a failure.
+export const onLeadPaid = onDocumentUpdated({ document: 'leads/{leadId}', timeoutSeconds: 180 }, async (event) => {
   const before = event.data?.before.data() as Lead | undefined;
   const after = event.data?.after.data() as Lead | undefined;
   if (before?.status !== 'paid' && after?.status === 'paid') {

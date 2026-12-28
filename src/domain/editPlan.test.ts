@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parsePlan, renderEdit, buildEditPrompt, planPrompt } from './editPlan';
+import { parsePlan, renderEdit, buildEditPrompt, planPrompt, editLines } from './editPlan';
 import type { EditPlan } from './editPlan';
 
 const japandi = {
@@ -146,5 +146,12 @@ describe('planner context', () => {
     const p2: EditPlan = { ...plan, edits: [...plan.edits, { action: 'repaint', target: 'the walls', change: 'soft white' }] };
     const out = buildEditPrompt(japandi, p2, { colorMood: 'neutral_calm' }, { rules: true, context: { walls: { edit: 'Repaint the walls in X.', paint: null } } });
     expect(out.match(/Repaint the walls/g)).toHaveLength(1);
+  });
+});
+
+describe('editLines', () => {
+  it('lists the rendered edits plus the walls repaint, as the image model sees them', () => {
+    expect(editLines(plan, { edit: 'Repaint the walls in X.', paint: null })).toEqual([...plan.edits.map(renderEdit), 'Repaint the walls in X.']);
+    expect(editLines(plan)).toEqual(plan.edits.map(renderEdit));
   });
 });

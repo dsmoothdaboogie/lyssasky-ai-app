@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { db, storage } from '../admin';
 import { runGeneration, handleLeadPaid } from './runGeneration';
 import { createMockGenerationProvider } from './mockProvider';
+import type { EditPlan } from '../../../src/domain/editPlan';
+import type { Lead, PaintColour } from '../../../src/domain/types';
 import type { GenerationProvider } from './provider';
 import sharp from 'sharp';
 
@@ -252,5 +254,104 @@ describe('runGeneration — Room Pass', () => {
     expect(corner.equals(plain)).toBe(false);
     const gen = await db.collection('generations').where('leadId', '==', leadId).get();
     expect(gen.docs[0].data().watermarkFailed).toBe(false);
+  });
+});
+
+const shoji: PaintColour = { brand: 'Sherwin-Williams', name: 'Shoji White', code: 'SW 7042', hex: '#E6DFCF', description: 'a soft warm white', role: 'main' };
+const fivePlan: EditPlan = {
+  roomType: 'living room', fixed: ['arched window'], tips: [],
+  edits: [
+    { action: 'replace', target: 'grey sofa', change: 'a low oak-frame sofa in oatmeal linen' },
+    { action: 'replace', target: 'small rug', change: 'an 8×10 ft flat-woven wool rug' },
+    { action: 'add', target: 'beside the sofa', change: 'a paper floor lamp' },
+    { action: 'move', target: 'armchair', change: 'out of the walkway, angled toward the sofa' },
+    { action: 'remove', target: 'stacked magazines', change: '' },
+  ],
+};
+
+async function seedPaintedStyle(paint?: PaintColour[]) {
+  await db.collection('styles').doc('japandi').set({
+    slug: 'japandi', name: 'Japandi', description: 'Calm', galleryImages: [], sortOrder: 1, active: true,
+    recipe: { description: 'd', materials: 'oak', palette: 'clay and charcoal', furniture: 'low', avoid: 'gloss' },
+    ...(paint ? { paint } : {}),
+  });
+}
+
+async function seedRulesLead(uid: string, extra: Partial<Lead> = {}) {
+  const ref = db.collection('leads').doc();
+  const path = `leads/${uid}/original.jpg`;
+  await ref.set({
+    id: ref.id, ownerUid: uid, leadToken: `t-${uid}`, status: 'paid',
+    answers: { roomType: 'living_room', styleSlug: 'japandi', colorMood: 'neutral_calm', budget: '1k_5k', timeline: 'asap' },
+    originalPhotoPath: path,
+    generatedImagePaths: [], costEstimateTotal: 0, timestamps: {}, createdAt: 0, updatedAt: 0,
+    ...extra,
+  });
+  await seedOriginalPhoto(path);
+  return ref;
+}
+
+const genFor = async (leadId: string) => (await db.collection('generations').where('leadId', '==', leadId).get()).docs[0].data();
+
+describe('designer-rules generation', () => {
+  it('uses the planned edits and stores them on the look', async () => {
+    await seedPaintedStyle([shoji]);
+    const ref = await seedRulesLead('p1', {
+      intake: { challenges: ['dark'] },
+      roomRead: { roomType: 'living room', fixed: [], notes: [{ title: 'Rug is floating', detail: 'Go 8x10.' }], createdAt: 1 },
+    });
+    let seen: any;
+    const planner = async (input: any) => { seen = input; return fivePlan; };
+    await runGeneration(ref.id, createMockGenerationProvider(), planner);
+    const lead = (await ref.get()).data() as Lead;
+    expect(lead.status).toBe('generated');
+    const look = lead.looks![0];
+    expect(look.edits).toHaveLength(6);
+    expect(look.edits![5]).toMatch(/^Repaint the walls in Shoji White \(Sherwin-Williams SW 7042\)/);
+    expect(look.paint?.name).toBe('Shoji White');
+    expect(look.walls).toBe('style');
+    const gen = await genFor(ref.id);
+    expect(gen.planner).toBe('ok');
+    expect(gen.edits).toEqual(look.edits);
+    expect(gen.promptSnapshot).toContain('Make only these changes');
+    expect(gen.promptSnapshot).toContain('arched window');
+    expect(seen.context.intake).toEqual({ challenges: ['dark'] });
+    expect(seen.context.roomRead.notes[0].title).toBe('Rug is floating');
+    expect(seen.photo.mimeType).toBe('image/jpeg');
+  });
+
+  it('falls back to the recipe prompt when the planner throws', async () => {
+    await seedPaintedStyle([shoji]);
+    const ref = await seedRulesLead('p2');
+    await runGeneration(ref.id, createMockGenerationProvider(), async () => { throw new Error('planner timed out'); });
+    const lead = (await ref.get()).data() as Lead;
+    expect(lead.status).toBe('generated');
+    const gen = await genFor(ref.id);
+    expect(gen.planner).toBe('fallback');
+    expect(gen.promptSnapshot).toContain('clay and charcoal');
+    expect(gen.promptSnapshot).toContain('Repaint the walls in Shoji White');
+    expect(lead.looks![0].paint?.name).toBe('Shoji White');
+  });
+
+  it('keeps the walls and drops the paint when the customer keeps their colour', async () => {
+    await seedPaintedStyle([shoji]);
+    const ref = await seedRulesLead('p3');
+    await ref.update({ 'answers.walls': 'keep' });
+    await runGeneration(ref.id, createMockGenerationProvider(), async () => fivePlan);
+    const lead = (await ref.get()).data() as Lead;
+    expect(lead.looks![0].paint).toBeNull();
+    expect(lead.looks![0].walls).toBe('keep');
+    expect((await genFor(ref.id)).promptSnapshot).toMatch(/including: .*the existing wall colour/);
+  });
+
+  it('generates for a legacy lead with no intake, room read or walls', async () => {
+    await seedPaintedStyle();
+    const ref = await seedRulesLead('p4');
+    await runGeneration(ref.id, createMockGenerationProvider());
+    const lead = (await ref.get()).data() as Lead;
+    expect(lead.status).toBe('generated');
+    expect(lead.looks![0].paint).toBeNull();
+    expect(lead.looks![0].edits).toEqual([]);
+    expect((await genFor(ref.id)).planner).toBe('skipped');
   });
 });

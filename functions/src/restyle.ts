@@ -4,6 +4,7 @@ import { db } from './admin';
 import { assertOwnerOrToken } from './guards';
 import { loadConfig } from './config';
 import { generateLook } from './generation/runGeneration';
+import type { LookPlanner } from './generation/runGeneration';
 import { isPassExpired, isRestyleInFlight, restylesLeft } from '../../src/domain/pass';
 import type { GenerationProvider } from './generation/provider';
 import type { Lead, Look, Style } from '../../src/domain/types';
@@ -67,7 +68,7 @@ export async function restyleDoc(
   leadId: string,
   uid: string,
   input: { styleSlug: string; colorMood: string },
-  opts?: { isAdmin?: boolean; leadToken?: string; provider?: GenerationProvider; attemptTimeoutMs?: number },
+  opts?: { isAdmin?: boolean; leadToken?: string; provider?: GenerationProvider; attemptTimeoutMs?: number; planner?: LookPlanner },
 ): Promise<{ imagePath: string; restylesLeft: number }> {
   await assertValidChoice(input?.styleSlug, input?.colorMood);
   const lead = await reserveRestyle(leadId, uid, opts?.isAdmin === true, opts?.leadToken);
@@ -76,7 +77,7 @@ export async function restyleDoc(
 
   let result;
   try {
-    result = await generateLook(leadId, lead, answers, opts?.provider, opts?.attemptTimeoutMs);
+    result = await generateLook(leadId, lead, answers, opts?.provider, opts?.attemptTimeoutMs, opts?.planner);
   } catch {
     // Refund inside a transaction so a concurrent read never sees a
     // half-refunded pass. Status is deliberately left alone: only a failed
@@ -93,7 +94,10 @@ export async function restyleDoc(
   }
 
   const now = Date.now();
-  const look: Look = { imagePath: result.outputPhotoPath, styleSlug: input.styleSlug, colorMood: input.colorMood, createdAt: now };
+  const look: Look = {
+    imagePath: result.outputPhotoPath, styleSlug: input.styleSlug, colorMood: input.colorMood, createdAt: now,
+    edits: result.edits, paint: result.paint, walls: result.walls,
+  };
   const updated = await db.runTransaction(async (tx) => {
     const live = (await tx.get(ref)).data() as Lead;
     const next = {
@@ -109,7 +113,7 @@ export async function restyleDoc(
   return { imagePath: result.outputPhotoPath, restylesLeft: restylesLeft(updated) };
 }
 
-export const restyle = onCall({ timeoutSeconds: 120 }, async (req) => {
+export const restyle = onCall({ timeoutSeconds: 180 }, async (req) => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Sign-in required');
   const { leadId, styleSlug, colorMood, leadToken } = (req.data ?? {}) as Record<string, unknown>;
   if (typeof leadId !== 'string' || !leadId) throw new HttpsError('invalid-argument', 'leadId is required');
