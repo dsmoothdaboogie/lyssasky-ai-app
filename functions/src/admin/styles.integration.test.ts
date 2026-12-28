@@ -48,4 +48,16 @@ describe('admin styles', () => {
   it('rejects a slug with spaces or uppercase', () => {
     expect(() => validateStyle({ ...style, slug: 'Mid Century' })).toThrow(/slug/i);
   });
+  it('keeps existing paint when the admin saves without it', async () => {
+    const paint = [{ brand: 'Sherwin-Williams', name: 'Shoji White', code: 'SW 7042', hex: '#E6DFCF', description: 'soft warm white', role: 'main' }];
+    await db.collection('styles').doc('painted').set({ ...style, slug: 'painted', paint });
+    await adminSaveStyleDoc(validateStyle({ ...style, slug: 'painted', name: 'Painted' }));
+    const saved = (await db.collection('styles').doc('painted').get()).data()!;
+    expect(saved.name).toBe('Painted');
+    expect(saved.paint).toEqual(paint);
+  });
+  it('rejects paint from an unknown brand', () => {
+    expect(() => validateStyle({ ...style, paint: [{ brand: 'Behr', name: 'X', code: '', hex: '#FFFFFF', description: '', role: 'main' }] }))
+      .toThrow(/brand/);
+  });
 });

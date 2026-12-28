@@ -1,4 +1,5 @@
-import type { Style } from '../../../src/domain/types';
+import type { PaintColour, Style } from '../../../src/domain/types';
+import paintData from './paintColours.json';
 
 /**
  * Builds a tiny, deterministic, offline-safe placeholder image for a style's
@@ -19,7 +20,7 @@ function placeholderImage(bg: string, accent: string, label: string): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
-export const STYLES: Style[] = [
+const BASE_STYLES: Style[] = [
   {
     slug: 'scandi',
     name: 'Scandinavian',
@@ -211,3 +212,18 @@ export const STYLES: Style[] = [
     active: true,
   },
 ];
+
+type PaintEntry = Omit<PaintColour, 'role'> & { code?: string | null };
+const PAINT = paintData.styles as Record<string, Record<'main' | 'alt' | 'accent', PaintEntry>>;
+
+/** Verified main, alt and accent paint per style (see paintColours.json for sources). */
+function paintFor(slug: string): PaintColour[] {
+  const p = PAINT[slug];
+  if (!p) throw new Error(`No paint colours for style ${slug}`);
+  return (['main', 'alt', 'accent'] as const).map((role) => {
+    const { code, ...rest } = p[role];
+    return { ...rest, code: code ?? '', role };
+  });
+}
+
+export const STYLES: Style[] = BASE_STYLES.map((s) => ({ ...s, paint: paintFor(s.slug) }));

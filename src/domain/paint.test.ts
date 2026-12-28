@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { wallsInstruction, paintLabel, mainPaint } from './paint';
+import { wallsInstruction, paintLabel, mainPaint, validatePaint } from './paint';
 
 const style = {
   name: 'Transitional',
@@ -33,4 +33,18 @@ describe('paintLabel / mainPaint', () => {
     expect(paintLabel(style.paint[1])).toBe('Portola Paints Piano Room');
   });
   it('finds the main paint', () => expect(mainPaint(style)?.name).toBe('Balboa Mist'));
+});
+
+describe('validatePaint', () => {
+  const ok = { brand: 'Benjamin Moore', name: 'Classic Gray', code: 'OC-23', hex: '#E3E0D7', description: 'warm grey', role: 'main' };
+  it('accepts colours from the four brands and drops unknown fields', () => {
+    expect(validatePaint([{ ...ok, extra: 1 }])).toEqual([ok]);
+  });
+  it('rejects an unknown brand, an empty name, a bad hex or a bad role', () => {
+    expect(() => validatePaint([{ ...ok, brand: 'Behr' }])).toThrow(/brand/);
+    expect(() => validatePaint([{ ...ok, name: ' ' }])).toThrow(/name/);
+    expect(() => validatePaint([{ ...ok, hex: 'E3E0D7' }])).toThrow(/hex/);
+    expect(() => validatePaint([{ ...ok, role: 'trim' }])).toThrow(/role/);
+    expect(() => validatePaint('nope')).toThrow();
+  });
 });

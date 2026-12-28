@@ -1,6 +1,7 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { db } from '../admin';
 import { assertAdmin } from '../guards';
+import { validatePaint } from '../../../src/domain/paint';
 import type { Style, StyleRecipe } from '../../../src/domain/types';
 
 const SLUG_RE = /^[a-z0-9_-]+$/;
@@ -24,15 +25,23 @@ export function validateStyle(input: unknown): Style {
     avoid: str(r.avoid, 'recipe.avoid'),
   };
   const galleryImages = Array.isArray(s.galleryImages) ? s.galleryImages.filter((x): x is string => typeof x === 'string') : [];
+  let paint: Style['paint'];
+  if (s.paint !== undefined) {
+    try { paint = validatePaint(s.paint); } catch (e) { throw new HttpsError('invalid-argument', (e as Error).message); }
+  }
   return {
     slug, name: str(s.name, 'name'), description: str(s.description, 'description'),
     galleryImages, recipe,
     sortOrder: typeof s.sortOrder === 'number' ? s.sortOrder : 0,
     active: s.active !== false,
+    ...(paint ? { paint } : {}),
   };
 }
+/** Replaces the style doc, carrying over its paint when the admin form didn't send any. */
 export async function adminSaveStyleDoc(style: Style): Promise<void> {
-  await db.collection('styles').doc(style.slug).set(style);
+  const ref = db.collection('styles').doc(style.slug);
+  const existing = style.paint ? undefined : ((await ref.get()).data() as Style | undefined)?.paint;
+  await ref.set(existing ? { ...style, paint: existing } : style);
 }
 export async function adminDeleteStyleDoc(slug: string): Promise<void> {
   await db.collection('styles').doc(slug).delete();
