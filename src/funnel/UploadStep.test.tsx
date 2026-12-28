@@ -2,6 +2,7 @@ import { render, screen, waitFor, fireEvent, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { FunnelProvider } from './useFunnelState';
+import { LanguageProvider } from '../i18n/LanguageProvider';
 import { UploadStep } from './UploadStep';
 import { apiCreateLead, apiAttachPhoto, uploadOriginalPhoto } from '../firebase/api';
 import { ensureAnonymousAuth } from '../firebase/client';
@@ -69,6 +70,24 @@ describe('UploadStep', () => {
     expect(notice).toHaveTextContent(/may be outside Canada/);
     expect(within(notice).getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
     expect(within(notice).getByRole('link', { name: 'Terms of Use' })).toHaveAttribute('href', '/terms');
+  });
+
+  it('creates the lead in French when the page is French', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/upload']}>
+        <FunnelProvider>
+          <LanguageProvider forceLang="fr">
+            <Routes>
+              <Route path="/upload" element={<UploadStep />} />
+              <Route path="/about-room" element={<p>About room screen</p>} />
+            </Routes>
+          </LanguageProvider>
+        </FunnelProvider>
+      </MemoryRouter>
+    );
+    await user.upload(getFileInput(), new File(['x'], 'room.jpg', { type: 'image/jpeg' }));
+    await waitFor(() => expect(apiCreateLead).toHaveBeenCalledWith('fr'));
   });
 
   it('rejects a non-image file with a friendly message and does not create a lead', async () => {

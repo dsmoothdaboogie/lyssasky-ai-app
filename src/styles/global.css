@@ -1344,3 +1344,26 @@ select:focus-visible {
   font-size: 0.9rem;
   line-height: 1.5;
 }
+
+/* EN / FR switch in the funnel header. */
+.lang-toggle {
+  display: inline-flex;
+  gap: var(--space-1, 0.25rem);
+  margin-left: auto;
+}
+.lang-toggle button {
+  background: none;
+  border: 0;
+  padding: 0.25rem 0.4rem;
+  font: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--color-muted, #6b6b6b);
+  cursor: pointer;
+}
+.lang-toggle button[aria-pressed='true'] {
+  color: var(--color-navy);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}

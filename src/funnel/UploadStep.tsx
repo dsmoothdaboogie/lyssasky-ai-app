@@ -7,6 +7,7 @@ import { useFunnelState } from './useFunnelState';
 import { validatePhotoMeta, validateDimensions } from '../domain/uploadValidation';
 import { readImageDimensions } from './imageDimensions';
 import { ensureAnonymousAuth } from '../firebase/client';
+import { useLang } from '../i18n/useLang';
 import { apiCreateLead, apiAttachPhoto, uploadOriginalPhoto } from '../firebase/api';
 
 const GENERIC_ERROR = "Something went wrong uploading your photo — please try again.";
@@ -19,6 +20,7 @@ const CONVERSION_ERROR = "We couldn't read that photo — please try a JPEG or P
  * before moving on to the questionnaire.
  */
 export function UploadStep() {
+  const { lang } = useLang();
   const navigate = useNavigate();
   const { setLeadId, setUid, setOriginalPhotoPreviewUrl } = useFunnelState();
   const [error, setError] = useState<string | null>(null);
@@ -68,7 +70,7 @@ export function UploadStep() {
       setIsUploading(true);
       try {
         const uid = await ensureAnonymousAuth();
-        const { leadId } = await apiCreateLead();
+        const { leadId } = await apiCreateLead(lang);
         setLeadId(leadId);
         setUid(uid);
         setOriginalPhotoPreviewUrl(URL.createObjectURL(workingFile));
@@ -83,7 +85,7 @@ export function UploadStep() {
         setIsUploading(false);
       }
     },
-    [navigate, setLeadId, setUid, setOriginalPhotoPreviewUrl]
+    [navigate, setLeadId, setUid, setOriginalPhotoPreviewUrl, lang]
   );
 
   const onChange = (e: ChangeEvent<HTMLInputElement>) => {
