@@ -1,0 +1,275 @@
+{
+  "note": "Style gallery photos on design.lyssasky.com. All are free for commercial use under the Unsplash License or Pexels License (no attribution required); credited here as the record of where each came from.",
+  "photos": [
+    {
+      "style": "scandi",
+      "storagePath": "styles/scandi/scandi-1.jpg",
+      "source": "pexels",
+      "photographer": "Alex Tyson",
+      "pageUrl": "https://www.pexels.com/photo/modern-living-room-19966766/",
+      "license": "Pexels License",
+      "room": "living room"
+    },
+    {
+      "style": "scandi",
+      "storagePath": "styles/scandi/scandi-2.jpg",
+      "source": "pexels",
+      "photographer": "Lisa Anna",
+      "pageUrl": "https://www.pexels.com/photo/interior-of-a-modern-minimalist-bedroom-19836836/",
+      "license": "Pexels License",
+      "room": "bedroom"
+    },
+    {
+      "style": "scandi",
+      "storagePath": "styles/scandi/scandi-3.jpg",
+      "source": "pexels",
+      "photographer": "Lisa Anna",
+      "pageUrl": "https://www.pexels.com/photo/minimalist-aerial-dining-room-19866414/",
+      "license": "Pexels License",
+      "room": "dining room"
+    },
+    {
+      "style": "japandi",
+      "storagePath": "styles/japandi/japandi-1.jpg",
+      "source": "pexels",
+      "photographer": "Lisa Anna",
+      "pageUrl": "https://www.pexels.com/photo/living-room-with-beige-walls-19836805/",
+      "license": "Pexels License",
+      "room": "living room"
+    },
+    {
+      "style": "japandi",
+      "storagePath": "styles/japandi/japandi-2.jpg",
+      "source": "pexels",
+      "photographer": "Pavel Morillo",
+      "pageUrl": "https://www.pexels.com/photo/elegant-japandi-interior-with-pampas-grass-decor-29383010/",
+      "license": "Pexels License",
+      "room": "living room"
+    },
+    {
+      "style": "japandi",
+      "storagePath": "styles/japandi/japandi-3.jpg",
+      "source": "pexels",
+      "photographer": "Natalia Walusiak",
+      "pageUrl": "https://www.pexels.com/photo/a-minimalist-bedroom-14063721/",
+      "license": "Pexels License",
+      "room": "bedroom"
+    },
+    {
+      "style": "mid_century",
+      "storagePath": "styles/mid_century/mid_century-1.jpg",
+      "source": "pexels",
+      "photographer": "Stephen Leonardi",
+      "pageUrl": "https://www.pexels.com/photo/modern-design-of-living-room-18657168/",
+      "license": "Pexels License",
+      "room": "living room"
+    },
+    {
+      "style": "mid_century",
+      "storagePath": "styles/mid_century/mid_century-2.jpg",
+      "source": "pexels",
+      "photographer": "Curtis Adams",
+      "pageUrl": "https://www.pexels.com/photo/elegant-modern-dining-room-with-natural-light-36777976/",
+      "license": "Pexels License",
+      "room": "dining room"
+    },
+    {
+      "style": "mid_century",
+      "storagePath": "styles/mid_century/mid_century-3.jpg",
+      "source": "pexels",
+      "photographer": "Stephen Leonardi",
+      "pageUrl": "https://www.pexels.com/photo/brown-walls-in-room-18657159/",
+      "license": "Pexels License",
+      "room": "dining area"
+    },
+    {
+      "style": "modern_farmhouse",
+      "storagePath": "styles/modern_farmhouse/modern_farmhouse-1.jpg",
+      "source": "pexels",
+      "photographer": "Curtis Adams",
+      "pageUrl": "https://www.pexels.com/photo/interior-design-of-saloon-16641323/",
+      "license": "Pexels License",
+      "room": "living room"
+    },
+    {
+      "style": "modern_farmhouse",
+      "storagePath": "styles/modern_farmhouse/modern_farmhouse-2.jpg",
+      "source": "pexels",
+      "photographer": "Curtis Adams",
+      "pageUrl": "https://www.pexels.com/photo/modern-kitchen-interior-with-wooden-accents-36777542/",
+      "license": "Pexels License",
+      "room": "kitchen"
+    },
+    {
+      "style": "modern_farmhouse",
+      "storagePath": "styles/modern_farmhouse/modern_farmhouse-3.jpg",
+      "source": "pexels",
+      "photographer": "Curtis Adams",
+      "pageUrl": "https://www.pexels.com/photo/contemporary-bedroom-design-with-wooden-floor-and-white-walls-4940611/",
+      "license": "Pexels License",
+      "room": "bedroom"
+    },
+    {
+      "style": "boho",
+      "storagePath": "styles/boho/boho-1.jpg",
+      "source": "pexels",
+      "photographer": "Keegan Checks",
+      "pageUrl": "https://www.pexels.com/photo/elegant-boutique-hotel-room-in-jambiani-tanzania-39836716/",
+      "license": "Pexels License",
+      "room": "bedroom"
+    },
+    {
+      "style": "boho",
+      "storagePath": "styles/boho/boho-2.jpg",
+      "source": "pexels",
+      "photographer": "Jonathan Borba",
+      "pageUrl": "https://www.pexels.com/photo/cozy-bohemian-living-room-with-rustic-decor-29068740/",
+      "license": "Pexels License",
+      "room": "living room"
+    },
+    {
+      "style": "boho",
+      "storagePath": "styles/boho/boho-3.jpg",
+      "source": "pexels",
+      "photographer": "drB drB",
+      "pageUrl": "https://www.pexels.com/photo/stylish-minimalist-indoor-dining-space-with-natural-decor-30345535/",
+      "license": "Pexels License",
+      "room": "dining room"
+    },
+    {
+      "style": "coastal",
+      "storagePath": "styles/coastal/coastal-1.jpg",
+      "source": "pexels",
+      "photographer": "Curtis Adams",
+      "pageUrl": "https://www.pexels.com/photo/5008387/",
+      "license": "Pexels License",
+      "room": "living room"
+    },
+    {
+      "style": "coastal",
+      "storagePath": "styles/coastal/coastal-2.jpg",
+      "source": "pexels",
+      "photographer": "Curtis Adams",
+      "pageUrl": "https://www.pexels.com/photo/11125421/",
+      "license": "Pexels License",
+      "room": "bedroom"
+    },
+    {
+      "style": "coastal",
+      "storagePath": "styles/coastal/coastal-3.jpg",
+      "source": "unsplash",
+      "photographer": "Jose Gonzalez",
+      "pageUrl": "https://unsplash.com/photos/a-kitchen-and-living-room-fOrmp48XL3U",
+      "license": "Unsplash License",
+      "room": "kitchen / open-plan living"
+    },
+    {
+      "style": "industrial",
+      "storagePath": "styles/industrial/industrial-1.jpg",
+      "source": "pexels",
+      "photographer": "Wendy Wei",
+      "pageUrl": "https://www.pexels.com/photo/view-of-a-loft-style-living-room-with-a-brown-leather-sofa-20337840/",
+      "license": "Pexels License",
+      "room": "living room"
+    },
+    {
+      "style": "industrial",
+      "storagePath": "styles/industrial/industrial-2.jpg",
+      "source": "unsplash",
+      "photographer": "Aaron Huber",
+      "pageUrl": "https://unsplash.com/photos/industrial-loft-with-dining-area-s95oB2n9jng",
+      "license": "Unsplash License",
+      "room": "open-plan living / kitchen / dining"
+    },
+    {
+      "style": "industrial",
+      "storagePath": "styles/industrial/industrial-3.jpg",
+      "source": "pexels",
+      "photographer": "Max Vakhtbovych",
+      "pageUrl": "https://www.pexels.com/photo/interior-design-of-room-8089273/",
+      "license": "Pexels License",
+      "room": "bedroom"
+    },
+    {
+      "style": "traditional",
+      "storagePath": "styles/traditional/traditional-1.jpg",
+      "source": "unsplash",
+      "photographer": "Clay Banks",
+      "pageUrl": "https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-fire-place-XV04geaAL1o",
+      "license": "Unsplash License",
+      "room": "living room"
+    },
+    {
+      "style": "traditional",
+      "storagePath": "styles/traditional/traditional-2.jpg",
+      "source": "pexels",
+      "photographer": "Curtis Adams",
+      "pageUrl": "https://www.pexels.com/photo/bed-in-hotel-room-8186519/",
+      "license": "Pexels License",
+      "room": "bedroom"
+    },
+    {
+      "style": "traditional",
+      "storagePath": "styles/traditional/traditional-3.jpg",
+      "source": "pexels",
+      "photographer": "Curtis Adams",
+      "pageUrl": "https://www.pexels.com/photo/a-dining-room-inside-a-home-10486289/",
+      "license": "Pexels License",
+      "room": "dining room"
+    },
+    {
+      "style": "modern_traditional",
+      "storagePath": "styles/modern_traditional/modern_traditional-1.jpg",
+      "source": "unsplash",
+      "photographer": "Lotus Design N Print",
+      "pageUrl": "https://unsplash.com/photos/living-room-with-marble-fireplace-WgkA3CSFrjc",
+      "license": "Unsplash License",
+      "room": "living room"
+    },
+    {
+      "style": "modern_traditional",
+      "storagePath": "styles/modern_traditional/modern_traditional-2.jpg",
+      "source": "unsplash",
+      "photographer": "Lotus Design N Print",
+      "pageUrl": "https://unsplash.com/photos/white-wooden-kitchen-cabinet-with-white-wooden-kitchen-cabinet-wWEQUGmbBrE",
+      "license": "Unsplash License",
+      "room": "kitchen"
+    },
+    {
+      "style": "modern_traditional",
+      "storagePath": "styles/modern_traditional/modern_traditional-3.jpg",
+      "source": "unsplash",
+      "photographer": "GoodLifeConstruction",
+      "pageUrl": "https://unsplash.com/photos/modern-dining-room-with-oval-table-and-chairs-9ZqPHbWnZU0",
+      "license": "Unsplash License",
+      "room": "dining area"
+    },
+    {
+      "style": "transitional",
+      "storagePath": "styles/transitional/transitional-1.jpg",
+      "source": "unsplash",
+      "photographer": "Point3D Commercial Imaging Ltd.",
+      "pageUrl": "https://unsplash.com/photos/white-bed-with-white-bed-linen-AJCs3SvOzRg",
+      "license": "Unsplash License",
+      "room": "bedroom"
+    },
+    {
+      "style": "transitional",
+      "storagePath": "styles/transitional/transitional-2.jpg",
+      "source": "unsplash",
+      "photographer": "Clay Banks",
+      "pageUrl": "https://unsplash.com/photos/a-cozy-living-room-with-a-sofa-and-armchair-KL_xnnjbRgs",
+      "license": "Unsplash License",
+      "room": "living room"
+    },
+    {
+      "style": "transitional",
+      "storagePath": "styles/transitional/transitional-3.jpg",
+      "source": "unsplash",
+      "photographer": "Franco Debartolo",
+      "pageUrl": "https://unsplash.com/photos/elegant-dining-room-with-large-windows-overlooking-street-OheTLyKS4kc",
+      "license": "Unsplash License",
+      "room": "dining room"
+    }
+  ]
+}
