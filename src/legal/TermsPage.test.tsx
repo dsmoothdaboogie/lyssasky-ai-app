@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { TermsPage } from './TermsPage';
 import { TERMS_VERSION } from './terms';
+import { renderWithLang } from '../i18n/testUtils';
 
 describe('TermsPage', () => {
   it('shows the terms with the business, the AI-concept disclaimer and the liability limit', () => {
@@ -31,5 +32,17 @@ describe('TermsPage', () => {
     expect(screen.queryByText(/^No refunds\./)).not.toBeInTheDocument();
     expect(screen.queryByText(/By uploading a photo or buying a Room Pass, you agree/)).not.toBeInTheDocument();
     expect(screen.queryByText(/or because you broke these terms/)).not.toBeInTheDocument();
+  });
+});
+
+describe('TermsPage in French', () => {
+  it('terms render in French', () => {
+    renderWithLang(<TermsPage />, 'fr', { route: '/terms' });
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Conditions d’utilisation');
+    expect(screen.getByRole('heading', { name: /Limitation de responsabilité/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'lyssaskydesign@gmail.com' })).toHaveAttribute('href', 'mailto:lyssaskydesign@gmail.com');
+    expect(screen.getByText(new RegExp(`Version ${TERMS_VERSION} · En vigueur le`))).toBeInTheDocument();
+    for (const link of screen.getAllByRole('link', { name: /Politique de confidentialité/ })) expect(link).toHaveAttribute('href', '/privacy');
+    expect(screen.queryByText(/ÉBAUCHE/)).not.toBeInTheDocument();
   });
 });

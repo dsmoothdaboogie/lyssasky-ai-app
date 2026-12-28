@@ -225,6 +225,9 @@ export const en = {
     room_reads_used: 'Free room reads are used up for today.',
     room_read_unavailable: 'The room read is not available right now.',
   },
+  legal: {
+    versionLine: (version: string, effective: string) => `Version ${version} · Effective ${effective}`,
+  },
 };
 
 export type Messages = typeof en;

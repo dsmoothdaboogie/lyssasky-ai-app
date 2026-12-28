@@ -227,4 +227,7 @@ export const fr: Messages = {
     room_reads_used: 'Les lectures de pièce gratuites sont épuisées pour aujourd’hui.',
     room_read_unavailable: 'La lecture de pièce n’est pas disponible pour le moment.',
   },
+  legal: {
+    versionLine: (version: string, effective: string) => `Version ${version} · En vigueur le ${effective}`,
+  },
 };

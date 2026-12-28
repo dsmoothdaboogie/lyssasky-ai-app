@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { FunnelLayout } from '../funnel/FunnelLayout';
+import { useLang } from '../i18n/useLang';
 
 export interface LegalSection {
   heading: string;
@@ -38,11 +39,12 @@ function LegalText({ text }: { text: string }) {
 
 /** Shared renderer for the public Terms of Use and Privacy Policy pages. */
 export function LegalDocument({ title, version, effective, intro, sections }: Props) {
+  const { t } = useLang();
   return (
     <FunnelLayout>
       <article className="legal-page">
         <h1>{title}</h1>
-        <p className="text-muted">Version {version} · Effective {effective}</p>
+        <p className="text-muted">{t.legal.versionLine(version, effective)}</p>
         {intro.map((p) => <p key={p}><LegalText text={p} /></p>)}
         {sections.map((s) => (
           <section key={s.heading}>
