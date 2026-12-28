@@ -3,7 +3,7 @@ import { onCall } from 'firebase-functions/v2/https';
 
 export const helloWorld = onCall(() => ({ ok: true }));
 
-export { createLead, updateLeadAnswers, attachPhoto, submitFeedback, submitBooking, regenerate } from './leads';
+export { createLead, updateLeadAnswers, attachPhoto, submitFeedback, submitBooking, regenerate, setLeadLang } from './leads';
 export { restyle } from './restyle';
 export { saveIntake, getRoomRead } from './roomRead';
 export { logEvent } from './events';

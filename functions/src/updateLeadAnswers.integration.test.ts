@@ -16,6 +16,20 @@ describe('updateLeadAnswersDoc', () => {
     expect(lead.termsAcceptedIp).toBe('203.0.113.7');
   });
 
+  it('stores lang and termsLang with the terms version', async () => {
+    const { leadId } = await createLeadDoc('tl1');
+    await updateLeadAnswersDoc(leadId, 'tl1', answers, 'a@b.com', { termsVersion: '2026-12-27', termsLang: 'fr', lang: 'fr' });
+    const lead = (await db.collection('leads').doc(leadId).get()).data()!;
+    expect(lead.termsLang).toBe('fr');
+    expect(lead.lang).toBe('fr');
+  });
+
+  it('ignores termsLang without a terms version', async () => {
+    const { leadId } = await createLeadDoc('tl2');
+    await updateLeadAnswersDoc(leadId, 'tl2', answers, 'a@b.com', { termsLang: 'fr' });
+    expect((await db.collection('leads').doc(leadId).get()).data()!.termsLang).toBeUndefined();
+  });
+
   it('records a styling-tips opt-in with its time, and a "no" without one', async () => {
     const { leadId: yes } = await createLeadDoc('m1');
     const before = Date.now();

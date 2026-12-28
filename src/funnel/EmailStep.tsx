@@ -6,6 +6,7 @@ import { useFunnelState } from './useFunnelState';
 import { apiUpdateLeadAnswers, apiStartCheckout } from '../firebase/api';
 import { redirectTo } from './redirect';
 import { TERMS_VERSION } from '../legal/terms';
+import { useLang } from '../i18n/useLang';
 import type { QuestionnaireAnswers } from '../domain/types';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -23,6 +24,7 @@ const GENERIC_ERROR = "Something went wrong on our end — please try again in a
  */
 export function EmailStep() {
   const { leadId, answers, setEmail } = useFunnelState();
+  const { lang } = useLang();
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -60,6 +62,8 @@ export function EmailStep() {
       await apiUpdateLeadAnswers(leadId, answers as QuestionnaireAnswers, trimmed, {
         termsVersion: TERMS_VERSION,
         marketingOptIn: tips,
+        termsLang: lang,
+        lang,
       });
       const { checkoutUrl } = await apiStartCheckout(leadId);
       redirectTo(checkoutUrl);

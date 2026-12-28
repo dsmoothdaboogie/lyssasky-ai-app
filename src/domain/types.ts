@@ -1,3 +1,4 @@
+import type { Lang } from '../i18n/lang';
 export type LeadStatus =
   | 'captured'   // photo + (maybe) answers/email saved, not paid
   | 'paid'       // payment confirmed, generation pending/running
@@ -141,6 +142,8 @@ export interface Lead {
   intake?: RoomIntake;               // optional "about your room" answers
   roomRead?: RoomRead;               // free "What we notice" read
   roomReadPendingAt?: number;        // a Gemini room read is in progress (dedupes concurrent calls)
+  lang?: Lang;                       // customer's language: AI display text and emails follow it
+  termsLang?: Lang;                  // language of the terms they agreed to
   termsVersion?: string;             // Terms of Use version agreed to at the email step
   termsAcceptedAt?: number;          // when they ticked the terms box
   termsAcceptedIp?: string;          // IP address they agreed from (consent record)

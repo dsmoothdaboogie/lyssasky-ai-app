@@ -15,6 +15,7 @@ import type {
   TokenResult,
 } from '../domain/types';
 import { DEFAULT_CONFIG } from '../config/defaultConfig';
+import type { Lang } from '../i18n/lang';
 
 type Ok = { ok: true };
 
@@ -49,16 +50,24 @@ export async function fetchActiveStyles(): Promise<Style[]> {
   }
 }
 
-export async function apiCreateLead(): Promise<{ leadId: string; leadToken: string }> {
-  const fn = httpsCallable<void, { leadId: string; leadToken: string }>(functions, 'createLead');
-  const res = await fn();
+export async function apiCreateLead(lang: Lang = 'en'): Promise<{ leadId: string; leadToken: string }> {
+  const fn = httpsCallable<{ lang: Lang }, { leadId: string; leadToken: string }>(functions, 'createLead');
+  const res = await fn({ lang });
   return res.data;
+}
+
+/** The customer switched language on a screen that knows their lead (owner, or emailed-link token). */
+export async function apiSetLeadLang(leadId: string, lang: Lang, leadToken?: string): Promise<Ok> {
+  const fn = httpsCallable<{ leadId: string; lang: Lang; leadToken?: string }, Ok>(functions, 'setLeadLang');
+  return (await fn({ leadId, lang, ...(leadToken ? { leadToken } : {}) })).data;
 }
 
 /** What the customer agreed to at the email step. */
 export interface LeadConsent {
   termsVersion: string;
   marketingOptIn: boolean;
+  termsLang: Lang;
+  lang: Lang;
 }
 
 export async function apiUpdateLeadAnswers(
@@ -68,7 +77,7 @@ export async function apiUpdateLeadAnswers(
   consent?: LeadConsent,
 ): Promise<Ok> {
   const fn = httpsCallable<
-    { leadId: string; answers: QuestionnaireAnswers; email: string; termsVersion?: string; marketingOptIn?: boolean },
+    { leadId: string; answers: QuestionnaireAnswers; email: string } & Partial<LeadConsent>,
     Ok
   >(functions, 'updateLeadAnswers');
   const res = await fn({ leadId, answers, email, ...consent });

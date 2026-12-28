@@ -1,4 +1,5 @@
 import { randomUUID } from 'crypto';
+import { parseLang, type Lang } from '../../src/i18n/lang';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { db } from './admin';
 import { assertOwner, assertOwnerOrToken } from './guards';
@@ -10,14 +11,14 @@ import { MAX_WALL_COLOUR } from '../../src/domain/paint';
 import { MAX_INTAKE_TEXT } from '../../src/domain/intake';
 import type { Lead, QuestionnaireAnswers } from '../../src/domain/types';
 
-export async function createLeadDoc(ownerUid: string) {
+export async function createLeadDoc(ownerUid: string, lang: Lang = 'en') {
   const ref = db.collection('leads').doc();
   const now = Date.now();
   const leadToken = randomUUID();
   const lead: Lead = {
     id: ref.id, ownerUid, leadToken, status: 'captured',
     generatedImagePaths: [], costEstimateTotal: 0,
-    timestamps: { captured: now }, createdAt: now, updatedAt: now,
+    timestamps: { captured: now }, createdAt: now, updatedAt: now, lang,
   };
   await ref.set(lead);
   return { leadId: ref.id, leadToken };
@@ -25,7 +26,7 @@ export async function createLeadDoc(ownerUid: string) {
 
 export const createLead = onCall(async (req) => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Sign-in required');
-  return createLeadDoc(req.auth.uid);
+  return createLeadDoc(req.auth.uid, parseLang(req.data?.lang));
 });
 
 const WALLS: unknown[] = ['style', 'keep', 'custom'];
@@ -46,6 +47,8 @@ function assertFreeTextAnswers(answers: QuestionnaireAnswers) {
 /** Untrusted consent fields from the email step, plus the caller's IP. */
 export interface LeadConsentInput {
   termsVersion?: unknown;
+  termsLang?: unknown;
+  lang?: unknown;
   marketingOptIn?: unknown;
   ip?: unknown;
 }
@@ -60,8 +63,10 @@ function consentFields(c: LeadConsentInput, now: number): Partial<Lead> {
   if (typeof c.termsVersion === 'string' && c.termsVersion.length <= 40) {
     out.termsVersion = c.termsVersion;
     out.termsAcceptedAt = now;
+    if (c.termsLang !== undefined) out.termsLang = parseLang(c.termsLang);
     if (typeof c.ip === 'string' && c.ip.length > 0 && c.ip.length <= 45) out.termsAcceptedIp = c.ip;
   }
+  if (c.lang !== undefined) out.lang = parseLang(c.lang);
   if (c.marketingOptIn === true) {
     out.marketingOptIn = true;
     out.marketingOptInAt = now;
@@ -101,6 +106,8 @@ export const updateLeadAnswers = onCall(async (req) => {
   await updateLeadAnswersDoc(req.data.leadId, req.auth.uid, req.data.answers, req.data.email, {
     termsVersion: req.data.termsVersion,
     marketingOptIn: req.data.marketingOptIn,
+    termsLang: req.data.termsLang,
+    lang: req.data.lang,
     ip: callerIp(req),
   });
   return { ok: true };
@@ -124,6 +131,21 @@ export const attachPhoto = onCall(async (req) => {
 function tokenArg(data: { leadToken?: unknown } | undefined): string | undefined {
   return typeof data?.leadToken === 'string' ? data.leadToken : undefined;
 }
+
+/** The customer switched language: later AI text and emails follow it. Owner, or the emailed-link token. */
+export async function setLeadLangDoc(leadId: string, uid: string, lang: unknown, leadToken?: string): Promise<void> {
+  const ref = db.collection('leads').doc(leadId);
+  const lead = (await ref.get()).data() as Lead | undefined;
+  if (!lead) throw new HttpsError('not-found', 'Lead not found');
+  assertOwnerOrToken(uid, lead, leadToken);
+  await ref.update({ lang: parseLang(lang), updatedAt: Date.now() });
+}
+
+export const setLeadLang = onCall(async (req) => {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'Sign-in required');
+  await setLeadLangDoc(req.data.leadId, req.auth.uid, req.data.lang, tokenArg(req.data));
+  return { ok: true };
+});
 
 export async function submitFeedbackDoc(
   leadId: string,

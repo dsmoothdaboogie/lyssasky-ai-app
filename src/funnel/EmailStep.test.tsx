@@ -94,7 +94,7 @@ describe('EmailStep', () => {
     await user.click(screen.getByRole('button', { name: /continue|send|get my design/i }));
 
     await waitFor(() =>
-      expect(apiUpdateLeadAnswers).toHaveBeenCalledWith('l1', FAKE_ANSWERS, 'customer@example.com', { termsVersion: TERMS_VERSION, marketingOptIn: false })
+      expect(apiUpdateLeadAnswers).toHaveBeenCalledWith('l1', FAKE_ANSWERS, 'customer@example.com', { termsVersion: TERMS_VERSION, marketingOptIn: false, termsLang: 'en', lang: 'en' })
     );
     await waitFor(() => expect(apiStartCheckout).toHaveBeenCalledWith('l1'));
     await waitFor(() => expect(redirectTo).toHaveBeenCalledWith(CHECKOUT_URL));
@@ -126,7 +126,7 @@ describe('EmailStep', () => {
     await user.click(screen.getByRole('checkbox', { name: /Send me occasional styling tips and offers/ }));
     await user.click(screen.getByRole('button', { name: /continue/i }));
     await waitFor(() =>
-      expect(apiUpdateLeadAnswers).toHaveBeenCalledWith('l1', FAKE_ANSWERS, 'customer@example.com', { termsVersion: TERMS_VERSION, marketingOptIn: true })
+      expect(apiUpdateLeadAnswers).toHaveBeenCalledWith('l1', FAKE_ANSWERS, 'customer@example.com', { termsVersion: TERMS_VERSION, marketingOptIn: true, termsLang: 'en', lang: 'en' })
     );
   });
 
