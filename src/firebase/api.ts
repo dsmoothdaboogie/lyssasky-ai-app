@@ -8,6 +8,8 @@ import type {
   AppConfig,
   Lead,
   QuestionnaireAnswers,
+  RoomIntake,
+  RoomRead,
   Style,
   StyleRecipe,
   TokenResult,
@@ -84,6 +86,18 @@ export async function apiConfirmPaymentMock(leadId: string, sessionId: string): 
 export async function apiAttachPhoto(leadId: string, path: string): Promise<Ok> {
   const fn = httpsCallable<{ leadId: string; path: string }, Ok>(functions, 'attachPhoto');
   const res = await fn({ leadId, path });
+  return res.data;
+}
+
+export async function apiSaveIntake(leadId: string, intake: RoomIntake): Promise<Ok> {
+  const fn = httpsCallable<{ leadId: string; intake: RoomIntake }, Ok>(functions, 'saveIntake');
+  const res = await fn({ leadId, intake });
+  return res.data;
+}
+
+export async function apiGetRoomRead(leadId: string): Promise<RoomRead> {
+  const fn = httpsCallable<{ leadId: string }, RoomRead>(functions, 'getRoomRead');
+  const res = await fn({ leadId });
   return res.data;
 }
 

@@ -5,6 +5,7 @@ export const helloWorld = onCall(() => ({ ok: true }));
 
 export { createLead, updateLeadAnswers, attachPhoto, submitFeedback, submitBooking, regenerate } from './leads';
 export { restyle } from './restyle';
+export { saveIntake, getRoomRead } from './roomRead';
 export { logEvent } from './events';
 export { startCheckout, confirmPaymentMock } from './checkout';
 export { onLeadPaid } from './generation/runGeneration';

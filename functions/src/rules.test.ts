@@ -81,4 +81,13 @@ describe('firestore rules', () => {
       admin.collection('mail').doc('m1').set({ to: 'x@y.com', message: { subject: 's', html: 'h' } })
     );
   });
+
+  it('keeps the room-read usage counter server-only, even for its own user', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().collection('roomReadUsage').doc('u1').set({ times: [1] });
+    });
+    const u1 = env.authenticatedContext('u1').firestore();
+    await assertFails(u1.collection('roomReadUsage').doc('u1').get());
+    await assertFails(u1.collection('roomReadUsage').doc('u1').set({ times: [] }));
+  });
 });
