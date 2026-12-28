@@ -76,7 +76,7 @@ export function UploadStep() {
         const path = await uploadOriginalPhoto(uid, leadId, workingFile);
         await apiAttachPhoto(leadId, path);
 
-        navigate('/questionnaire');
+        navigate('/about-room');
       } catch {
         setError(GENERIC_ERROR);
       } finally {

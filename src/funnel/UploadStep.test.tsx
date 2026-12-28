@@ -39,7 +39,7 @@ function renderUpload() {
       <FunnelProvider>
         <Routes>
           <Route path="/upload" element={<UploadStep />} />
-          <Route path="/questionnaire" element={<p>Questionnaire screen</p>} />
+          <Route path="/about-room" element={<p>About room screen</p>} />
         </Routes>
       </FunnelProvider>
     </MemoryRouter>
@@ -78,7 +78,7 @@ describe('UploadStep', () => {
     expect(apiCreateLead).not.toHaveBeenCalled();
   });
 
-  it('uploads a valid JPEG, attaches the path, and navigates to the questionnaire', async () => {
+  it('uploads a valid JPEG, attaches the path, and navigates to the about-your-room step', async () => {
     const user = userEvent.setup();
     renderUpload();
 
@@ -89,7 +89,7 @@ describe('UploadStep', () => {
     expect(uploadOriginalPhoto).toHaveBeenCalledWith('u1', 'l1', expect.any(File));
     expect(apiAttachPhoto).toHaveBeenCalledWith('l1', 'leads/u1/l1/original.jpg');
 
-    await waitFor(() => expect(screen.getByText('Questionnaire screen')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('About room screen')).toBeInTheDocument());
   });
 
   it('converts a HEIC photo to JPEG before uploading', async () => {
@@ -104,7 +104,7 @@ describe('UploadStep', () => {
     const uploadedFile = (uploadOriginalPhoto as ReturnType<typeof vi.fn>).mock.calls[0][2] as File;
     expect(uploadedFile.type).toBe('image/jpeg');
 
-    await waitFor(() => expect(screen.getByText('Questionnaire screen')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('About room screen')).toBeInTheDocument());
   });
 
   it('shows a friendly message when the photo is too small', async () => {

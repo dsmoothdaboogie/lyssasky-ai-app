@@ -3,6 +3,7 @@ import { FunnelProvider } from './funnel/useFunnelState';
 import { AdminApp } from './admin/AdminApp';
 import { LandingPage } from './funnel/LandingPage';
 import { UploadStep } from './funnel/UploadStep';
+import { AboutRoomStep } from './funnel/AboutRoomStep';
 import { QuestionnaireStep } from './funnel/QuestionnaireStep';
 import { EmailStep } from './funnel/EmailStep';
 import { MockCheckoutPage } from './funnel/MockCheckoutPage';
@@ -16,6 +17,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/upload" element={<UploadStep />} />
+        <Route path="/about-room" element={<AboutRoomStep />} />
         <Route path="/questionnaire" element={<QuestionnaireStep />} />
         <Route path="/email" element={<EmailStep />} />
         <Route path="/mock-checkout" element={<MockCheckoutPage />} />
