@@ -85,6 +85,12 @@ describe('planner in French', () => {
     expect(planSchema('fr').properties.edits.items.properties).toHaveProperty('display');
     expect(planSchema('en').properties.edits.items.required).not.toContain('display');
   });
+  it('asks for a headline and a why on every edit, in both languages', () => {
+    for (const lang of ['en', 'fr'] as const) {
+      expect(planSchema(lang).properties.edits.items.required).toEqual(expect.arrayContaining(['headline', 'why']));
+      expect(planSchema(lang).properties.edits.items.properties).toHaveProperty('why');
+    }
+  });
   it('planLook with fr sends the French schema and prompt, and keeps display', async () => {
     const frPlan = { ...plan, edits: plan.edits.map((e) => ({ ...e, display: `FR ${e.target}` })) };
     const { models, calls } = fake(JSON.stringify(frPlan));
@@ -99,5 +105,14 @@ describe('planner in French', () => {
     const out = await readRoom(models, photo, undefined, 'fr');
     expect(out.notesDisplay).toEqual(notesDisplay);
     expect(calls[0].config.responseJsonSchema.required).toContain('notesDisplay');
+  });
+});
+
+describe('planner time budget', () => {
+  it('allows 30s (the planner takes 13–16s and times out at 20s on long rooms) and still leaves time to refund', async () => {
+    const { PROVIDER_ATTEMPT_TIMEOUT_MS } = await import('./generateImage');
+    expect(PLANNER_TIMEOUT_MS).toBe(30_000);
+    // Planner + two image attempts must finish inside the 180s function timeout with room to spare.
+    expect(PLANNER_TIMEOUT_MS + 2 * PROVIDER_ATTEMPT_TIMEOUT_MS).toBeLessThanOrEqual(150_000);
   });
 });

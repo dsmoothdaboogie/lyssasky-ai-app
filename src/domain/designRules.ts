@@ -16,6 +16,8 @@ export const DESIGN_RULES: RuleGroup[] = [
       'group seating into one conversation area facing each other or the focal point, within about 8–10 ft; pull furniture off the walls when the room allows',
       'arrange the room around one focal point (fireplace, view, bed or a key piece of art)',
       'a side table within arm\'s reach of every seat, roughly the height of the sofa arm',
+      'keep the hearth clear: chairs flank a fireplace, angled toward the sofa, never in front of it',
+      'keep windows unblocked; furniture in front of a window stays below the sill',
     ],
   },
   {
@@ -55,6 +57,7 @@ export const DESIGN_RULES: RuleGroup[] = [
     rules: [
       'layer at least three light sources: overhead, lamps for reading or tasks, and an accent light',
       'pendants over an island or dining table hang 30–36 in (75–90 cm) above the surface, evenly spaced, sized to it (a dining fixture about half to two-thirds the table width)',
+      'warm white light (2700–3000K) in living spaces and bedrooms',
       'lamps in proportion to their table; the bottom of the shade near eye level when seated',
     ],
   },
@@ -69,13 +72,17 @@ export const DESIGN_RULES: RuleGroup[] = [
     area: 'Kitchen and dining',
     rules: [
       'counter stools leave 10–12 in between seat and counter, about 24 in per stool',
+      'a kitchen runner goes in the work aisle between the island and the sink or range, never under the stools',
       'counters mostly clear: no more than three styled moments (a bowl of fruit, a board, a plant)',
     ],
   },
   {
     area: 'Styling',
     rules: [
+      'one focal piece per room; everything else supports it',
+      'repeat each accent colour at least three times around the room',
       'group accessories in odd numbers with varied heights',
+      'clear seasonal and holiday decor so the room reads year-round',
       'roughly 60% main colour, 30% secondary, 10% accent',
       'mix textures (wood, metal, textile) and include at least one living plant',
       'edit: clear surfaces, every piece earns its place',

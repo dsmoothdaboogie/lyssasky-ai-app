@@ -420,11 +420,35 @@ describe('generation for a French lead', () => {
     expect(look.editsDisplay).toEqual(['Repeindre les murs en Sherwin-Williams Shoji White SW 7042, blanc chaud et doux.']);
   });
 
+  it('a French look stores the changes with reasons in French', async () => {
+    await seedPaintedStyle([shojiFr]);
+    const ref = await seedRulesLead('fr4', { lang: 'fr' });
+    const why: EditPlan = { ...frPlan, edits: frPlan.edits.map((e, i) => ({ ...e, headline: `Titre ${i}`, why: `Parce que ${i}` })) };
+    await runGeneration(ref.id, createMockGenerationProvider(), async () => why);
+    const look = ((await ref.get()).data() as Lead).looks![0];
+    expect(look.changesLang).toBe('fr');
+    expect(look.changes![0]).toEqual({ text: 'Titre 0', why: 'Parce que 0' });
+    expect(look.changes!.length).toBeLessThanOrEqual(4);
+  });
+
   it('an English lead stores no editsDisplay', async () => {
     await seedPaintedStyle([shoji]);
     const ref = await seedRulesLead('en1');
     await runGeneration(ref.id, createMockGenerationProvider(), async () => fivePlan);
     expect(((await ref.get()).data() as Lead).looks![0]).not.toHaveProperty('editsDisplay');
+  });
+
+  it('an English look stores the changes with reasons; a plan without reasons stores none', async () => {
+    await seedPaintedStyle([shoji]);
+    const ref = await seedRulesLead('en2');
+    const why: EditPlan = { ...fivePlan, edits: fivePlan.edits.map((e, i) => ({ ...e, headline: `Change ${i}`, why: `Because ${i}` })) };
+    await runGeneration(ref.id, createMockGenerationProvider(), async () => why);
+    const look = ((await ref.get()).data() as Lead).looks![0];
+    expect(look.changesLang).toBe('en');
+    expect(look.changes![0]).toEqual({ text: 'Change 0', why: 'Because 0' });
+    const ref2 = await seedRulesLead('en3');
+    await runGeneration(ref2.id, createMockGenerationProvider(), async () => fivePlan);
+    expect(((await ref2.get()).data() as Lead).looks![0]).not.toHaveProperty('changes');
   });
 });
 

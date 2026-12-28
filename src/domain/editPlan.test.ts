@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parsePlan, renderEdit, buildEditPrompt, planPrompt, editLines, editDisplayLines } from './editPlan';
+import { parsePlan, renderEdit, buildEditPrompt, planPrompt, editLines, editDisplayLines, changeNotes } from './editPlan';
 import type { EditPlan } from './editPlan';
 
 const japandi = {
@@ -36,6 +36,12 @@ describe('renderEdit', () => {
 });
 
 describe('parsePlan', () => {
+  it('keeps each edit\'s headline and why for the customer', () => {
+    const withWhy = { ...plan, edits: [{ action: 'add', target: 'by the sofa', change: 'a floor lamp', headline: 'A floor lamp by the sofa', why: 'Light at seat height makes evenings warmer.' }] };
+    const out = parsePlan(JSON.stringify(withWhy));
+    expect(out.edits[0].headline).toBe('A floor lamp by the sofa');
+    expect(out.edits[0].why).toBe('Light at seat height makes evenings warmer.');
+  });
   it('reads the planner JSON', () => expect(parsePlan(JSON.stringify(plan))).toEqual(plan));
   it('rejects an unknown action', () => {
     const bad = { ...plan, edits: [{ action: 'demolish', target: 'wall', change: '' }] };
@@ -48,6 +54,19 @@ describe('parsePlan', () => {
 });
 
 describe('planPrompt', () => {
+  it('with rules, asks for the biggest changes first, each with a short headline and a design reason in plain English', () => {
+    const p = planPrompt(japandi, { rules: true });
+    expect(p).toMatch(/from the biggest visual effect to the smallest/i);
+    expect(p).toMatch(/headline: the change in a few plain words/i);
+    expect(p).toMatch(/why: one short sentence .* the design reason/i);
+    expect(p).toMatch(/a practical reason \(scale, placement, light, flow, balance or comfort\), not a description of the style/);
+    expect(p).toMatch(/in plain English/);
+  });
+
+  it('in French, asks for headline and why in Canadian French', () => {
+    expect(planPrompt(japandi, { rules: true, lang: 'fr' })).toMatch(/headline and why in natural Canadian French/);
+  });
+
   it('with rules, asks for every light fixture by shape and finish and never from the Avoid list', () => {
     const p = planPrompt(japandi, { rules: true });
     expect(p).toMatch(/name every light fixture by its shape and finish/i);
@@ -219,5 +238,27 @@ describe('editDisplayLines', () => {
   it('fr plan prompt asks for each edit display in Canadian French; en does not', () => {
     expect(planPrompt(japandi, { rules: true, lang: 'fr' })).toMatch(/display.*Canadian French/);
     expect(planPrompt(japandi, { rules: true })).not.toMatch(/French/);
+  });
+});
+
+describe('changeNotes', () => {
+  const e = (action: string, target: string, headline?: string, why?: string) => ({ action, target, change: 'x', ...(headline ? { headline } : {}), ...(why ? { why } : {}) }) as never;
+  const p = (edits: never[]) => ({ roomType: 'bedroom', fixed: [], tips: [], edits });
+
+  it('lists the first 4 changes that have a headline and a why, trimmed', () => {
+    const out = changeNotes(p([e('add', 'a', ' A ', ' because a '), e('add', 'b', 'B', 'because b'), e('add', 'c', 'C'), e('add', 'd', 'D', 'because d'), e('add', 'e', 'E', 'because e'), e('add', 'f', 'F', 'because f')]));
+    expect(out).toEqual([
+      { text: 'A', why: 'because a' }, { text: 'B', why: 'because b' }, { text: 'D', why: 'because d' }, { text: 'E', why: 'because e' },
+    ]);
+  });
+
+  it('leaves out the planner\'s wall repaints when the customer decided the walls', () => {
+    const plan = p([e('repaint', 'walls', 'Fresh white walls', 'Light walls open the room.'), e('add', 'rug', 'A bigger rug', 'It anchors the bed.')]);
+    expect(changeNotes(plan, { fixed: 'the existing wall colour', paint: null })).toEqual([{ text: 'A bigger rug', why: 'It anchors the bed.' }]);
+    expect(changeNotes(plan)).toHaveLength(2);
+  });
+
+  it('is empty for a plan without reasons (older planner output)', () => {
+    expect(changeNotes(p([e('add', 'a')]))).toEqual([]);
   });
 });

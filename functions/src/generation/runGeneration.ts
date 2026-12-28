@@ -3,7 +3,7 @@ import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { db, storage } from '../admin';
 import { loadConfig } from '../config';
 import { buildGenerationPrompt } from '../../../src/domain/prompt';
-import { buildEditPrompt, editLines, editDisplayLines } from '../../../src/domain/editPlan';
+import { buildEditPrompt, editLines, editDisplayLines, changeNotes } from '../../../src/domain/editPlan';
 import type { EditPlan, PlanContext } from '../../../src/domain/editPlan';
 import { wallsInstruction } from '../../../src/domain/paint';
 import type { WallsInstruction } from '../../../src/domain/paint';
@@ -15,7 +15,7 @@ import { renderResultReadyHtml, resultUrlFor } from '../email/templates';
 import { EMAIL_MESSAGES } from '../email/messages';
 import { generateImage } from './generateImage';
 import type { GenerationProvider } from './provider';
-import type { Lead, Look, QuestionnaireAnswers, Style, StyleRecipe, GenerationRecord, PaintColour, WallsChoice } from '../../../src/domain/types';
+import type { Lead, Look, QuestionnaireAnswers, Style, StyleRecipe, GenerationRecord, PaintColour, WallsChoice, ChangeNote } from '../../../src/domain/types';
 import type { Lang } from '../../../src/i18n/lang';
 
 /**
@@ -56,6 +56,9 @@ export interface LookResult {
   edits: string[];
   /** The same changes in French, for the customer's screen (French leads only). */
   editsDisplay?: string[];
+  /** "What we changed, and why" in the lead's language; absent when the planner gave no reasons. */
+  changes?: ChangeNote[];
+  changesLang?: Lang;
   paint: PaintColour | null;
   walls: WallsChoice;
 }
@@ -113,6 +116,7 @@ export async function generateLook(
     const wallsChoice: WallsChoice = answers.walls ?? 'style';
     let edits = walls.edit ? [walls.edit] : [];
     let editsDisplay = walls.editDisplay ? [walls.editDisplay] : [];
+    let changes: ChangeNote[] = [];
     promptSnapshot = buildGenerationPrompt({ name: style.name, recipe: style.recipe }, answers, walls);
     plannerStatus = 'skipped';
     const plan = planner ?? await resolvePlanner();
@@ -127,6 +131,7 @@ export async function generateLook(
         promptSnapshot = buildEditPrompt(style, editPlan, answers, { rules: true, context });
         edits = editLines(editPlan, walls);
         editsDisplay = editDisplayLines(editPlan, walls);
+        changes = changeNotes(editPlan, walls);
         plannerStatus = 'ok';
       } catch (err) {
         console.warn(`generateLook: planner failed for lead ${leadId}; using the recipe prompt`, err);
@@ -155,6 +160,7 @@ export async function generateLook(
     return {
       outputPhotoPath, costEstimate, durationMs, edits: plannedEdits, paint: walls.paint, walls: wallsChoice,
       ...(lang === 'fr' ? { editsDisplay } : {}),
+      ...(changes.length ? { changes, changesLang: lang } : {}),
     };
   } catch (err) {
     try {
@@ -179,13 +185,14 @@ export async function runGeneration(leadId: string, provider?: GenerationProvide
   // thrown error would strand a PAID lead at 'paid' with no admin signal.
   try {
     if (!lead.answers) throw new Error(`Lead ${leadId} is missing answers; cannot run generation`);
-    const { outputPhotoPath, costEstimate, edits, editsDisplay, paint, walls } = await generateLook(leadId, lead, lead.answers, provider, undefined, planner);
+    const { outputPhotoPath, costEstimate, edits, editsDisplay, changes, changesLang, paint, walls } = await generateLook(leadId, lead, lead.answers, provider, undefined, planner);
     assertTransition(lead.status, 'generated');
     const now = Date.now();
     const look: Look = {
       imagePath: outputPhotoPath, styleSlug: lead.answers.styleSlug,
       colorMood: lead.answers.colorMood, createdAt: now, edits, paint, walls,
       ...(editsDisplay ? { editsDisplay } : {}),
+      ...(changes ? { changes, changesLang } : {}),
     };
     await ref.update({
       status: 'generated',

@@ -186,6 +186,7 @@ export const fr: Messages = {
   notes: {
     noticed: 'Ce que nous avons remarqué',
     changed: 'Ce que nous avons changé dans ce style',
+    changedWhy: 'Ce que nous avons changé, et pourquoi',
     wallColour: 'La couleur de vos murs',
     paintCaption: 'Proche de la couleur montrée — les écrans et l’éclairage varient.',
   },

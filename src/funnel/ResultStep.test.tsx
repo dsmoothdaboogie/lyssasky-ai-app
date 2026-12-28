@@ -504,6 +504,15 @@ describe('ResultStep in French', () => {
     expect(screen.getByText('Ajouter une lampe.')).toBeInTheDocument();
   });
 
+  it('shows the changes with reasons from the lead', async () => {
+    vi.mocked(fetchLead).mockResolvedValue(makeLead({
+      looks: [{ imagePath: 'leads/u1/generated/1.png', styleSlug: 'scandi', colorMood: 'warm_cozy', createdAt: 1, edits: ['Add a lamp.'], changes: [{ text: 'Une lampe sur pied', why: 'La lumière réchauffe la soirée.' }], changesLang: 'fr' }],
+    }));
+    renderFr();
+    expect(await screen.findByText('Une lampe sur pied')).toBeInTheDocument();
+    expect(screen.getByText('La lumière réchauffe la soirée.')).toBeInTheDocument();
+  });
+
   it('restyle error shows the French message for pass_ended', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     vi.mocked(fetchLead).mockResolvedValue(makeLead());

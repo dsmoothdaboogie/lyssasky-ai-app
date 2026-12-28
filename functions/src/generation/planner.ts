@@ -11,7 +11,7 @@ export type TextModel = { generateContent(req: unknown): Promise<{ text?: string
 export const DEFAULT_PLANNER_MODEL = 'gemini-flash-latest';
 export const plannerModel = () => process.env.GEMINI_PLANNER_MODEL || DEFAULT_PLANNER_MODEL;
 
-export const PLANNER_TIMEOUT_MS = 20_000;
+export const PLANNER_TIMEOUT_MS = 30_000;
 export const ROOM_READ_TIMEOUT_MS = 30_000;
 
 type Photo = { bytes: Buffer; mimeType: string };
@@ -37,7 +37,7 @@ async function askJson(models: TextModel, photo: Photo, prompt: string, schema: 
 }
 
 const str = { type: 'string' };
-/** The plan's JSON schema; French makes each edit carry `display`, the same change for the screen. */
+/** The plan's JSON schema: every edit carries a headline and a why for the customer; French adds `display`. */
 export function planSchema(lang: Lang) {
   const fr = lang === 'fr';
   return {
@@ -49,8 +49,8 @@ export function planSchema(lang: Lang) {
         type: 'array', minItems: 5, maxItems: 7,
         items: {
           type: 'object',
-          properties: { action: { type: 'string', enum: [...EDIT_ACTIONS] }, target: str, change: str, ...(fr ? { display: str } : {}) },
-          required: ['action', 'target', 'change', ...(fr ? ['display'] : [])],
+          properties: { action: { type: 'string', enum: [...EDIT_ACTIONS] }, target: str, change: str, ...(fr ? { display: str } : {}), headline: str, why: str },
+          required: ['action', 'target', 'change', ...(fr ? ['display'] : []), 'headline', 'why'],
         },
       },
     },

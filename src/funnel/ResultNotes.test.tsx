@@ -61,3 +61,30 @@ describe('ResultNotes in French', () => {
     expect(screen.getByText(edits[0])).toBeInTheDocument();
   });
 });
+
+describe('ResultNotes: what we changed, and why', () => {
+  const changes = [
+    { text: 'A larger 9×12 rug under the bed', why: 'A rug under the lower two-thirds of the bed anchors the room.' },
+    { text: 'One large black-framed print', why: 'Art about two-thirds the width of the dresser looks intentional.' },
+  ];
+
+  it('shows each change with its reason instead of the plain list', () => {
+    renderWithLang(<ResultNotes edits={['Add a rug.']} changes={changes} changesLang="en" />, 'en');
+    expect(screen.getByRole('heading', { name: 'What we changed, and why' })).toBeInTheDocument();
+    expect(screen.getByText('A larger 9×12 rug under the bed')).toBeInTheDocument();
+    expect(screen.getByText('A rug under the lower two-thirds of the bed anchors the room.')).toBeInTheDocument();
+    expect(screen.queryByText('Add a rug.')).not.toBeInTheDocument();
+  });
+
+  it('falls back to the plain list when the changes are in the other language', () => {
+    renderWithLang(<ResultNotes edits={['Add a rug.']} changes={changes} changesLang="en" />, 'fr');
+    expect(screen.queryByText('A larger 9×12 rug under the bed')).not.toBeInTheDocument();
+    expect(screen.getByText('Add a rug.')).toBeInTheDocument();
+  });
+
+  it('has a French heading', () => {
+    renderWithLang(<ResultNotes changes={[{ text: 'Un tapis plus grand', why: 'Il ancre la pièce.' }]} changesLang="fr" />, 'fr');
+    expect(screen.getByRole('heading', { name: 'Ce que nous avons changé, et pourquoi' })).toBeInTheDocument();
+    expect(screen.getByText('Il ancre la pièce.')).toBeInTheDocument();
+  });
+});

@@ -18,7 +18,7 @@ import { localized } from '../i18n/lang';
 import type { Lang } from '../i18n/lang';
 import { formatMoney } from '../i18n/format';
 import { errorText } from './errorReason';
-import type { LeadPass, LeadPerk, LeadStatus, PaintColour, RoomRead, Style, QuestionOption } from '../domain/types';
+import type { ChangeNote, LeadPass, LeadPerk, LeadStatus, PaintColour, RoomRead, Style, QuestionOption } from '../domain/types';
 
 const RATINGS = [1, 2, 3, 4, 5];
 const SHORT_DATE: Record<Lang, Intl.DateTimeFormat> = {
@@ -27,7 +27,7 @@ const SHORT_DATE: Record<Lang, Intl.DateTimeFormat> = {
 };
 const fmtDay = (ms: number, lang: Lang) => SHORT_DATE[lang].format(new Date(ms));
 
-interface ViewLook { url: string; styleSlug?: string; colorMood?: string; edits?: string[]; editsDisplay?: string[]; paint?: PaintColour | null }
+interface ViewLook { url: string; styleSlug?: string; colorMood?: string; edits?: string[]; editsDisplay?: string[]; changes?: ChangeNote[]; changesLang?: Lang; paint?: PaintColour | null }
 interface View {
   status: LeadStatus;
   looks: ViewLook[];
@@ -48,6 +48,7 @@ async function loadOwnedView(leadId: string): Promise<{ view: View; originalPath
     source.map(async (l) => ({
       url: await getImageUrl(l.imagePath), styleSlug: l.styleSlug, colorMood: l.colorMood,
       edits: 'edits' in l ? l.edits : undefined, editsDisplay: 'editsDisplay' in l ? l.editsDisplay : undefined,
+      changes: 'changes' in l ? l.changes : undefined, changesLang: 'changesLang' in l ? l.changesLang : undefined,
       paint: 'paint' in l ? l.paint : undefined,
     })),
   );
@@ -396,7 +397,7 @@ export function ResultStep() {
 
         <ResultNotes
           notes={view.roomRead?.notes} notesDisplay={view.roomRead?.notesDisplay}
-          edits={current.edits} editsDisplay={current.editsDisplay} paint={current.paint}
+          edits={current.edits} editsDisplay={current.editsDisplay} changes={current.changes} changesLang={current.changesLang} paint={current.paint}
         />
 
         {hasPass && (

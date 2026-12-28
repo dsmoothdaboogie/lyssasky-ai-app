@@ -21,6 +21,19 @@ describe('designRulesText', () => {
   });
 });
 
+describe('DESIGN_RULES additions', () => {
+  it('covers the gaps seen in testing and other everyday standards', () => {
+    const text = designRulesText().join('\n');
+    expect(text).toMatch(/keep the hearth clear/);
+    expect(text).toMatch(/runner goes in the work aisle .*never under the stools/);
+    expect(text).toMatch(/clear seasonal and holiday decor/);
+    expect(text).toMatch(/furniture in front of a window stays below the sill/);
+    expect(text).toMatch(/warm white light \(2700–3000K\)/);
+    expect(text).toMatch(/repeat each accent colour at least three times/);
+    expect(text).toMatch(/one focal piece per room/);
+  });
+});
+
 describe('PROPORTION_REMINDER', () => {
   it('is one short line for the image model', () => {
     expect(PROPORTION_REMINDER).toMatch(/rug/i);

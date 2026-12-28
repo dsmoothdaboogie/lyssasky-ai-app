@@ -70,6 +70,7 @@ export async function getResultByTokenDoc(leadId: string, leadToken: string): Pr
     .map((l) => ({
       url: urlByPath.get(l.imagePath)!, styleSlug: l.styleSlug, colorMood: l.colorMood,
       ...(l.edits ? { edits: l.edits } : {}), ...(l.editsDisplay ? { editsDisplay: l.editsDisplay } : {}),
+      ...(l.changes ? { changes: l.changes, changesLang: l.changesLang ?? 'en' } : {}),
       ...(l.paint !== undefined ? { paint: l.paint } : {}),
     }));
   // inFlight is an internal concurrency guard; never expose it to the client.

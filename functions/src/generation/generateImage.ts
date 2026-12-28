@@ -13,7 +13,7 @@ export async function resolveProvider(): Promise<GenerationProvider> {
   return createMockGenerationProvider();
 }
 
-/** Planner (≤20s) plus two attempts at this bound finish inside the 180s function timeout, so the caller can still refund. */
+/** Planner (≤30s) plus two attempts at this bound finish inside the 180s function timeout, so the caller can still refund. */
 export const PROVIDER_ATTEMPT_TIMEOUT_MS = 50_000;
 
 function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {

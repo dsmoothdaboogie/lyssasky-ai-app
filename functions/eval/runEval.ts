@@ -10,6 +10,7 @@
  *   npm run eval:ai -- --variant plan                # plan-then-edit prompt experiment
  *   npm run eval:ai -- --variant plan-rules          # plan-then-edit + interior design rules
  *   npm run eval:ai -- --variant live                # exactly what customers get: live planner + the style's wall paint
+ *   npm run eval:ai -- --variant live --scenario     # ...plus each room's customer scenario (challenges, wishes, wall colour) and room read
  *   npm run eval:ai -- --rejudge results/<dir>       # re-score an earlier run's images with today's judge
  * Writes eval/results/<timestamp>/report.html (git-ignored).
  */
@@ -25,9 +26,10 @@ import type { Img } from './judge';
 import { casePasses, summarize, runPasses } from './verdict';
 import type { CaseResult } from './verdict';
 import { renderReport } from './report';
-import { planEdits, buildEditPrompt, renderEdit, plannerModel, liveContext } from './plan';
-import { planLook, type TextModel } from '../src/generation/planner';
-import { editLines } from '../../src/domain/editPlan';
+import { planEdits, buildEditPrompt, renderEdit, plannerModel, caseContext } from './plan';
+import { SCENARIOS } from './scenarios';
+import { planLook, readRoom, type TextModel } from '../src/generation/planner';
+import { editLines, changeNotes } from '../../src/domain/editPlan';
 import type { Style } from '../../src/domain/types';
 
 const EVAL_DIR = resolve(__dirname);
@@ -106,7 +108,7 @@ async function main() {
   const results: CaseResult[] = [];
   await pool(cases, concurrency, async ({ room, style }) => {
     const result = await runCase(room.name, style, before.get(room.name)!, beforeStats.get(room.name)!, {
-      provider, ai, outDir, judging, variant,
+      provider, ai, outDir, judging, variant, scenario: process.argv.includes('--scenario'),
     });
     results.push(result);
     logCase(result, style);
@@ -145,17 +147,25 @@ function logCase(result: CaseResult, style: Style) {
 async function runCase(
   room: string, style: Style, input: { bytes: Buffer; mimeType: string },
   inputStats: Awaited<ReturnType<typeof imageStats>>,
-  ctx: { provider: ReturnType<typeof createGeminiGenerationProvider>; ai: GoogleGenAI; outDir: string; judging: boolean; variant: string },
+  ctx: { provider: ReturnType<typeof createGeminiGenerationProvider>; ai: GoogleGenAI; outDir: string; judging: boolean; variant: string; scenario?: boolean },
 ): Promise<CaseResult> {
   const result: CaseResult = { room, styleSlug: style.slug, styleName: style.name, checks: [], durationMs: 0 };
   const colorMood = MOOD[style.slug] ?? 'neutral_calm';
   const start = Date.now();
   let prompt: string;
   if (ctx.variant === 'live') {
-    const context = liveContext(style);
+    const models = ctx.ai.models as unknown as TextModel;
+    const context = caseContext(room, style, !!ctx.scenario);
     try {
-      const plan = await planLook(ctx.ai.models as unknown as TextModel, { style, photo: input, context });
+      if (context.intake) {
+        const read = await readRoom(models, input, context.intake);
+        context.roomRead = read;
+        result.scenario = SCENARIOS[room];
+        result.roomNotes = read.notes;
+      }
+      const plan = await planLook(models, { style, photo: input, context });
       result.edits = editLines(plan, context.walls);
+      result.changes = changeNotes(plan, context.walls);
       prompt = buildEditPrompt(style, plan, { colorMood }, { rules: true, context });
     } catch (e) {
       result.durationMs = Date.now() - start;

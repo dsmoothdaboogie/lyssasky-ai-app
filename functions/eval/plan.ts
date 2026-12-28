@@ -2,6 +2,7 @@ import type { GoogleGenAI } from '@google/genai';
 import type { Style } from '../../src/domain/types';
 import type { PlanContext } from '../../src/domain/editPlan';
 import { wallsInstruction } from '../../src/domain/paint';
+import { SCENARIOS, scenarioContext } from './scenarios';
 import { EDIT_ACTIONS, parsePlan, planPrompt } from '../../src/domain/editPlan';
 import type { EditPlan, RuleOptions } from '../../src/domain/editPlan';
 
@@ -49,4 +50,9 @@ export async function planEdits(
 /** What the live app passes the planner and image prompt for a customer who keeps the style's walls (the default): the style's main paint. */
 export function liveContext(style: Style): PlanContext {
   return { walls: wallsInstruction({ walls: 'style' }, style) };
+}
+
+/** The live context for one eval case: the room's customer scenario when asked for (and one exists), else the plain live context. */
+export function caseContext(room: string, style: Style, useScenario: boolean): PlanContext {
+  return useScenario && SCENARIOS[room] ? scenarioContext(room, style) : liveContext(style);
 }

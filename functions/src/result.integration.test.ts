@@ -121,4 +121,15 @@ describe('getResultByTokenDoc in French', () => {
     expect(result.roomRead?.notesDisplay).toEqual(notesDisplay);
     expect(result.looks[0]).toMatchObject({ edits: ['Add a lamp.'], editsDisplay: ['Ajouter une lampe.'] });
   });
+
+  it('token result returns the changes with reasons and their language', async () => {
+    const ref = db.collection('leads').doc();
+    await seedLead(ref.id, {
+      generatedImagePaths: ['leads/u1/generated/why.png'],
+      looks: [{ imagePath: 'leads/u1/generated/why.png', styleSlug: 'japandi', colorMood: 'warm_cozy', createdAt: 1, changes: [{ text: 'A bigger rug', why: 'It anchors the room.' }], changesLang: 'en' }],
+    });
+    await storage.bucket().file('leads/u1/generated/why.png').save(Buffer.from('fakepng'), { contentType: 'image/png' });
+    const result = await getResultByTokenDoc(ref.id, 't1');
+    expect(result.looks[0]).toMatchObject({ changes: [{ text: 'A bigger rug', why: 'It anchors the room.' }], changesLang: 'en' });
+  });
 });

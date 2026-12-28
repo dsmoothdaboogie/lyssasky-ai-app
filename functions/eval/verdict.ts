@@ -34,6 +34,11 @@ export interface CaseResult {
   edits?: string[];
   /** Plan-rules variant: plain tips about the original room, as Marjorie might give them. */
   tips?: string[];
+  /** Live variant: "What we changed, and why" as the customer would see it. */
+  changes?: { text: string; why: string }[];
+  /** Live variant with --scenario: what the customer told us and the room notes they saw. */
+  scenario?: unknown;
+  roomNotes?: { title: string; detail: string }[];
   error?: string;
   durationMs: number;
 }

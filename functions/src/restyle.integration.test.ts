@@ -191,6 +191,17 @@ describe('restyleDoc for a French lead', () => {
     expect(look.edits).toEqual(['Add a paper floor lamp by the sofa.']);
     expect(look.editsDisplay).toEqual(['Ajouter une lampe sur pied en papier près du canapé.']);
   });
+
+  it('a restyle stores the changes with reasons', async () => {
+    const id = await seedPassLead('r-why', { lang: 'fr' });
+    const plan = { roomType: 'living room', fixed: [], tips: [], edits: [
+      { action: 'add' as const, target: 'by the sofa', change: 'a paper floor lamp', display: 'Ajouter une lampe.', headline: 'Une lampe sur pied', why: 'Une lumière à hauteur des yeux réchauffe la soirée.' },
+    ] };
+    await restyleDoc(id, 'r-why', { styleSlug: 'japandi', colorMood: 'light_airy' }, { planner: async () => plan });
+    const look = (await read(id)).looks![1];
+    expect(look.changes).toEqual([{ text: 'Une lampe sur pied', why: 'Une lumière à hauteur des yeux réchauffe la soirée.' }]);
+    expect(look.changesLang).toBe('fr');
+  });
 });
 
 describe('restyleDoc error reasons', () => {

@@ -1,6 +1,6 @@
 # Design rules for the Room Preview AI — draft for Marjorie
 
-When someone restyles their room in the app, the AI now checks the photo against these rules before it changes anything. It also writes three short tips about the room, which we may show under the result as "What Marjorie would change."
+When someone restyles their room in the app, the AI checks the photo against these rules before it changes anything. Under each result, customers now see "What we changed, and why": the 3–4 biggest changes, each with a one-line reason drawn from these rules (for example, "A rug under the lower two-thirds of the bed anchors the room."). Until you've marked these up, the page calls them design rules, not yours.
 
 These are my starting draft of the basics. They should be **your** rules, so please mark them up:
 
@@ -18,6 +18,8 @@ Measurements don't need to be exact. Rough numbers help the AI more than words l
 2. Group seating into one conversation area, facing each other or the focal point, within about 8–10 ft. Pull furniture off the walls when the room allows.
 3. Arrange the room around one focal point: a fireplace, a view, the bed, or a key piece of art.
 4. Put a side table within arm's reach of every seat, roughly the height of the sofa arm.
+4a. Keep the hearth clear: chairs flank a fireplace, angled toward the sofa, never in front of it. *(new)*
+4b. Keep windows unblocked; furniture in front of a window stays below the sill. *(new)*
 
 ## Scale and proportion
 5. Size furniture to the room: no oversized sectional in a small room, and no small loveseat floating in a big one.
@@ -42,6 +44,7 @@ Measurements don't need to be exact. Rough numbers help the AI more than words l
 ## Lighting
 17. Layer at least three light sources: overhead, a lamp for reading or tasks, and an accent light.
 18. Pendants over an island or dining table hang 30–36 in (75–90 cm) above the surface, evenly spaced and sized to it. A dining fixture is about half to two-thirds the table's width.
+18a. Warm white light (2700–3000K) in living spaces and bedrooms. *(new)*
 19. Lamps are in proportion to their table, with the bottom of the shade near eye level when seated.
 
 ## Bedroom
@@ -50,10 +53,14 @@ Measurements don't need to be exact. Rough numbers help the AI more than words l
 
 ## Kitchen and dining
 22. Counter stools leave 10–12 in between seat and counter, with about 24 in per stool.
+22a. A kitchen runner goes in the work aisle between the island and the sink or range, never under the stools. *(new)*
 23. Keep counters mostly clear: no more than three styled moments, such as a bowl of fruit, a board and a plant.
 
 ## Styling
+23a. One focal piece per room; everything else supports it. *(new)*
+23b. Repeat each accent colour at least three times around the room. *(new)*
 24. Group accessories in odd numbers, with varied heights.
+24a. Clear seasonal and holiday decor so the room reads year-round. *(new)*
 25. Use roughly 60% main colour, 30% secondary and 10% accent.
 26. Mix textures (wood, metal, textile) and include at least one living plant.
 27. Edit: clear surfaces, and every piece earns its place.

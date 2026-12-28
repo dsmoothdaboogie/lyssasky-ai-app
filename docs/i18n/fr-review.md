@@ -160,6 +160,7 @@
 | `result.submitting` | Submitting… | Envoi… |
 | `notes.noticed` | What we noticed | Ce que nous avons remarqué |
 | `notes.changed` | What we changed in this look | Ce que nous avons changé dans ce style |
+| `notes.changedWhy` | What we changed, and why | Ce que nous avons changé, et pourquoi |
 | `notes.wallColour` | Your wall colour | La couleur de vos murs |
 | `notes.paintCaption` | Close to the colour shown — screens and lighting vary. | Proche de la couleur montrée — les écrans et l’éclairage varient. |
 | `booking.title` | Let's take this from preview to real  | Passons de l’aperçu à la  |

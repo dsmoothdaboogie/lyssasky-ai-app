@@ -184,6 +184,7 @@ export const en = {
   notes: {
     noticed: 'What we noticed',
     changed: 'What we changed in this look',
+    changedWhy: 'What we changed, and why',
     wallColour: 'Your wall colour',
     paintCaption: 'Close to the colour shown — screens and lighting vary.',
   },

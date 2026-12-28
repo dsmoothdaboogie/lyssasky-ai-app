@@ -1,4 +1,7 @@
 import type { Lang } from '../i18n/lang';
+
+/** One line of "What we changed, and why". */
+export interface ChangeNote { text: string; why: string }
 export type LeadStatus =
   | 'captured'   // photo + (maybe) answers/email saved, not paid
   | 'paid'       // payment confirmed, generation pending/running
@@ -74,6 +77,8 @@ export interface Look {
   createdAt: number;
   edits?: string[];             // plain-language changes the AI was told to make
   editsDisplay?: string[];      // the same changes in the lead's language (French leads only)
+  changes?: ChangeNote[];       // "What we changed, and why": up to 4, in changesLang
+  changesLang?: Lang;
   paint?: PaintColour | null;   // wall paint used, when walls === 'style'
   walls?: WallsChoice;
 }
@@ -161,7 +166,7 @@ export interface Lead {
   updatedAt: number;
 }
 
-export interface TokenLook { url: string; styleSlug: string; colorMood: string; edits?: string[]; editsDisplay?: string[]; paint?: PaintColour | null }
+export interface TokenLook { url: string; styleSlug: string; colorMood: string; edits?: string[]; editsDisplay?: string[]; changes?: ChangeNote[]; changesLang?: Lang; paint?: PaintColour | null }
 export interface TokenResult {
   status: LeadStatus;
   imageUrls: string[];          // kept for backward compat

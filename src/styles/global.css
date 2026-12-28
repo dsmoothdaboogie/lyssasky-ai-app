@@ -1288,6 +1288,26 @@ select:focus-visible {
   gap: var(--space-1);
 }
 
+.result-changes {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.result-changes li {
+  display: grid;
+  gap: 0.15rem;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-brass);
+}
+
+.result-change-why {
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
 .result-paint-chip {
   width: 2.5rem;
   height: 2.5rem;
